@@ -1,0 +1,208 @@
+"use strict";
+const $=id=>document.getElementById(id), deck=$("deck"), slides=[...deck.querySelectorAll("section")];
+const nav=deck.querySelector("nav"), menu=$("menu");
+const steps=s=>s.querySelectorAll("[data-step]").length;
+const code=s=>String(s.dataset.page).padStart(2,"0");
+const ids=slides.map((s,i)=>code(s)+String.fromCharCode(97+slides.slice(0,i).filter(v=>code(v)===code(s)).length));
+let index=0,step=0,timer;
+function resize(){deck.style.setProperty("--scale",Math.min(innerWidth/1600,innerHeight/900))}
+resize();window.addEventListener("resize",resize);
+slides.forEach((s,i)=>{
+  const link=document.createElement("button");
+  link.innerHTML="<b>"+ids[i].toUpperCase()+"</b>"+s.dataset.name;
+  link.onclick=()=>show(i);$("links").append(link);
+});
+function show(i,n=0){
+  if(i<0||i>=slides.length)return;
+  if(index!==i) pause();
+  menu.hidden=true;
+  index=i;step=Math.min(steps(slides[i]),Math.max(0,n));
+  slides.forEach((s,j)=>{
+    s.classList.toggle("active",j===i);
+    $("links").children[j].classList.toggle("selected",j===i);
+    s.querySelectorAll("[data-step]").forEach(el=>el.classList.toggle("seen",j===i&&+el.dataset.step<=step));
+  });
+  $("folio").textContent=ids[i].toUpperCase()+(steps(slides[i])?" · "+(step+1)+"/"+(steps(slides[i])+1):"");
+  history.replaceState(null,"","#"+ids[i]+(step?"-"+step:""));
+  if(slides[i].matches(".lab")) initApplet("circle");
+  if(slides[i].matches(".blank")) initApplet("blank");
+}
+function readHash(){
+  const [id,k]=location.hash.slice(1).toLowerCase().split("-");
+  show(Math.max(0,ids.indexOf(id)),Number(k)||0);
+}
+function advance(){
+  if(step<steps(slides[index]))show(index,step+1);
+  else if(index<slides.length-1)show(index+1);
+  else toggleMenu();
+}
+function back(){if(step)show(index,step-1);else if(index)show(index-1,steps(slides[index-1]))}
+function toggleMenu(){pause();menu.hidden=!menu.hidden}
+async function full(){
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+}
+$("prev").onclick=back;$("next").onclick=advance;$("menuBtn").onclick=$("folio").onclick=$("close").onclick=toggleMenu;
+$("full").onclick=full;
+deck.addEventListener("click",event=>{
+  if(!menu.hidden||event.target.closest("[data-ui]"))return;
+  if(event.clientX<deck.getBoundingClientRect().left+deck.getBoundingClientRect().width*.08)back();
+  else advance();
+});
+document.addEventListener("pointermove",event=>{
+  const box=deck.getBoundingClientRect();
+  if(event.clientY<box.bottom-box.height*.09)return;
+  nav.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>nav.classList.remove("show"),1800);
+});
+document.addEventListener("keydown",event=>{
+  if(event.ctrlKey||event.altKey||event.metaKey||event.target.closest(".native,input,textarea,select,[contenteditable]"))return;
+  const key=event.key.toLowerCase();
+  if(event.target.closest("button,a")&&[" ","enter"].includes(key))return;
+  if(key==="m"||(!menu.hidden&&key==="escape"))toggleMenu();
+  else if(!menu.hidden)return;
+  else if(["arrowright","arrowdown","pagedown"," ","enter"].includes(key))advance();
+  else if(["arrowleft","arrowup","pageup","backspace"].includes(key))back();
+  else if(key==="home")show(0);
+  else if(key==="end")show(slides.length-1);
+  else if(key==="f")full();
+  else if(/^[1-6]$/.test(key))show(slides.findIndex(s=>s.dataset.page===key));
+  else return;
+  event.preventDefault();
+});
+window.addEventListener("hashchange",readHash);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+const apps={blank:{},circle:{}};
+let angle=45,run=0;
+function pause(){cancelAnimationFrame(run);run=0;$("play").textContent="▶ 播放"}
+function format(v){
+  const n=Math.abs(v)<.0005?0:v;
+  return (n===0||Math.abs(n)===1?"= ":"≈ ")+String(+n.toFixed(3)).replace("-","−");
+}
+function at(deg,sync=true){
+  angle=Math.min(360,Math.max(0,deg));
+  const t=angle*Math.PI/180,x=Math.cos(t),y=Math.sin(t),u=356+x*282,v=356-y*282;
+  $("time").value=angle;
+  const label={0:"0",30:"π/6",45:"π/4",60:"π/3",90:"π/2",120:"2π/3",135:"3π/4",150:"5π/6",180:"π",210:"7π/6",225:"5π/4",240:"4π/3",270:"3π/2",300:"5π/3",315:"7π/4",330:"11π/6",360:"2π"};
+  $("angle").textContent=label[angle]||(+t.toFixed(3))+" rad";
+  $("cos").textContent=format(x);$("sin").textContent=format(y);
+  const path=(id,d)=>$(id).setAttribute("d",d);
+  path("radius","M356 356L"+u+" "+v);path("ax","M356 356H"+u);path("ay","M356 356V"+v);
+  path("dx","M"+u+" 356V"+v);path("dy","M356 "+v+"H"+u);
+  path("arc",angle===360?"M414 356a58 58 0 1 0 -116 0a58 58 0 1 0 116 0":"M356 356H414A58 58 0 "+(angle>180?1:0)+" 0 "+(356+58*x)+" "+(356-58*y)+"Z");
+  $("point").setAttribute("cx",u);$("point").setAttribute("cy",v);
+  $("label").setAttribute("x",u+(x<0?-36:15));$("label").setAttribute("y",v+(y<0?36:-14));
+  if(sync&&apps.circle.api)apps.circle.api.setValue("t",t);
+}
+$("time").oninput=e=>{pause();at(+e.target.value)};
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{pause();at(+b.dataset.t)});
+$("quarter").onclick=()=>{pause();at(angle>=360?0:(Math.floor(angle/90)+1)*90)};
+$("reset").onclick=()=>{pause();at(0);alignCircle()};
+$("play").onclick=()=>{
+  if(run)return pause();
+  if(angle===360)at(0);
+  const start=performance.now(),a=angle;
+  function frame(now){
+    at(a+(now-start)*.036);
+    if(angle>=360)pause();else run=requestAnimationFrame(frame);
+  }
+  run=requestAnimationFrame(frame);$("play").textContent="Ⅱ 暫停";
+};
+function pointer(svg,e){
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  return [p.x,p.y];
+}
+function drag(e){
+  pause();const [x,y]=pointer($("plot"),e);
+  at(Math.round(((Math.atan2(356-y,x-356)*180/Math.PI+360)%360)*10)/10);
+}
+$("plot").onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);drag(e)};
+$("plot").onpointermove=e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))drag(e)};
+const sketch=$("sketch");
+function clearSketch(){
+  sketch.innerHTML='<defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse" x="740" y="358"><path d="M0 60V0H60" fill="none" stroke="#d8dde1" stroke-width="2"/></pattern></defs><rect width="1480" height="716" fill="url(#grid)"/><path d="M0 358H1480M740 0V716" stroke="#727b84" stroke-width="2"/>';
+}
+let pen;
+sketch.onpointerdown=e=>{
+  sketch.setPointerCapture(e.pointerId);const [x,y]=pointer(sketch,e);
+  pen=document.createElementNS(sketch.namespaceURI,"path");
+  pen.setAttribute("d","M"+x+" "+y+"l0 0");pen.setAttribute("style","stroke:#115cc4;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none");sketch.append(pen);
+};
+sketch.onpointermove=e=>{
+  if(!sketch.hasPointerCapture(e.pointerId))return;
+  const [x,y]=pointer(sketch,e);pen.setAttribute("d",pen.getAttribute("d")+"L"+x+" "+y);
+};
+function graphicsOnly(api){
+  api.setPerspective("G");
+  api.showAlgebraInput(false);
+}
+$("clear").onclick=()=>{
+  if(!apps.blank.native)return clearSketch();
+  apps.blank.api.reset();
+  graphicsOnly(apps.blank.api);
+};
+// Keep GeoGebra's document-level menus, styles and keyboard handlers inside the plot.
+function deploy(host,circle){
+  return new Promise((resolve,reject)=>{
+    const frame=document.createElement("iframe");
+    frame.title=circle?"GeoGebra 單位圓":"GeoGebra 繪圖區";
+    frame.srcdoc='<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}</style><body><div id="drawing"></div></body></html>';
+    frame.addEventListener("load",()=>{
+      const doc=frame.contentDocument,script=doc.createElement("script");
+      script.src="https://www.geogebra.org/apps/deployggb.js";
+      script.onload=()=>resolve(frame.contentWindow.GGBApplet);
+      script.onerror=()=>reject(Error("GeoGebra offline"));
+      doc.head.append(script);
+    },{once:true});
+    host.replaceChildren(frame);
+  });
+}
+function alignCircle(){
+  const api=apps.circle.api;
+  if(!api)return;
+  api.setCoordSystem(-1.26,1.26,-1.26,1.26);
+  api.setVisible("t",false);
+}
+function switchMode(name,native){
+  const a=apps[name],circle=name==="circle";
+  a.native=native;
+  $(name+"Ggb").classList.toggle("ready",native);
+  $(name+"Status").textContent=native?(circle?"GeoGebra":""):(circle?"本機互動":"本機畫板・點按或拖曳繪圖");
+  $(circle?"openCircle":"openBlank").textContent=native?(circle?"切換本機圖":"切換畫板"):(a.api?"切換 GeoGebra":"載入 GeoGebra");
+  if(native&&circle){alignCircle();at(angle)}
+}
+async function initApplet(name,retry=false){
+  const a=apps[name],circle=name==="circle",host=$(name+"Ggb"),status=$(name+"Status");
+  if(a.api){if(retry)switchMode(name,!a.native);return}
+  if(a.loading||(!retry&&a.tried))return;
+  a.tried=a.loading=true;
+  const token=a.token=(a.token||0)+1;
+  status.textContent=circle?"本機互動 · GGB 載入中":"本機畫板 · GGB 載入中";
+  const fail=()=>{
+    if(a.token!==token||a.api)return;
+    a.token++;a.loading=false;host.replaceChildren();switchMode(name,false);
+    if(retry)status.textContent=circle?"連線失敗，使用本機互動":"連線失敗，使用本機畫板";
+  };
+  const deadline=setTimeout(fail,16000);
+  try{
+    const GGBApplet=await deploy(host,circle);
+    if(a.token!==token)return;
+    const opts={
+      id:name+"Applet",appName:"classic",language:"zh",country:"TW",width:circle?712:1480,height:circle?712:716,
+      perspective:"G",showToolBar:!circle,showAlgebraInput:false,showMenuBar:false,showResetIcon:false,
+      showToolBarHelp:false,enableRightClick:!circle,enableShiftDragZoom:!circle,
+      useBrowserForJS:false,showZoomButtons:!circle,allowStyleBar:!circle,preventFocus:true,
+      ...(circle?{ggbBase64:G1_BASE64}:{}),
+      appletOnLoad(api){
+        if(a.token!==token)return;
+        graphicsOnly(api);
+        clearTimeout(deadline);a.loading=false;a.api=api;
+        switchMode(name,true);
+      }
+    };
+    a.applet=new GGBApplet(opts,true);
+    a.applet.inject("drawing");
+  }catch{clearTimeout(deadline);fail()}
+}
+$("openBlank").onclick=()=>initApplet("blank",true);
+$("openCircle").onclick=()=>initApplet("circle",true);
+clearSketch();at(45);readHash();
