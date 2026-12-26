@@ -5,6 +5,52 @@ const steps=s=>s.querySelectorAll("[data-step]").length;
 const code=s=>String(s.dataset.page).padStart(2,"0");
 const ids=slides.map((s,i)=>code(s)+String.fromCharCode(97+slides.slice(0,i).filter(v=>code(v)===code(s)).length));
 let index=0,step=0,timer;
+// 05A preserves the original wrapping and inline emphasis while revealing text.
+const typed={slide:deck.querySelector("[data-typewriter]"),chars:[],count:0,frame:0};
+if(typed.slide){
+  for(const p of typed.slide.querySelectorAll("p")){
+    const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+    const nodes=[];
+    while(walker.nextNode())nodes.push(walker.currentNode);
+    for(const node of nodes){
+      const fragment=document.createDocumentFragment();
+      for(const letter of Array.from(node.data)){
+        const s=document.createElement("span");s.className="type-char";s.textContent=letter;
+        fragment.append(s);typed.chars.push(s);
+      }
+      node.replaceWith(fragment);
+    }
+  }
+}
+function revealTyped(n){
+  n=Math.min(typed.chars.length,Math.max(0,n));
+  typed.chars[typed.count]?.classList.remove("caret");
+  for(let i=0;i<typed.chars.length;i++)typed.chars[i].classList.toggle("pending",i>=n);
+  typed.count=n;
+  typed.chars[n]?.classList.add("caret");
+}
+function finishTyping(){
+  cancelAnimationFrame(typed.frame);typed.frame=0;
+  if(typed.slide)revealTyped(typed.chars.length);
+}
+function startTyping(){
+  finishTyping();
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  revealTyped(0);
+  const start=performance.now();
+  function frame(now){
+    revealTyped(Math.floor(Math.max(0,now-start-180)/23));
+    if(typed.count<typed.chars.length)typed.frame=requestAnimationFrame(frame);
+    else typed.frame=0;
+  }
+  typed.frame=requestAnimationFrame(frame);
+}
+function syncPortal(s){
+  const gif=deck.querySelector("[data-gif]");
+  if(!gif)return;
+  if(s.contains(gif)&&!gif.hasAttribute("src"))gif.src=gif.dataset.gif;
+  else if(!s.contains(gif))gif.removeAttribute("src");
+}
 function resize(){deck.style.setProperty("--scale",Math.min(innerWidth/1600,innerHeight/900))}
 resize();window.addEventListener("resize",resize);
 slides.forEach((s,i)=>{
@@ -14,7 +60,8 @@ slides.forEach((s,i)=>{
 });
 function show(i,n=0){
   if(i<0||i>=slides.length)return;
-  if(index!==i) pause();
+  const entering=index!==i||!slides[i].classList.contains("active");
+  if(index!==i){pause();finishTyping()}
   menu.hidden=true;
   index=i;step=Math.min(steps(slides[i]),Math.max(0,n));
   slides.forEach((s,j)=>{
@@ -24,6 +71,9 @@ function show(i,n=0){
   });
   $("folio").textContent=ids[i].toUpperCase()+(steps(slides[i])?" · "+(step+1)+"/"+(steps(slides[i])+1):"");
   history.replaceState(null,"","#"+ids[i]+(step?"-"+step:""));
+  if(entering&&slides[i].matches(".bio"))window.renderWordCloud?.();
+  if(entering&&slides[i]===typed.slide)startTyping();
+  syncPortal(slides[i]);
   if(slides[i].matches(".lab")) initApplet("circle");
   if(slides[i].matches(".blank")) initApplet("blank");
 }
@@ -32,6 +82,7 @@ function readHash(){
   show(Math.max(0,ids.indexOf(id)),Number(k)||0);
 }
 function advance(){
+  if(slides[index]===typed.slide&&typed.frame){finishTyping();return}
   if(step<steps(slides[index]))show(index,step+1);
   else if(index<slides.length-1)show(index+1);
   else toggleMenu();

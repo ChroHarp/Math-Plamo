@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#657581" stroke-width="0.9" opacity=".14"/>
+    </pattern>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0V9" stroke="#607484" stroke-width="2" opacity=".25"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="white" stop-opacity=".1"/>
+      <stop offset=".45" stop-color="white" stop-opacity=".02"/>
+      <stop offset="1" stop-color="white" stop-opacity=".8"/>
+    </linearGradient>
+    <mask id="gridmask"><path fill="url(#fade)" d="M0 0H1600V900H0Z"/></mask>
+  </defs>
+  <path fill="url(#grid)" mask="url(#gridmask)" d="M0 0H1600V900H0Z"/>
+  <g fill="none" stroke="#647481" stroke-linejoin="round">
+    <!-- Cut corners and printed assembly-panel rules -->
+    <path stroke-width="1.6" opacity=".30" d="M22 152V50L49 23H486M1112 23H1550L1578 51V183M1578 702V848L1549 877H1219M384 877H48L22 851V747"/>
+    <path stroke-width="1.2" opacity=".24" d="M29 178V58L58 29H274M1321 29H1542L1571 58V136M1571 762V842L1542 870H1394M197 870H57L29 842V787"/>
+    <path stroke-width="1.2" opacity=".22" stroke-dasharray="2 7" d="M25 190V729M1575 201V685M507 26H1094M402 874H1200"/>
+    <g opacity=".18" stroke-width="1.3">
+      <path d="M1180 23V50H1402L1430 78H1578M1390 23L1460 93H1578M1410 23L1480 93"/>
+      <path d="M22 691H62L161 790H300L384 874M22 707H52L151 806H290L358 874"/>
+      <path d="M1410 748H1508L1577 679M1508 748V877M1394 764H1515L1577 702"/>
+    </g>
+    <!-- Original, simplified molded-parts runner detail, no source artwork -->
+    <g transform="translate(1318 50) rotate(-9 132 90)" opacity=".12" stroke-width="1.5">
+      <rect x="0" y="0" width="250" height="159" rx="12"/>
+      <rect x="8" y="8" width="234" height="143" rx="7"/>
+      <path d="M125 8V151M8 79H242M68 8V29M181 8V29M68 129V151M181 129V151"/>
+      <path d="M42 29H79L101 50V70H42L29 57V42Z M155 32H206V70H155L143 58V44Z M29 93H102V111L80 129H42L29 116Z M148 90H207L220 107L207 129H148L137 109Z"/>
+      <path stroke-dasharray="4 3" d="M15 20H235M15 139H235M19 13V145M231 13V145"/>
+      <circle cx="125" cy="79" r="12"/>
+      <circle cx="125" cy="79" r="5"/>
+    </g>
+    <g opacity=".17" transform="translate(34 750)">
+      <path d="M0 74H165L189 50H237M0 83H168L194 57H226" stroke-width="1.4"/>
+      <circle cx="48" cy="48" r="13"/><circle cx="48" cy="48" r="6"/>
+      <path d="M30 48H66M48 30V66M96 27H136L159 50V65H96Z"/>
+      <path d="M102 35H131L151 54V59H102Z"/>
+      <path d="M0 93H133" stroke-dasharray="7 6"/>
+    </g>
+    <g opacity=".29" stroke-width="1.5">
+      <path d="M52 44V58M45 51H59M1548 42V56M1541 49H1555M52 842V856M45 849H59M1548 842V856M1541 849H1555"/>
+      <path d="M88 25V37M113 25V33M138 25V33M163 25V37M188 25V33M213 25V33M238 25V37"/>
+      <path d="M1362 875V863M1387 875V867M1412 875V867M1437 875V863M1462 875V867M1487 875V867M1512 875V863"/>
+    </g>
+  </g>
+  <path fill="url(#hatch)" opacity=".45" d="M500 23H567L582 39H515ZM1020 861H1081L1097 877H1036Z"/>
+  <path fill="#115cc4" opacity=".22" d="M53 23H83L73 34H43Z M1510 877H1543L1554 866H1521Z"/>
+  <path fill="#d85312" opacity=".28" d="M88 23H98L88 34H78Z M1496 877H1505L1516 866H1507Z"/>
+</svg>

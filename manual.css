@@ -1,10 +1,10 @@
 @font-face{font-family:Stone;src:local("源石黑體 H"),local("GenSekiGothic TW H"),local("GenSekiGothic-H");font-weight:800 1000}
 @font-face{font-family:Stone;src:local("源石黑體 B"),local("GenSekiGothic TW B"),local("GenSekiGothic-B");font-weight:600 799}
-:root{--paper:#f8f5ec;--ink:#141e29;--blue:#115cc4;--orange:#d85312;--rule:#b9b9af;--math:"Cambria Math","Times New Roman",serif;--type:Stone,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+:root{--paper:#f8f5ec;--ink:#141e29;--blue:#115cc4;--orange:#d85312;--rule:#b9b9af;--math:"Cambria Math","Times New Roman",serif;--type:Stone,"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;--manual-pattern:url("assets/manual-pattern.svg")}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,figure{margin:0}
 body{height:100dvh;overflow:hidden;background:#12151a;color:var(--ink);font:700 32px/1.3 var(--type);user-select:none}
-main{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;background:var(--paper)}
+main{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;background:var(--paper) var(--manual-pattern) 0 0/1600px 900px no-repeat}
 section{position:absolute;inset:0;display:none;overflow:hidden;padding:68px 94px}
 section.active{display:block}
 img{display:block;-webkit-user-drag:none}
@@ -16,7 +16,7 @@ small{font:700 .52em/1 Arial,sans-serif;letter-spacing:-.035em;color:var(--blue)
 @keyframes appear{from{opacity:0;translate:0 12px}}
 .cover{padding:0}
 .montage{position:absolute;right:-98px;height:100%;mix-blend-mode:multiply}
-.cover-left{position:absolute;inset:0 auto 0 0;width:872px;background:var(--paper);clip-path:polygon(0 0,91% 0,100% 50%,91% 100%,0 100%);padding:72px 0 0 78px}
+.cover-left{position:absolute;inset:0 auto 0 0;width:872px;background:var(--paper) var(--manual-pattern) 0 0/1600px 900px no-repeat;clip-path:polygon(0 0,91% 0,100% 50%,91% 100%,0 100%);padding:72px 0 0 78px}
 .event{display:flex;align-items:center;gap:15px;font-size:29px;letter-spacing:.065em}
 .event i{font-size:43px;margin-left:4px}
 h1 img{width:630px;margin:104px 0 38px;mix-blend-mode:multiply}
@@ -27,14 +27,8 @@ h1 img{width:630px;margin:104px 0 38px;mix-blend-mode:multiply}
 .author{position:absolute;bottom:72px;left:78px;display:flex;gap:28px;align-items:baseline;font-size:27px;border-top:2px solid;padding-top:18px;width:610px;letter-spacing:.04em}
 .author strong{font-size:39px;font-weight:900}
 .bio h2{font-family:Arial,sans-serif;font-size:64px}
-.cloud{text-align:center;position:absolute;top:201px;left:130px;width:1340px;transform:rotate(-5deg);line-height:1.09;font-size:57px;letter-spacing:-.045em;font-weight:900}
-.cloud p{display:flex;align-items:center;justify-content:center;gap:25px}
-.cloud b{font-size:1.2em;color:var(--blue)}
-.cloud strong{font-size:1.8em}
-.cloud span{color:#59697b}
-.cloud em{font-size:3.35em;font-style:normal;color:var(--orange)}
-.cloud p:nth-child(3) span{font-size:1.32em}
-.cloud p:nth-child(1),.cloud p:nth-child(5){font-size:.76em}
+.cloud{position:absolute;top:156px;left:77px;width:1446px;height:697px;font-family:var(--type);line-height:1;letter-spacing:0}
+.cloud-word{position:absolute;display:block;white-space:nowrap;line-height:1;transform-origin:center;transform:translate(-50%,-50%) rotate(var(--angle,0deg))}
 .chapter{background:#101925;color:var(--paper);padding:0}
 .chapter img{position:absolute;right:0;height:100%}
 .chapter h2{position:absolute;left:105px;top:250px;font-size:148px;line-height:1.22}
@@ -50,8 +44,9 @@ figure+figure figcaption{border-color:var(--orange)}
 .product{padding:38px 0}
 .product h2{margin-left:76px;font-size:70px}
 .product img{width:100%;position:absolute;bottom:0}
-.wide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.price{position:absolute;left:0;bottom:0;width:100%;background:var(--paper);font-size:65px;font-weight:900;padding:40px 0 46px 88px}
+.detail .wide{position:absolute;left:0;top:12px;width:100%;height:852px;object-fit:contain;transition:height .24s ease-out}
+.detail:has(.price.seen) .wide{height:742px}
+.price{position:absolute;left:0;bottom:0;width:100%;background:var(--paper);font-size:65px;font-weight:900;padding:23px 0 33px 88px;border-top:3px solid var(--blue)}
 .price em{font-style:normal;color:var(--orange);font-size:1.25em}
 .meme{padding:0}
 .memePhoto{width:448px;height:900px;overflow:hidden;margin-left:139px}
@@ -69,10 +64,14 @@ figure+figure figcaption{border-color:var(--orange)}
 .benefits p+p small{color:var(--orange)}
 .reading p{font-size:48px;line-height:1.58;margin:42px 0;font-weight:600}
 .reading em{font-style:normal;color:var(--blue)}
+.type-char.pending{visibility:hidden}
+.type-char.caret{position:relative}
+.type-char.caret::before{content:"";position:absolute;visibility:visible;left:0;width:3px;height:1.13em;background:var(--orange);animation:caret-blink .85s steps(1,end) infinite}
+@keyframes caret-blink{50%{opacity:0}}
 .short p{font-size:44px;margin:34px 0}
 .short h3{font-size:52px;color:var(--blue);margin-top:48px}
 .conics img{height:666px;margin:21px auto}
-.question svg{position:absolute;height:640px;left:480px;top:130px}
+.portal-gif{position:absolute;width:790px;height:790px;object-fit:contain;left:405px;top:55px}
 button,a{border:none;color:inherit;background:none;font:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
 button:hover,a:hover,button:focus-visible,a:focus-visible{background:var(--blue);color:white;outline:none}
 nav{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;background:var(--ink);color:white;z-index:10;opacity:0;transition:opacity .16s;align-items:center}
@@ -82,7 +81,7 @@ nav button{font-size:21px;padding:9px 19px;height:51px}
 #folio{position:absolute;bottom:20px;right:34px;font:700 22px/1.3 Consolas,monospace;letter-spacing:.06em;padding:6px 10px;background:var(--paper);color:var(--ink);border-left:6px solid var(--blue)}
 #folio:hover{background:var(--blue);color:white}
 .cover.active~#folio,.chapter.active~#folio{display:none}
-#menu{position:absolute;inset:0;background:var(--paper);padding:80px 100px;z-index:20}
+#menu{position:absolute;inset:0;background:var(--paper) var(--manual-pattern) 0 0/1600px 900px no-repeat;padding:80px 100px;z-index:20}
 #menu header{display:flex;justify-content:space-between;font-size:48px;border-bottom:4px solid;padding-bottom:25px}
 #close{font-size:28px}
 #links{display:grid;grid-template-columns:1fr 1fr;gap:0 60px;margin-top:26px}
