@@ -22,8 +22,10 @@ function placeAfter(anchor,...moving){
 placeAfter('02a','03b');
 placeAfter('03c','18h');
 placeAfter('07a','06c');
-placeAfter('21a','12a','13a','14a');
+placeAfter('21a','12a','13a','14a','11b');
+placeAfter('18b','18a','18i');
 placeAfter('16a','15a');
+placeAfter('23a','26b');
 let index=0,step=0,timer;
 // 05A preserves the original wrapping and inline emphasis while revealing text.
 const typed={slide:deck.querySelector("[data-typewriter]"),chars:[],count:0,frame:0};
@@ -78,22 +80,23 @@ slides.forEach((s,i)=>{
   link.innerHTML="<b>"+ids[i].toUpperCase()+"</b>"+s.dataset.name;
   link.onclick=()=>show(i);$("links").append(link);
 });
-// Only the presenter starts expensive construction. Navigation never schedules it.
+// Start both applets once on cover entry. The menu can retry failures.
 const warmButton=$("warmModels");
 warmButton.onclick=async()=>{
   if(warmButton.disabled)return;
   warmButton.disabled=true;
+  warmButton.textContent="正在載入 04A、18G";
   const failed=[];
-  for(const key of ["purple","conicIntro"]){
+  await Promise.all(["conicIntro","purple"].map(async key=>{
     const i=slides.findIndex(s=>s.dataset.key===key),label=ids[i].toUpperCase();
-    warmButton.textContent="正在載入 "+label;
     await new Promise(resolve=>window.requestIdleCallback
       ?window.requestIdleCallback(()=>resolve(),{timeout:1500}):setTimeout(resolve,100));
     if(!await prepareModel(slides[i]))failed.push(label);
-  }
+  }));
   warmButton.disabled=!failed.length;
   warmButton.textContent=failed.length?"重新載入 "+failed.join("、"):"04A、18G 已就緒";
 };
+let warmed=false;
 function show(i,n=0){
   if(i<0||i>=slides.length)return;
   const entering=index!==i||!slides[i].classList.contains("active");
@@ -108,6 +111,7 @@ function show(i,n=0){
   });
   $("folio").textContent=ids[i].toUpperCase()+(steps(slides[i])?" · "+(step+1)+"/"+(steps(slides[i])+1):"");
   history.replaceState(null,"","#"+ids[i]+(step?"-"+step:""));
+  if(entering&&!warmed&&slides[i].matches(".cover")){warmed=true;warmButton.onclick()}
   if(entering&&slides[i].matches(".bio"))window.renderWordCloud?.();
   if(entering&&slides[i]===typed.slide)startTyping();
   syncPortal(slides[i]);

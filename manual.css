@@ -132,3 +132,44 @@ main,.cover-left,#menu{
   background-size:100% 100%;
   background-blend-mode:normal,multiply;
 }
+
+/* The printed title settles into its column as the diagonal fold opens. */
+.cover.active{--fold:.88s .73s cubic-bezier(.45,0,.24,1)}
+.cover.active .montage{animation:unfold var(--fold) backwards}
+.cover.active .cover-left{width:1600px;clip-path:polygon(0 0,49.6% 0,54.5% 50%,49.6% 100%,0 100%);animation:registerPlate var(--fold) backwards}
+.cover.active h1{animation:registerLogo 1.42s cubic-bezier(.65,0,.22,1) backwards}
+.cover.active .event,.cover.active .subtitle,.cover.active .author,.cover.active>.qr{
+  animation:printLine .55s var(--delay,1.05s) cubic-bezier(.2,.8,.22,1) backwards
+}
+.cover.active .subtitle{--delay:1.23s}
+.cover.active .author{--delay:1.37s}
+.cover.active>.qr{--delay:1.5s}
+.cover.active::after{
+  opacity:0;
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,var(--blue) 0 72%,var(--orange) 72%);
+  clip-path:polygon(49.4% 0,50.3% 0,55.2% 50%,50.3% 100%,49.4% 100%,54.3% 50%);
+  animation:foldEdge var(--fold) both,fadeEdge .25s 1.61s forwards
+}
+@keyframes registerLogo{
+  0%{transform:translate(405px,55px) scale(.92);opacity:0;clip-path:inset(0 100% 0 0)}
+  35%,47%{transform:translate(405px,55px);opacity:1;clip-path:inset(0)}
+  100%{transform:none;clip-path:inset(0)}
+}
+@keyframes registerPlate{
+  from{clip-path:polygon(0 0,101% 0,105.9% 50%,101% 100%,0 100%)}
+}
+@keyframes unfold{
+  from{transform:scale(1.055)}
+}
+@keyframes foldEdge{from{translate:51.4%;opacity:1}to{translate:0;opacity:1}}
+@keyframes fadeEdge{from{opacity:1}to{opacity:0}}
+@keyframes printLine{from{transform:translateY(20px);opacity:0}}
+.chapter::after{content:"";position:absolute;inset:0;background:#101925;transform:translateX(100%);pointer-events:none}
+.chapter h2{z-index:1}
+.chapter.active::after{animation:retract 1.26s cubic-bezier(.65,0,.16,1) both}
+.chapter.active h2{animation:printLine .82s .39s ease-out backwards}
+@keyframes retract{0%,26%{transform:translateX(49.9%)}100%{transform:translateX(100%)}}
+.cartesian{position:absolute;top:294px;font:normal 84px/1.2 var(--math)}
+.lab:has(.math.seen) .cartesian{display:none}
+

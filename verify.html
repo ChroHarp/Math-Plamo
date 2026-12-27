@@ -13,7 +13,7 @@ if(!s.matches('.active'))issues.push('missing '+id);
 const box=x=>s.querySelector(x)?.getBoundingClientRect();
 if(s.dataset.key){
 let a=box('.equations'),b=box('.bench'),r=box('.resources'),f=box('.figure');
-if(a.bottom>b.top)issues.push(id+' overlap '+Math.ceil(a.bottom-b.top));
+if(a&&a.bottom>b.top)issues.push(id+' overlap '+Math.ceil(a.bottom-b.top));
 if(b.right>r.left&&b.bottom>r.top)issues.push(id+' footer');
 for(let el of s.querySelectorAll('.bench button:not(.play)')){el.click();actions++}
 for(let el of s.querySelectorAll('.bench input'))for(let x of [el.min,el.max]){el.value=x;el.dispatchEvent(new Event('input'));actions++}

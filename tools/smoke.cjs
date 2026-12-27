@@ -66,8 +66,8 @@ const orderCode=fs.readFileSync('deck.js','utf8');
 const sequence=[...ids],sections=sequence.map(id=>({id,after(){}}));
 vm.runInNewContext(orderCode.slice(orderCode.indexOf('function placeAfter'),orderCode.indexOf('let index=')),{slides:sections,ids:sequence});
 assert.deepEqual(sequence,sections.map(s=>s.id));
-assert.equal(new Set(sequence).size,95);
-for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a','11b 15b 16a 15a 17a','21a 12a 13a 14a 22a']){
+assert.equal(new Set(sequence).size,96);
+for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','21a 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a']){
  assert(sequence.join(' ').includes(group),group);
 }
 assert(slides.find(s=>s.className==='kit model-photo').innerHTML.includes('assets/effect.jpg'));
@@ -78,7 +78,14 @@ console.log({slides:slides.length+(index.match(/<section /g)||[]).length,steps:s
 // Validate the bridge independently of a network connection or a GeoGebra install.
 vm.runInThisContext(fs.readFileSync('models/originals.js','utf8'));
 const bundles=vm.runInThisContext('originals');
+assert.deepEqual(Buffer.from(bundles['Twist DNA']??bundles.dna,'base64'),fs.readFileSync('models/Twist DNA.ggb'));
+assert.deepEqual(Buffer.from(bundles['Twist DNA-4pi'],'base64'),fs.readFileSync('models/Twist DNA-4pi.ggb'));
+assert.deepEqual(Buffer.from(bundles['梯子'],'base64'),fs.readFileSync('models/梯子.ggb'));
 for(const s of slides)if(s.dataset.model)assert(bundles[s.dataset.model],s.dataset.model);
+const ladderSlide=slides.find(s=>s.dataset.key==='ladder');
+assert.equal(ladderSlide.dataset.model,'梯子');
+assert(ladderSlide.innerHTML.includes('models/梯子.ggb'));
+assert(!ladderSlide.innerHTML.includes('p32.png'));
 async function testModels(){
  const fixture=key=>{
   const section=slides.find(s=>s.dataset.key===key)||{
@@ -99,6 +106,12 @@ async function testModels(){
   }
   test.lab.dispose();
  }
+ const curves=fixture('curves');
+ for(const [i,term] of ['1.8 cos t','t² − 1.7','−2π ≤ t ≤ 2π','0 ≤ t ≤ 6π'].entries()){
+  buttons[i].onclick();
+  assert(curves.nodes['.equations'].innerHTML.includes(term))
+ }
+ curves.lab.dispose();
  const {lab,nodes}=fixture('sweep');
  const slider=buttons.find(b=>b.oninput);
  for(let i=0;i<4;i++){
@@ -138,7 +151,8 @@ async function testModels(){
   };
   const {lab,model,nodes}=fixture(key);
   assert(!state.base64);
-  await nodes['.open'].onclick();
+  if(key!=='wizard')await nodes['.open'].onclick();
+  else await new Promise(r=>setImmediate(r));
   await Promise.resolve();
   assert.equal(model,file);assert.equal(state.view,'T');
   assert.deepEqual(Buffer.from(state.base64,'base64'),fs.readFileSync('models/'+file+'.ggb'));
@@ -152,9 +166,65 @@ async function testModels(){
   }
   lab.dispose()
  }
- console.log('Four independent progress values and four original GGB bindings passed (mock API).')
+ const seen={},numbers={};
+ global.deploy=async()=>class{
+  constructor(opts){this.opts=opts}
+  inject(){
+   this.opts.appletOnLoad({setPerspective(){},setCoordSystem(){},evalCommand(){},
+    setVisible:(name,value)=>seen[name]=value,setValue:(name,value)=>numbers[name]=value})
+  }
+ };
+ const twist=fixture('twist');
+ assert.equal(twist.model,'Twist DNA-4pi');
+ const progress=buttons.filter(b=>b.oninput)[1];
+ await twist.nodes['.open'].onclick();
+ for(let i=0;i<3;i++){
+  twist.lab.step(i);
+  assert.equal(numbers.st,i+1);assert.equal(numbers.n,5.5);
+  assert(seen[['a','b','l3'][i]]);
+  assert.equal(seen.h,i===2);assert.equal(seen.j,i===2);
+  for(const [value,angle] of [[0,0],[.5,2*Math.PI],[1,4*Math.PI]]){
+   progress.value=value;progress.oninput();assert.equal(numbers.kt,angle)
+  }
+ }
+ twist.lab.dispose();
+ const lissa=fixture('lissa');
+ await lissa.nodes['.open'].onclick();
+ const toggle=buttons.find(b=>b.type==='checkbox');
+ assert(seen.refPoint&&seen.refCircle);
+ toggle.checked=false;toggle.onchange();assert(!seen.refPoint&&!seen.refCircle);
+ lissa.lab.dispose();
+ console.log('GGB bindings, curve formulas, reference circle and Twisted DNA steps (0–4π) passed (mock API).')
+ let ladderLoads=0,ladderApi;
+ global.deploy=async()=>class{
+  constructor(opts){this.opts=opts}
+  inject(){
+   ladderLoads++;
+   assert.equal(this.opts.id,'geoladder');
+   assert.equal(this.opts.width,1450);assert.equal(this.opts.height,650);
+   assert.deepEqual(Buffer.from(this.opts.ggbBase64,'base64'),fs.readFileSync('models/梯子.ggb'));
+   ladderApi={setPerspective(view){assert.equal(view,'T')},stopAnimation(){}};
+   this.opts.appletOnLoad(ladderApi)
+  }
+ };
+ const ladder=fixture('ladder'),ladderButton=ladder.nodes['.open'];
+ await new Promise(r=>setImmediate(r));
+ assert.equal(ladderLoads,1);
+ assert.equal(ladderButton.textContent,'重新載入 GeoGebra');
+ assert.equal(ladderButton.disabled,false);
+ assert.equal(preparedModels.get(ladderSlide).api,ladderApi);
+ await ladderButton.onclick();assert.equal(ladderLoads,2);
+ ladder.lab.dispose();assert(!preparedModels.has(ladderSlide));
+ global.deploy=async()=>{throw Error('offline')};
+ const offlineLadder=fixture('ladder');
+ await new Promise(r=>setImmediate(r));
+ assert.equal(offlineLadder.nodes['.open'].textContent,'離線 · 重試 GGB');
+ assert.equal(offlineLadder.nodes['.open'].disabled,false);
+ assert(offlineLadder.nodes['.equations'].textContent.includes('無法載入'));
+ offlineLadder.lab.dispose();
+ console.log('23B native ladder auto-load, reset and offline cleanup passed (mock API).');
  const deckCode=fs.readFileSync('deck.js','utf8');
- let loads=0,finish,layer;
+ let loads=0,finish=[],layer;
  assert.deepEqual(Buffer.from(bundles['Hollow-Purple-v3'],'base64'),fs.readFileSync('models/Hollow-Purple-v3.ggb'));
  const targets=['conicIntro','purple'].map(key=>{
   const nodes={};
@@ -167,13 +237,13 @@ async function testModels(){
  });
  global.deploy=async()=>class{
   constructor(opts){this.opts=opts;loads++}
-  inject(){finish=()=>this.opts.appletOnLoad({setPerspective(){},setValue(k,v){if(k==='s')layer=v},setAnimating(){},startAnimation(){},stopAnimation(){}})}
+  inject(){finish.push(()=>this.opts.appletOnLoad({setPerspective(){},setValue(k,v){if(k==='s')layer=v},setAnimating(){},startAnimation(){},stopAnimation(){}}))}
  };
  const tick=()=>new Promise(r=>setImmediate(r));
  assert.equal(loads,0);
- const ready=warmButton.onclick();await tick();assert.equal(loads,1);
- const early=createLab(targets[1],0);early.dispose();finish();await tick();
- assert.equal(loads,2);finish();await ready;
+ const ready=warmButton.onclick();await tick();assert.equal(loads,2);
+ const early=createLab(targets[1],0);early.dispose();finish[1]();await tick();
+ assert.equal(loads,2);finish[0]();await ready;
  assert.equal(warmButton.textContent,'04A、18G 已就緒');
  for(let i=0;i<10;i++){
   for(const target of targets){

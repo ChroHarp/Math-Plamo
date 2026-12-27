@@ -45,8 +45,27 @@
 .intro .benefits small{margin-bottom:26px}
 .question .portal-gif{width:670px;height:670px;left:465px;top:183px}
 .experiment:is([data-key="wizard"],[data-key="jet"],[data-key="saber"]):has(.gg.live) .bench{visibility:visible}
-.experiment[data-key="wizard"] .equations{font-size:58px;top:276px}
-.experiment[data-key="wizard"] .equations>div:first-child{display:none}
+.experiment[data-key="wizard"] .equations{font-size:58px;top:276px;color:var(--blue)}
+[data-key="wizard"] .figure:has(.loading) canvas{visibility:hidden}
+[data-key="wizard"] .gg.loading{visibility:visible;pointer-events:none;background:center / contain no-repeat url(assets/wizard-preview.png);mix-blend-mode:multiply}
+[data-key="wizard"] .gg.loading iframe{visibility:hidden}
+.bench .reference input{flex:none;min-width:0;width:29px;height:29px}
+.shifted{color:#007961}
+.parabola.active,.jet-photo.active{display:grid;grid-template-columns:365px 1fr 1fr;gap:24px;align-items:center}
+.parabola h2 span{display:block;margin:15px 0 0 44px;color:var(--blue);font:italic 63px var(--math)}
+.parabola img,.jet-photo img{width:100%;height:778px;object-fit:contain;min-width:0}
+.jet-photo.active{grid-template-columns:1fr 1.25fr}
+.jet-photo img{height:900px;object-position:center}
+.kit.jet-photo{padding:0 74px}
+[data-key="twist"] .equations{font-size:36px;line-height:1.6;color:var(--ink)}
+[data-key="twist"] .equations strong{display:block;font:800 44px var(--type);margin-bottom:24px}
+[data-key="twist"] .equations>div{position:absolute;inset:0 0 auto;color:var(--ink)}
+[data-key="twist"] .equations>div:has(~.seen){display:none}
+[data-key="twist"] .equations em{color:#c2087a}
+[data-key="twist"] .bench button{padding-inline:12px}
+.experiment[data-key="twist"]:has(.gg.live) .bench{visibility:visible}
+[data-key="twist"]:has(.gg.live) .view-controls{display:none}
+[data-key="curves"] .derive .formula{font-size:47px}
 .equations .derive{font-size:38px;line-height:1.5}
 .derive strong{font-family:var(--type);font-size:44px;display:block;color:var(--blue);margin-bottom:15px}
 .derive .formula{display:block;color:var(--blue);margin:15px 0}
@@ -82,6 +101,10 @@
 .cover>.qr,.photo>.qr{position:absolute;right:40px;bottom:72px;background:var(--paper);color:var(--ink);padding-right:12px}
 .cover>.qr{right:32px;bottom:25px}
 .figure{position:absolute;right:32px;top:107px;width:800px;height:710px}
+[data-key="ladder"] .figure{left:75px;right:auto;top:150px;width:1450px;height:650px}
+[data-key="ladder"] .figure canvas{visibility:hidden;pointer-events:none}
+[data-key="ladder"] .equations{top:400px;left:180px;width:1240px;text-align:center;font:600 30px/1.5 var(--type);color:var(--blue)}
+[data-key="ladder"]:has(.gg.live) .equations{visibility:hidden}
 .figure canvas,.gg,.gg iframe{width:100%;height:100%;border:0;display:block}
 .figure canvas.drag{cursor:grab;touch-action:none}
 #warmModels{font-size:24px;color:var(--blue)}
