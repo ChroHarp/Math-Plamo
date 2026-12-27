@@ -104,6 +104,6 @@ for f in sorted(root.glob('*.ggb')):
     with ZipFile(f) as z:
         assert z.testzip() is None
         ET.fromstring(z.read('geogebra.xml'))
-    if f.stem not in {'G1-circle','hat','saber','jet'}:
+    if f.stem not in {'G1-circle','hat','saber','jet','purple'}:
         models[f.stem]=b64encode(f.read_bytes()).decode()
 (root/'originals.js').write_text('const originals='+json.dumps(models)+';\n',encoding='ascii')

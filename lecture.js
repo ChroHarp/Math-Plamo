@@ -34,8 +34,11 @@ function lab(p,key,title,lines,model='',link='',label='教材'){
  <div class="resources" data-ui>${model?`<button class="open">GeoGebra</button><a href="models/${model}.ggb" download>下載 .ggb</a>`:''}${link?qr(link,label):''}</div>`);
  s.dataset.key=key;s.dataset.model=model;
 }
-lab(6,'ellipse','把圓拉長','x = <b>a</b> cos t<br>y = <em>b</em> sin t|哪個長度決定了寬？','', 'b7geerfu','畫圓')
-lab(6,'lissa','兩個方向，各走各的','x = cos(<b>k</b>t)<br>y = sin(<em>h</em>t)|兩個方向各跑了幾次？','waves')
+function coefficient(name){
+ return `<span class="coefficient"><i>${name}</i><output data-coeff="${name}" aria-label="${name}" aria-live="off"></output></span>`
+}
+lab(6,'ellipse','把圓拉長',`x = ${coefficient('a')} cos t<br>y = ${coefficient('b')} sin t|哪個長度決定了寬？`,'', 'b7geerfu','畫圓')
+lab(6,'lissa','兩個方向，各走各的',`x = cos(${coefficient('k')} t)<br>y = sin(${coefficient('h')} t)|兩個方向各跑了幾次？`,'waves')
 lab(7,'race','誰先回到起點？','t 是時間，e(t) 是位置。|<b>e(t)</b>　<em>e(−t)</em>　e(2t)|同一條路，方向和圈數呢？')
 lab(8,'speed','同一圈也能忽快忽慢','<b>e(t)</b>　與　<em>e(t² / 2π)</em>|t = π　走了一半的時間。|角度分別是 π 和 π/2。')
 lab(9,'curves','把圓改壞一點','P(t) = (x(t), y(t))|哪個量讓筆尖回不了家？','spiral')
@@ -57,10 +60,12 @@ lab(18,'jet','噴射特效','', 'jet effect','vvbdmbxn','噴射特效')
 picture(18,'噴射特效實物','p92.png')
 picture(18,'猜招式','p93.png','','橢球核心　＋　弧面外殼　＋　螺旋尾流')
 picture(18,'靈丸','p94.png','靈丸　レイガン','',qr('k8rmq78h','靈丸'))
-picture(18,'暴風特效','p96.png p97.jpeg','暴風特效')
-picture(18,'纏繞','p98.png','纏繞　Winding')
-lab(18,'purple','虛式「茈」','橢球、旋轉環與碎石|換個角度，從側面看。','purple')
-picture(18,'我的特效零件','stand.jpg effect.jpg')
+page(18,'暴風與纏繞','effect-pair',`<div><h2>暴風特效</h2><div class="storm"><img src="assets/p96.png" alt="暴風特效模型"><img src="assets/p97.jpeg" alt="暴風實景"></div></div>
+ <div><h2>纏繞</h2><img src="assets/p98.png" alt="纏繞特效"></div>`)
+page(18,'虛式「茈」商品對比','purple-compare',`<div class="purple-product"><h2>商品實景</h2><img src="assets/purple-product.jpg" alt="Fantasy Studio 虛式茈商品照"></div>
+ <div class="purple-model" data-step="1"><h2>GeoGebra 模型</h2><img src="assets/Hollow-Purple-v3.png" alt="虛式茈數學模型正面"></div>`)
+lab(18,'purple','虛式「茈」','正面與側面','Hollow-Purple-v3')
+page(18,'我的特效零件','model-photo','<img src="assets/effect.jpg" alt="裝上自製特效零件的模型實景">')
 picture(19,'這個也要算？','chip.jpeg','這個也要算？','','<a class="credit" data-ui href="https://commons.wikimedia.org/wiki/File:Pringles_Chip.jpg" target="_blank">Quant · CC BY-SA 3.0</a>')
 page(19,'洋芋片的包裝專利','patent',`<h2>把兩片疊起來</h2><p>往兩個方向推推看。${reveal('平片、彎片、馬鞍片<br>哪一疊比較不容易滑動？')}${reveal('那單片掉到地上呢？',2)}</p><a data-ui target="_blank" href="https://patents.google.com/patent/US3498798A/en">US 3,498,798　圖 5–8 ↗</a><img src="assets/patent.png" alt="洋芋片包裝專利圖"></img>`)
 lab(19,'saddle','一片洋芋片的數學','朝兩個方向各切一刀。|<b>y = 0　z = x²</b><br><em>x = 0　z = −y²</em>|z = x² − y²','saddle')

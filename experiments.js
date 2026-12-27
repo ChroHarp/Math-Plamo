@@ -55,6 +55,55 @@ function coneSection(a,c,d){
  }
  return {H,n,balls,generator}
 }
+// Keep the iframe in its final parent. Moving a loaded iframe reloads its document.
+const preparedModels=new WeakMap();
+const keepModel=section=>['purple','conicIntro'].includes(section.dataset.key);
+function releaseModel(section){
+ const job=preparedModels.get(section);
+ if(!job)return;
+ preparedModels.delete(section);
+ section.classList.remove('preparing');
+ clearTimeout(job.timer);
+ job.api?.stopAnimation?.();
+ job.host.replaceChildren();
+ job.resolve(null);
+}
+function prepareModel(section){
+ const cached=preparedModels.get(section);
+ if(cached)return cached.ready;
+ const {key,model}=section.dataset,host=section.querySelector('.gg');
+ if(keepModel(section))section.classList.add('preparing');
+ const job={host};
+ job.ready=new Promise(resolve=>job.resolve=resolve);
+ preparedModels.set(section,job);
+ const current=()=>preparedModels.get(section)===job;
+ const fail=()=>{if(current())releaseModel(section)};
+ job.timer=setTimeout(fail,30000);
+ (async()=>{
+  const Applet=await deploy(host,false);
+  if(!current())return;
+  const cone=key==='conicIntro';
+  const app=new Applet({id:'geo'+key,appName:'classic',language:'zh',country:'TW',
+   width:cone?978:800,height:cone?738:710,ggbBase64:originals[model],
+   showMenuBar:false,showAlgebraInput:false,showToolBar:false,
+   showResetIcon:true,showZoomButtons:true,preventFocus:true,useBrowserForJS:false,
+   appletOnLoad(instance){
+    if(!current())return;
+    try{
+     const plane=['waves','heart','optics','wave','rotor','bead'].includes(model);
+     instance.setPerspective(plane?'G':'T');
+     if(['wave','rotor','bead'].includes(model))instance.setCoordSystem(-2.6,2.6,-2.3075,2.3075);
+     if(keepModel(section)){
+      job.resume=!cone&&!!instance.isAnimationRunning?.();
+      instance.stopAnimation?.();
+     }
+     clearTimeout(job.timer);job.api=instance;job.resolve(instance);
+    }catch{fail()}
+   }},true);
+  app.inject('drawing');
+ })().catch(fail);
+ return job.ready;
+}
 function createLab(section,initial){
  const get=x=>section.querySelector(x),canvas=get('canvas'),ctx=canvas.getContext('2d'),bench=get('.bench');
  const {key,model}=section.dataset,has=(...keys)=>keys.includes(key);
@@ -107,16 +156,16 @@ function createLab(section,initial){
  }
  function pause(){cancelAnimationFrame(raf);raf=0;if(play)play.textContent='▶ 播放'}
  function seek(t){pause();progress=t;render()}
- function row(items){
-  const r=node('div');return items.map(([name,fn])=>{const b=node('button',r,name);b.onclick=()=>{pause();fn(b);render()};return b})
+ function row(items,parent=bench){
+  const r=node('div',parent);return items.map(([name,fn])=>{const b=node('button',r,name);b.onclick=()=>{pause();fn(b);render()};return b})
  }
  function choices(labels,fn,index=0){
   let buttons=row(labels.map((label,i)=>[label,()=>{set(i);fn(i)}]));
   function set(i){buttons.forEach((b,j)=>b.classList.toggle('on',i===j))}
   set(index);return set
  }
- function range(name,lo,hi,inc,value,change,fmt=x=>String(+x.toFixed(2))){
-  const label=node('label',bench,name),input=node('input',label),out=node('output',label);
+ function range(name,lo,hi,inc,value,change,fmt=x=>String(+x.toFixed(2)),parent=bench){
+  const label=node('label',parent,name),input=node('input',label),out=node('output',label);
   Object.assign(input,{type:'range',min:lo,max:hi,step:inc});input.setAttribute('aria-label',name);
   function set(v){input.value=v;out.value=fmt(v)}
   input.oninput=()=>{pause();set(+input.value);change(+input.value);render()};set(value);return {set,input}
@@ -152,8 +201,14 @@ function createLab(section,initial){
   if(has('ellipse','lissa')){
    const amp=has('ellipse');
    values=()=>({a,b,k,h:amp?1:h,t:progress*tau});
-   range(amp?'a':'k',amp?.2:1,amp?2:9,amp?.1:1,amp?a:k,x=>amp?a=x:k=x);
-   range(amp?'b':'h',amp?.2:1,amp?2:9,amp?.1:1,amp?b:h,x=>amp?b=x:h=x)
+   function parameter(name,initial,assign){
+    const box=get('[data-coeff="'+name+'"]');
+    const update=x=>{assign(x);box.value=String(+x.toFixed(1))};
+    update(initial);
+    range(name,amp?.2:1,amp?2:9,amp?.1:1,initial,update);
+   }
+   parameter(amp?'a':'k',amp?a:k,x=>amp?a=x:k=x);
+   parameter(amp?'b':'h',amp?b:h,x=>amp?b=x:h=x);
   }
   if(has('curves'))choices(['橢圓','拋物線','正弦','螺線'],i=>{mode=i;progress=1});
   if(has('tangent')){
@@ -359,7 +414,7 @@ function createLab(section,initial){
   const descriptions=[
    ['平移','C(t) = (cos t, sin t, 0)<br>v = (1, 0, 2)<span class="formula">X(t, p) = C(t) + p v</span><small>0 ≤ t ≤ 2π，0 ≤ p ≤ 1</small>'],
    ['放射','B = (a, 0, na)，C(t) = (cos t, sin t, 0)<br>X = B + p [C(t) − B]<span class="formula">x = (1 − p)a + p cos t<br>y = p sin t<br>z = (1 − p)na</span><small>a = 1，n = 2，0 ≤ p ≤ 1</small>'],
-   ['旋轉','r(t) = 1 − t / 2<span class="formula">x = r(t) cos u<br>y = r(t) sin u<br>z = t</span><small>0 ≤ t ≤ 2，0 ≤ u ≤ 2π</small>'],
+   ['旋轉','r(t) = 0.8 + 0.35 cos(πt)<span class="formula">x = r(t) cos u<br>y = r(t) sin u<br>z = t</span><small>0 ≤ t ≤ 2，0 ≤ u ≤ 2π</small>'],
    ['掃掠','C(t) = (cos t, sin t, 0.16t)<br>以 N、B 張成圓形截面。<span class="formula">X = C(t) + r (N cos u + B sin u)</span><small>r = 0.32，0 ≤ t ≤ 4π，0 ≤ u ≤ 2π</small>']
   ];
   function select(i){memory[mode]=progress;mode=i;progress=memory[i];formula(...descriptions[i])}
@@ -376,7 +431,7 @@ function createLab(section,initial){
     if(mode)for(let i=0;i<8;i++)line([center(B),center(C(i*PI/4))],grey,1,[6,7]);
     else arrow(center(C(0)),center(add(C(0),B)),blue,'v')
    }else if(mode===2){
-    f=(a,b)=>center([...V(tau*a,1-b),2*b]);
+     f=(a,b)=>center([...V(tau*a,.8+.35*cos(tau*b)),2*b]);
     line([center([0,0,-.35]),center([0,0,2.3])],grey,2,[7,6]);
     curve(b=>f(0,b),1,grey,3)
    }else{
@@ -587,7 +642,23 @@ function createLab(section,initial){
  }
  if(has('purple')){
   let side=0;const imgs=['','-side'].map(x=>{let i=new Image();i.onload=()=>render();i.src='assets/Hollow-Purple-v3'+x+'.png';return i});
+  const labels=['波紋','發光核心','外圍環帶','第一片岩刃','岩刃與碎石','電弧與火花'];
+  let layer=1;
   choices(['正面','側面'],i=>side=i);
+  const views=bench.firstElementChild;
+  const layers=node('div');layers.className='purple-layers';
+  if(views)views.className='purple-views';
+  function updateLayer(n){
+   layer=max(1,min(6,Math.round(n)));
+   level.set(layer);
+   formula(labels[layer-1],'第 '+layer+' 層 ／ 共 6 層')
+  }
+  const level=range('層次',1,6,1,layer,updateLayer,String,layers);
+  row([['上一層',()=>updateLayer(layer-1)],['下一層',()=>updateLayer(layer+1)],['重來',()=>updateLayer(1)],['完成',()=>updateLayer(6)]],layers);
+  values=()=>({s:layer});
+  nativeMode=()=>updateLayer(layer);
+  localMode=()=>{if(!dead)get('.equations').textContent='正面與側面'};
+  localMode();
   draw=()=>{let im=imgs[side];if(!im.naturalWidth)return;let f=min(795/im.naturalWidth,690/im.naturalHeight);
    ctx.drawImage(im,(800-im.width*f)/2,(710-im.height*f)/2,im.width*f,im.height*f)}
  }
@@ -775,42 +846,40 @@ function createLab(section,initial){
    else if(hypot(...speed)<.0001)text('速度為零，請看鄰近的切線。',400,686)
   }
  }
- const host=get('.gg'),open=get('.open');let attempt=0,timeout;
+ const host=get('.gg'),open=get('.open');let attempt=0,requested=false;
  function closeGgb(){
-  attempt++;clearTimeout(timeout);api?.stopAnimation?.();api=null;
-  host.replaceChildren();host.classList.remove('live');delete host.dataset.ui;
+  attempt++;requested=false;
+  if(keepModel(section)){
+   const job=preparedModels.get(section);
+   if(api&&job){
+    if(has('purple')&&api.isAnimationRunning)job.resume=api.isAnimationRunning();
+    api.stopAnimation?.();
+   }
+  }else releaseModel(section);
+  api=null;
+  host.classList.remove('live');delete host.dataset.ui;
   localMode();
   if(open)open.textContent='GeoGebra'
  }
  async function launch(){
-  if(host.firstChild){closeGgb();return}
-  pause();const token=++attempt;
-  const fail=()=>{if(token!==attempt)return;closeGgb();open.textContent='離線 · 重試 GGB'};
-  open.textContent='載入中 · 取消';timeout=setTimeout(fail,20000);
+  if(requested){closeGgb();return}
+  requested=true;const token=++attempt;
+  const fail=()=>{if(token!==attempt)return;releaseModel(section);closeGgb();open.textContent='離線 · 重試 GGB'};
+  open.textContent='載入中 · 取消';
   try{
-   const Applet=await deploy(host,false);
+   const instance=await prepareModel(section);
    if(token!==attempt)return;
-   const app=new Applet({id:'geo'+key,appName:'classic',language:'zh',country:'TW',width:has('conicIntro')?978:800,height:has('conicIntro')?738:710,
-    ggbBase64:originals[model],showMenuBar:false,showAlgebraInput:false,showToolBar:false,
-    showResetIcon:true,showZoomButtons:true,preventFocus:true,useBrowserForJS:false,
-    appletOnLoad(instance){
-     if(token!==attempt)return;
-     api=instance;clearTimeout(timeout);
-     try{
-     const plane=['waves','heart','optics','wave','rotor','bead'].includes(model);
-     api.setPerspective(plane?'G':'T');
-     if(['wave','rotor','bead'].includes(model))api.setCoordSystem(-2.6,2.6,-2.3075,2.3075);
-     sync();
-     nativeMode();
-     host.dataset.ui='';host.classList.add('live');open.textContent='返回本機互動'
-     }catch{fail()}
-    }},true);
-   app.inject('drawing')
+   if(!instance)return fail();
+   pause();api=instance;
+   sync();
+   nativeMode();
+   if(has('purple')&&preparedModels.get(section)?.resume)api.startAnimation?.();
+   host.dataset.ui='';host.classList.add('live');open.textContent='返回本機互動'
   }catch{fail()}
  }
  if(open)open.onclick=launch;
  if(has('conicIntro'))localMode();else render();
- if(has('purple','conicIntro','wizard','saber','jet'))launch();
+ if(has('purple'))launch();
  return {step(n){step=n;stepChange(n);render()},pause(){pause();pauseScene();api?.stopAnimation?.()},dispose(){
   dead=true;pauseScene();pause();closeGgb();canvas.onpointermove=canvas.onpointerdown=null;
   canvas.width=canvas.height=1;bench.replaceChildren();if(open)open.onclick=null

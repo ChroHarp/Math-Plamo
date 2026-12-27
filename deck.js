@@ -4,6 +4,26 @@ const nav=deck.querySelector("nav"), menu=$("menu");
 const steps=s=>s.querySelectorAll("[data-step]").length;
 const code=s=>String(s.dataset.page).padStart(2,"0");
 const ids=slides.map((s,i)=>code(s)+String.fromCharCode(97+slides.slice(0,i).filter(v=>code(v)===code(s)).length));
+// Keep original fragment IDs and speaker references when changing playback order.
+function placeAfter(anchor,...moving){
+  let previous=anchor;
+  for(const id of moving){
+    const from=ids.indexOf(id);
+    if(from<0||!ids.includes(previous))throw Error('Unknown slide '+id+' or '+previous);
+    const [slide]=slides.splice(from,1);
+    ids.splice(from,1);
+    const at=ids.indexOf(previous)+1;
+    slides[at-1].after(slide);
+    slides.splice(at,0,slide);
+    ids.splice(at,0,id);
+    previous=id;
+  }
+}
+placeAfter('02a','03b');
+placeAfter('03c','18h');
+placeAfter('07a','06c');
+placeAfter('21a','12a','13a','14a');
+placeAfter('16a','15a');
 let index=0,step=0,timer;
 // 05A preserves the original wrapping and inline emphasis while revealing text.
 const typed={slide:deck.querySelector("[data-typewriter]"),chars:[],count:0,frame:0};
@@ -58,6 +78,22 @@ slides.forEach((s,i)=>{
   link.innerHTML="<b>"+ids[i].toUpperCase()+"</b>"+s.dataset.name;
   link.onclick=()=>show(i);$("links").append(link);
 });
+// Only the presenter starts expensive construction. Navigation never schedules it.
+const warmButton=$("warmModels");
+warmButton.onclick=async()=>{
+  if(warmButton.disabled)return;
+  warmButton.disabled=true;
+  const failed=[];
+  for(const key of ["purple","conicIntro"]){
+    const i=slides.findIndex(s=>s.dataset.key===key),label=ids[i].toUpperCase();
+    warmButton.textContent="正在載入 "+label;
+    await new Promise(resolve=>window.requestIdleCallback
+      ?window.requestIdleCallback(()=>resolve(),{timeout:1500}):setTimeout(resolve,100));
+    if(!await prepareModel(slides[i]))failed.push(label);
+  }
+  warmButton.disabled=!failed.length;
+  warmButton.textContent=failed.length?"重新載入 "+failed.join("、"):"04A、18G 已就緒";
+};
 function show(i,n=0){
   if(i<0||i>=slides.length)return;
   const entering=index!==i||!slides[i].classList.contains("active");
@@ -76,7 +112,10 @@ function show(i,n=0){
   if(entering&&slides[i]===typed.slide)startTyping();
   syncPortal(slides[i]);
   lecture.enter(slides[i],step,entering);
-  if(slides[i].matches(".lab")) initApplet("circle");
+  if(entering&&slides[i].matches(".lab")){
+    apps.circle.showWhenReady=false;
+    switchMode("circle",false);
+  }
   if(slides[i].matches(".blank")) initApplet("blank");
 }
 function readHash(){
@@ -96,7 +135,7 @@ function toggleMenu(){
   if(!menu.hidden)$("links").children[index].scrollIntoView({block:"center"});
 }
 function toggleCue(){
-  const panel=$("cue"),note=cues[slides[index].dataset.page];
+  const panel=$("cue"),note=slideCues[ids[index]]||cues[slides[index].dataset.page];
   panel.querySelector("b").textContent=ids[index].toUpperCase()+"　"+note.t+" 分";
   panel.querySelector("p").textContent=note.n;
   panel.hidden=!panel.hidden;
@@ -238,6 +277,7 @@ function switchMode(name,native){
 async function initApplet(name,retry=false){
   const a=apps[name],circle=name==="circle",host=$(name+"Ggb"),status=$(name+"Status");
   if(a.api){if(retry)switchMode(name,!a.native);return}
+  if(circle&&retry)a.showWhenReady=true;
   if(a.loading||(!retry&&a.tried))return;
   a.tried=a.loading=true;
   const token=a.token=(a.token||0)+1;
@@ -261,7 +301,7 @@ async function initApplet(name,retry=false){
         if(a.token!==token)return;
         graphicsOnly(api);
         clearTimeout(deadline);a.loading=false;a.api=api;
-        switchMode(name,true);
+        switchMode(name,!circle||a.showWhenReady);
       }
     };
     a.applet=new GGBApplet(opts,true);

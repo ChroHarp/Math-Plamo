@@ -62,6 +62,15 @@ for(let p of pages){
  ids.add(String(p).padStart(2,'0')+String.fromCharCode(97+(used[p]||0)));used[p]=(used[p]||0)+1
 }
 for(const s of slides)for(const [,id] of s.innerHTML.matchAll(/data-jump="([^"]+)"/g))assert(ids.has(id),id);
+const orderCode=fs.readFileSync('deck.js','utf8');
+const sequence=[...ids],sections=sequence.map(id=>({id,after(){}}));
+vm.runInNewContext(orderCode.slice(orderCode.indexOf('function placeAfter'),orderCode.indexOf('let index=')),{slides:sections,ids:sequence});
+assert.deepEqual(sequence,sections.map(s=>s.id));
+assert.equal(new Set(sequence).size,95);
+for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a','11b 15b 16a 15a 17a','21a 12a 13a 14a 22a']){
+ assert(sequence.join(' ').includes(group),group);
+}
+assert(slides.find(s=>s.className==='kit model-photo').innerHTML.includes('assets/effect.jpg'));
 for(const [,file] of index.matchAll(/(?:src|href|data-gif)="([^"]+)"/g))if(!file.startsWith('http'))assert(fs.statSync(file).size>0);
 for(let i=6;i<=52;i++)assert(slides.some(s=>+s.dataset.page===i))
 console.log({slides:slides.length+(index.match(/<section /g)||[]).length,steps:steps+(index.match(/<section |data-step=/g)||[]).length,count,controls,draws})
@@ -73,17 +82,29 @@ for(const s of slides)if(s.dataset.model)assert(bundles[s.dataset.model],s.datas
 async function testModels(){
  const fixture=key=>{
   const section=slides.find(s=>s.dataset.key===key)||{
-   dataset:{key,model:index.match(/data-key="conicIntro" data-model="([^"]+)"/)[1]}
+   ...item('section'),dataset:{key,model:index.match(/data-key="conicIntro" data-model="([^"]+)"/)[1]}
   };
   let nodes={};buttons=[];
   section.querySelector=k=>nodes[k]??=item(k);
   return {lab:createLab(section,0),nodes,model:section.dataset.model}
  };
+ for(const [key,names,initial] of [['ellipse','ab',[1.4,1]],['lissa','kh',[1,2]]]){
+  const test=fixture(key),inputs=buttons.filter(b=>b.oninput);
+  for(const [i,name] of [...names].entries()){
+   const output=test.nodes['[data-coeff="'+name+'"]'],input=inputs[i];
+   assert.equal(+output.value,initial[i]);
+   for(const v of [input.min,input.max,initial[i]]){
+    input.value=v;input.oninput();assert.equal(+output.value,v)
+   }
+  }
+  test.lab.dispose();
+ }
  const {lab,nodes}=fixture('sweep');
  const slider=buttons.find(b=>b.oninput);
  for(let i=0;i<4;i++){
   buttons[i].onclick();assert.equal(+slider.value,0);
   assert(nodes['.equations'].innerHTML.includes(['平移','放射','旋轉','掃掠'][i]));
+  if(i===2)assert(nodes['.equations'].innerHTML.includes('0.35 cos(πt)'));
   slider.value=(i+1)/5;slider.oninput()
  }
  for(let i=0;i<4;i++){buttons[i].onclick();assert.equal(+slider.value,(i+1)/5)}
@@ -115,7 +136,9 @@ async function testModels(){
      setAnimating:(k,v)=>state[k]=v,startAnimation:()=>state.running=true});
    }
   };
-  const {lab,model}=fixture(key);
+  const {lab,model,nodes}=fixture(key);
+  assert(!state.base64);
+  await nodes['.open'].onclick();
   await Promise.resolve();
   assert.equal(model,file);assert.equal(state.view,'T');
   assert.deepEqual(Buffer.from(state.base64,'base64'),fs.readFileSync('models/'+file+'.ggb'));
@@ -130,6 +153,54 @@ async function testModels(){
   lab.dispose()
  }
  console.log('Four independent progress values and four original GGB bindings passed (mock API).')
+ const deckCode=fs.readFileSync('deck.js','utf8');
+ let loads=0,finish,layer;
+ assert.deepEqual(Buffer.from(bundles['Hollow-Purple-v3'],'base64'),fs.readFileSync('models/Hollow-Purple-v3.ggb'));
+ const targets=['conicIntro','purple'].map(key=>{
+  const nodes={};
+  return {...item('section'),dataset:{key,model:key==='purple'?'Hollow-Purple-v3':'圓錐截痕模型'},
+   querySelector:k=>nodes[k]??=item(k)}
+ });
+ const warmButton={};
+ vm.runInNewContext(deckCode.slice(deckCode.indexOf('const warmButton='),deckCode.indexOf('function show(')),{
+  slides:targets,ids:['04a','18g'],prepareModel,$:()=>warmButton,window:{requestIdleCallback:fn=>fn()}
+ });
+ global.deploy=async()=>class{
+  constructor(opts){this.opts=opts;loads++}
+  inject(){finish=()=>this.opts.appletOnLoad({setPerspective(){},setValue(k,v){if(k==='s')layer=v},setAnimating(){},startAnimation(){},stopAnimation(){}})}
+ };
+ const tick=()=>new Promise(r=>setImmediate(r));
+ assert.equal(loads,0);
+ const ready=warmButton.onclick();await tick();assert.equal(loads,1);
+ const early=createLab(targets[1],0);early.dispose();finish();await tick();
+ assert.equal(loads,2);finish();await ready;
+ assert.equal(warmButton.textContent,'04A、18G 已就緒');
+ for(let i=0;i<10;i++){
+  for(const target of targets){
+   buttons=[];
+   const lab=createLab(target,0),button=target.querySelector('.open');
+   if(target===targets[0]){
+    assert.notEqual(button.textContent,'返回本機互動');
+    await button.onclick();
+   }
+   await tick();assert.equal(button.textContent,'返回本機互動');
+   if(target===targets[1]){
+    assert.equal(layer,1);
+    const control=buttons.find(b=>b.oninput);
+    for(let n=1;n<=6;n++){control.value=n;control.oninput();assert.equal(layer,n)}
+    click('上一層');assert.equal(layer,5);click('重來');assert.equal(layer,1);
+    click('下一層');assert.equal(layer,2);click('完成');assert.equal(layer,6)
+   }
+   await button.onclick();await button.onclick();
+   lab.dispose();assert(preparedModels.get(target).api);
+  }
+ }
+ assert.equal(loads,2);
+ targets.forEach(releaseModel);
+ global.deploy=async()=>{throw Error('offline')};
+ assert.equal(await prepareModel(targets[0]),null);
+ assert(!preparedModels.has(targets[0]));
+ console.log('Two applets reused across 10 round trips, in-flight navigation and failure cleanup passed (mock API).')
 }
 testModels().catch(e=>{console.error(e);process.exitCode=1})
 
