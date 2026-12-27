@@ -63,6 +63,7 @@ function show(i,n=0){
   const entering=index!==i||!slides[i].classList.contains("active");
   if(index!==i){pause();finishTyping()}
   menu.hidden=true;
+  $("cue").hidden=true;
   index=i;step=Math.min(steps(slides[i]),Math.max(0,n));
   slides.forEach((s,j)=>{
     s.classList.toggle("active",j===i);
@@ -74,6 +75,7 @@ function show(i,n=0){
   if(entering&&slides[i].matches(".bio"))window.renderWordCloud?.();
   if(entering&&slides[i]===typed.slide)startTyping();
   syncPortal(slides[i]);
+  lecture.enter(slides[i],step,entering);
   if(slides[i].matches(".lab")) initApplet("circle");
   if(slides[i].matches(".blank")) initApplet("blank");
 }
@@ -88,7 +90,18 @@ function advance(){
   else toggleMenu();
 }
 function back(){if(step)show(index,step-1);else if(index)show(index-1,steps(slides[index-1]))}
-function toggleMenu(){pause();menu.hidden=!menu.hidden}
+function toggleMenu(){
+  $("cue").hidden=true;
+  pause();lecture.pause();menu.hidden=!menu.hidden;
+  if(!menu.hidden)$("links").children[index].scrollIntoView({block:"center"});
+}
+function toggleCue(){
+  const panel=$("cue"),note=cues[slides[index].dataset.page];
+  panel.querySelector("b").textContent=ids[index].toUpperCase()+"　"+note.t+" 分";
+  panel.querySelector("p").textContent=note.n;
+  panel.hidden=!panel.hidden;
+}
+$("cueBtn").onclick=$("dismiss").onclick=toggleCue;
 async function full(){
   if(document.fullscreenElement)await document.exitFullscreen();
   else await document.documentElement.requestFullscreen();
@@ -110,6 +123,7 @@ document.addEventListener("keydown",event=>{
   const key=event.key.toLowerCase();
   if(event.target.closest("button,a")&&[" ","enter"].includes(key))return;
   if(key==="m"||(!menu.hidden&&key==="escape"))toggleMenu();
+  else if(menu.hidden&&(key==="n"||(!$("cue").hidden&&key==="escape")))toggleCue();
   else if(!menu.hidden)return;
   else if(["arrowright","arrowdown","pagedown"," ","enter"].includes(key))advance();
   else if(["arrowleft","arrowup","pageup","backspace"].includes(key))back();
@@ -121,7 +135,7 @@ document.addEventListener("keydown",event=>{
   event.preventDefault();
 });
 window.addEventListener("hashchange",readHash);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){pause();lecture.pause()}});
 const apps={blank:{},circle:{}};
 let angle=45,run=0;
 function pause(){cancelAnimationFrame(run);run=0;$("play").textContent="▶ 播放"}

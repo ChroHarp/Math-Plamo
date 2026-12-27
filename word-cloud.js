@@ -5,24 +5,6 @@
   if (!cloud) return;
   const W = 1446, H = 697;
   const palette = ["#141e29", "#115cc4", "#d85312", "#526779", "#9b631e"];
-  // Large anchors: name and the main areas of interest.
-  const primary = [
-    ["陳隆期", 166, 2, 718, 346, -7],
-    ["數學", 119, 1, 800, 160, 0],
-    ["鋼普拉", 91, 0, 510, 498, -5],
-    ["資優教育", 88, 2, 1008, 492, 0],
-    ["口琴", 91, 1, 429, 212, 0],
-    ["3D 列印", 67, 1, 1054, 268, 0],
-    ["獨立研究", 64, 0, 724, 610, 0],
-    ["科技教育", 53, 1, 248, 381, 0],
-    ["幾何", 60, 2, 1123, 380, 0],
-    ["攝影", 57, 1, 302, 482, -90],
-    ["GeoGebra", 61, 3, 625, 99, 0],
-    ["Gundam", 55, 3, 957, 112, 0],
-    ["AI 協作", 54, 1, 1180, 535, 0],
-    ["古典音樂", 53, 3, 430, 303, 0],
-    ["科展", 56, 2, 557, 585, 0],
-  ];
   const themes = [
     [1, ["數論","解析幾何","參數曲面","三角函數","線性代數","微積分","包絡線","String Art","內外擺線","傅立葉級數","立體幾何","代數","旋輪線","錯視立體","數學藝術","雙曲拋物面","分點公式","向量","正多面體","數學建模","數學探究","數學科展","數學手作","曲線設計","函數","數學普拉模","空間想像","數學教育"]],
     [0, ["MG","RG","HG","PG","鋼彈","模型改造","噴槍","無縫處理","補土","空壓機","筆塗","墨線","刻線","舊化","改色","組裝","特效零件","模型攝影","塑膠模型","水貼","手作模型","光束軍刀","模型上色","模型展示"]],
@@ -30,91 +12,79 @@
     [3, ["半音階口琴","十孔口琴","爵士樂","現代音樂","Liberal Ensemble","樂團","重奏","獨奏","指揮","製譜","合奏","樂譜","低音口琴","室內樂","音樂會","和聲","攝影構圖","鏡頭","光影","紀實攝影"]],
     [1, ["Fusion 360","ESP32","智慧小車","雷射切割","Inkscape","RDWorks","Boxes.py","PLA","PETG","切片","3D 建模","IoT","智慧裝置","AIGC","Manim","生成式 AI","互動簡報","HTML","Three.js","參數化設計","曲面建模","立體列印","數位製造","程式設計","AI 素養","虛擬教室","教學科技"]],
   ];
-  const lobes = [
-    [723, 250, 370, 242], [421, 314, 275, 224],
-    [1007, 327, 292, 226], [256, 472, 244, 177],
-    [1194, 488, 246, 178], [725, 493, 605, 196]
-  ];
-  function inside(x,y) {
-    if (x < 10 || x > W - 10 || y < 7 || y > H - 9) return false;
-    return lobes.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1);
-  }
-  function render() {
-    let seed = 852920;
-    const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-    const ctx=document.createElement("canvas").getContext("2d");
-    const family=getComputedStyle(cloud).fontFamily;
-    const occupied=[];
-    const fragment=document.createDocumentFragment();
-    // Check oriented text boxes, so rotated words don't reserve their unused corners.
-    function collides(a,b) {
-      if(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom)return false;
-      const dx=b.x-a.x,dy=b.y-a.y,dot=(x,y,u,v)=>x*u+y*v;
-      for(const [nx,ny] of [[a.c,a.s],[-a.s,a.c],[b.c,b.s],[-b.s,b.c]]){
-        const ar=a.w*Math.abs(dot(nx,ny,a.c,a.s))+a.h*Math.abs(dot(nx,ny,-a.s,a.c));
-        const br=b.w*Math.abs(dot(nx,ny,b.c,b.s))+b.h*Math.abs(dot(nx,ny,-b.s,b.c));
-        if(Math.abs(dot(dx,dy,nx,ny))>=ar+br)return false;
-      }
-      return true;
-    }
-    function place(text,startSize,color,anchorX,anchorY,rotation=0,minSize=16,weight=800,attempts=850) {
-      for(let size=startSize;size>=minSize;size-=3) {
-        ctx.font=weight+" "+size+"px "+family;
-        const metrics=ctx.measureText(text);
-        const rad=rotation*Math.PI/180;
-        const c=Math.cos(rad),s=Math.sin(rad);
-        const w=(metrics.width+Math.max(5,size*.06))/2,h=(size*(/[\u3400-\u9fff]/.test(text)?1.04:.90)+3)/2;
-        const hw=Math.abs(c)*w+Math.abs(s)*h;
-        const hh=Math.abs(s)*w+Math.abs(c)*h;
-        for (let i=0;i<attempts;i++) {
-          let x,y;
-          if(i===0){x=anchorX;y=anchorY}
-          else if(i<Math.min(420,attempts/2)) {
-            const r=Math.sqrt(i)*19, q=i*2.399963;
-            x=anchorX+Math.cos(q)*r;y=anchorY+Math.sin(q)*r*.73;
-          } else {x=hw+rnd()*(W-2*hw);y=hh+rnd()*(H-2*hh)}
-          const left=x-hw,right=x+hw,top=y-hh,bottom=y+hh;
-          if(![[-1,-1],[1,-1],[-1,1],[1,1],[-1,0],[1,0]].every(([u,v])=>inside(x+u*w*c-v*h*s,y+u*w*s+v*h*c)))continue;
-          const box={x,y,c,s,w,h,left,right,top,bottom};
-          if(occupied.some(r=>collides(box,r)))continue;
-          occupied.push(box);
-          const el=document.createElement("span");
-          el.className="cloud-word";
-          el.textContent=text;
-          el.style.cssText="left:"+x.toFixed(1)+"px;top:"+y.toFixed(1)+"px;font-size:"+size+"px;color:"+palette[color]+";font-weight:"+weight+";--angle:"+rotation+"deg";
-          fragment.append(el);
-          return true;
-        }
-      }
-      return false;
-    }
-    primary.forEach(([text,size,color,x,y,angle])=>place(text,size,color,x,y,angle,Math.round(size*.7),900));
-    const words=themes.flatMap(([color,terms])=>terms.map((text,i)=>({text,color,size: i<7?36+Math.floor(rnd()*12):23+Math.floor(rnd()*13)})));
-    words.sort((a,b)=>b.size-a.size);
-    const skipped=[];
-    for(const {text,color,size} of words) {
-      const rotation=rnd()<.14?-90:0;
-      const x=200+rnd()*(W-400),y=75+rnd()*(H-135);
-      if(!place(text,size,color,x,y,rotation,18,750))skipped.push({text,color});
-    }
-    // Use extra small terms in the remaining gaps; keep primary terms prominent.
-    const short=words.filter(w=>w.text.length<=4);
-    const fillers=[...skipped,...words.filter(w=>w.text.length<=5),...short,...short,...short];
-    for (const {text,color} of fillers.slice(0,360)) {
-      const size=15+Math.floor(rnd()*7);
-      place(text,size,color,60+rnd()*(W-120),35+rnd()*(H-70),rnd()<.30?-90:0,12,700,380);
-    }
-    cloud.replaceChildren(fragment);
-  }
+const img=new Image();
+  const finish=()=>cloud.classList.add('complete');
   let ready=false;
-  function ensure(){
-    if(ready)return;
+  function render(){
+    const canvas=document.createElement('canvas');
+    canvas.width=W;canvas.height=H;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(img,0,0,W,H);
+    const bitmap=ctx.getImageData(0,0,W,H);
+    // The same stencil supplies both the packing boundary and a faint final ink wash.
+    const stride=W+1,area=new Uint32Array(stride*(H+1));
+    for(let y=0;y<H;y++){
+      let left=0;
+      for(let x=0;x<W;x++){
+        const i=(y*W+x)*4, gray=bitmap.data[i],j=(y+1)*stride+x+1;
+        left+=gray<128?1:0;area[j]=area[j-stride]+left;
+        bitmap.data.set([19,56,101,255-gray],i)
+      }
+    }
+    ctx.putImageData(bitmap,0,0);
+    const family=getComputedStyle(cloud).fontFamily;
+    const grid=new Uint8Array(W*H);
+    const words=themes.flatMap(([color,terms])=>terms.map(text=>[text,color]));
+    const frag=document.createDocumentFragment();
+    frag.append(canvas);
+    const rnd=Math.random;
+    function place(word,color,size,x,y,vertical=false,hero=false){
+      ctx.font='900 '+size+'px '+family;
+      const length=Math.ceil(ctx.measureText(word).width)+2,thick=Math.ceil(size*1.04)+1;
+      const w=vertical?thick:length,h=vertical?length:thick;
+      const l=Math.round(x-w/2),t=Math.round(y-h/2),r=l+w,b=t+h;
+      if(l<0||t<0||r>W||b>H)return false;
+      const pixels=area[b*stride+r]-area[t*stride+r]-area[b*stride+l]+area[t*stride+l];
+      if(pixels<w*h*(hero?.87:.968))return false;
+      for(let j=t;j<b;j+=2)for(let i=l;i<r;i+=2)if(grid[j*W+i])return false;
+      for(let j=t;j<b;j++)grid.fill(1,j*W+l,j*W+r);
+      const el=document.createElement('span');
+      el.className='cloud-word';el.textContent=word;
+      el.style.cssText='left:'+x+'px;top:'+y+'px;font-size:'+size+'px;font-weight:900;color:'+palette[color]+';--angle:'+(vertical?-90:0)+'deg;--delay:'+(hero?3.9+rnd():rnd()*4.4).toFixed(3)+'s';
+      frag.append(el);
+      return true
+    }
+    // Anchor the name in the forehead and the two interests on the shoulder plates.
+    for(const [word,c,s,x,y,v] of [
+      ['陳隆期',2,44,723,146,true],['數學',1,75,165,638],['鋼普拉',0,72,1278,642],
+      ['資優教育',2,35,467,648],['3D 列印',1,36,981,652],['口琴',1,42,723,301],
+      ['攝影',3,34,333,357,true],['獨立研究',1,32,1110,356,true],
+      ['幾何',2,32,361,208],['科展',2,32,1086,208]
+    ]){
+      for(let size=s;size>=20;size-=2)if(place(word,c,size,x,y,v,true))break
+    }
+    for(const [size,count] of [[32,1200],[24,2200],[19,4200],[15,7500],[12,9500],[10,12500]]){
+      for(let i=0;i<count;i++){
+        const x=Math.floor(rnd()*W),y=Math.floor(rnd()*H);
+        if(grid[y*W+x]||bitmap.data[(y*W+x)*4+3]<128)continue;
+        const [word,color]=words[Math.floor(rnd()*words.length)];
+        place(word,color,size,x,y,rnd()<.23)
+      }
+    }
+    // Short symbols fill narrow antenna tips and panel seams.
+    const symbols='πθ∑∫xyΔβαΩ∞√λφt';
+    for(let y=5;y<H;y+=5)for(let x=5;x<W;x+=5){
+      if(!grid[y*W+x]&&bitmap.data[(y*W+x)*4+3]>128)
+        place(symbols[Math.floor(rnd()*symbols.length)],rnd()<.6?1:0,10,x,y)
+    }
+    cloud.replaceChildren(frag);
     ready=true;
-    render();
   }
-  window.renderWordCloud=ensure;
-  // Prepare after fonts settle and the initial cover has had a chance to paint.
-  const schedule=()=>("requestIdleCallback" in window?requestIdleCallback(ensure,{timeout:2500}):setTimeout(ensure,80));
-  if(document.fonts)document.fonts.ready.then(schedule);
-  else schedule();
+  img.onload=()=>{if(document.fonts)document.fonts.ready.then(render);else render()};
+  img.src=aerialStencil;
+  window.renderWordCloud=()=>{
+    cloud.classList.remove('complete');
+    if(ready)for(const el of cloud.querySelectorAll('.cloud-word'))el.style.setProperty('--delay',(Math.random()*4.6)+'s')
+  };
+  window.finishCloud=finish;
 })();

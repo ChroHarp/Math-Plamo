@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>數學普拉模｜陳隆期・中山大學青年科學人才培育計畫</title>
 <link rel="stylesheet" href="manual.css">
+<link rel="stylesheet" href="lecture.css">
 </head>
 <body>
 <main id="deck" aria-label="數學普拉模">
@@ -25,20 +26,34 @@
   <img src="assets/head.jpg" alt="鋼彈頭部模型特寫">
   <h2>我是怎麼<br><span>走偏</span>的<span class="qm">？</span></h2>
 </section>
-<section data-page="2" data-name="我的興趣" class="hobbies">
-  <h2>我的興趣</h2>
-  <div class="pair">
-    <figure data-step="1"><img src="assets/algebra.jpg" alt="數學計算過程"><figcaption>算數學</figcaption></figure>
-    <figure data-step="2"><img src="assets/sazabi.jpg" alt="紅色模型特寫"><figcaption>做模型</figcaption></figure>
-  </div>
-</section>
-<section data-page="3" data-name="特效零件" class="product">
+<section data-page="2" data-name="特效零件" class="product">
   <h2>特效零件 <small>Effect Part</small></h2>
   <img src="assets/aerial.jpg" alt="風靈鋼彈與原廠藍色特效件">
 </section>
 <section data-page="3" data-name="原廠特效零件" class="detail">
   <img class="wide" src="assets/official-effect-parts.webp" alt="風靈鋼彈原廠套裝的透明綠色與藍色特效零件">
   <div data-step="1" class="price">原廠零件 <em>hen 貴</em>，想買也未必買得到。</div>
+</section>
+<section data-page="3" data-name="我的興趣" class="hobbies">
+  <h2>我的興趣</h2>
+  <div class="hobby-label">做模型</div>
+  <img class="hobby-original" src="assets/sazabi.jpg" alt="沙薩比模型">
+  <div class="hobby-change" data-step="1">
+    <div class="hobby-label">算數學</div>
+    <div class="draft">
+      <img src="assets/sazabi-spec.png" alt="沙薩比機體黑白規格線稿">
+      <div class="spec-top">MSN-04　/　SAZABI</div>
+      <div style="left:1%;top:8%">L = √(Δx² + Δy²)<br>θ = atan2(Δy, Δx)</div>
+      <div style="left:1%;top:21%">s = rθ<br>κ = 1/r</div>
+      <div style="left:1%;top:40%">x² + y² = r²</div>
+      <div style="left:1%;top:61%">x = r cos t<br>y = r sin t<br>0 ≤ t ≤ 2π</div>
+      <div style="right:1%;top:21%">A = π(R² − r²)<br>V = Ah</div>
+      <div style="right:1%;top:35%">a² + b² = c²</div>
+      <div style="right:1%;top:65%">P = (1 − s)A + sB</div>
+      <div style="right:1%;bottom:3%">τ = r × F<br>∥τ∥ = rF sin θ</div>
+      <div style="left:1%;bottom:3%">x²/a² + y²/b² = 1</div>
+    </div>
+  </div>
 </section>
 <section data-page="3" data-name="二選一" class="meme">
   <div class="memePhoto"><img src="assets/choice.jpg" alt="上格揮手拒絕，下格滿意點頭"></div>
@@ -47,13 +62,15 @@
     <p><b>B</b>運用數學知識<br>開發特效</p>
   </div>
 </section>
-<section data-page="4" data-name="GeoGebra" class="intro">
+<section data-page="4" data-name="GeoGebra" class="intro" data-key="conicIntro" data-model="圓錐截痕模型">
   <h2>GeoGebra</h2>
   <div class="benefits">
     <p data-step="1">強大<small>Powerful</small></p>
     <p data-step="2">免費<small>Free</small></p>
   </div>
-  <img src="assets/geogebra.png" alt="GeoGebra 的參數曲面與滑桿">
+  <div class="figure"><canvas width="1" height="1" aria-label="圓錐截痕模型"></canvas><div class="gg"></div></div>
+  <div class="bench" data-ui></div>
+  <div class="resources" data-ui><button class="open">GeoGebra</button><a href="models/圓錐截痕模型.ggb" download>下載 .ggb</a></div>
 </section>
 <section data-page="4" data-name="空白繪圖區" class="blank">
   <div class="toolbar" data-ui>
@@ -80,7 +97,8 @@
   <h3>中學數學中的解析幾何</h3>
   <p>平面座標系、空間座標系<br>一次函數、二次函數<br>圓錐曲線、向量</p>
 </section>
-<section data-page="5" data-name="一個圓" class="question">
+<section data-page="5" data-name="先從畫圓開始" class="question">
+  <h2>先從畫圓開始</h2>
   <img class="portal-gif" data-gif="assets/circle-original.gif" alt="《奇異博士》發光的圓形傳送門，原簡報動畫">
 </section>
 <section data-page="6" data-name="先從畫圓開始" class="lab">
@@ -116,13 +134,21 @@
   <div class="mode" data-ui><span id="circleStatus"></span><button id="openCircle">載入 GeoGebra</button><a href="models/G1-circle.ggb" download>下載 .ggb</a></div>
 </section>
 <nav data-ui aria-label="簡報導覽">
-<button id="prev" aria-label="上一步">‹</button><button id="menuBtn" title="跳頁 (M)">目錄</button><button id="full" title="全螢幕 (F)">全螢幕</button><button id="next" aria-label="下一步">›</button>
+<button id="prev" aria-label="上一步">‹</button><button id="menuBtn" title="跳頁 (M)">目錄</button><button id="cueBtn" title="講者提示 (N)">講稿</button><button id="full" title="全螢幕 (F)">全螢幕</button><button id="next" aria-label="下一步">›</button>
 </nav>
 <button data-ui id="folio" title="跳頁 (M)"></button>
+<aside data-ui hidden id="cue"><button id="dismiss">關閉 ×</button><b></b><p></p></aside>
 <aside data-ui hidden id="menu" aria-label="跳頁"><header>數學普拉模 <button id="close">關閉 ×</button></header><div id="links"></div></aside>
 </main>
 <script src="models/g1.js"></script>
+<script src="models/aerial-mask.js"></script>
 <script src="word-cloud.js"></script>
+<script src="notes.js"></script>
+<script src="models/originals.js"></script>
+<script src="experiments.js"></script>
+<script src="assets/video-parts/manifest.js"></script>
+<script src="video-loader.js"></script>
+<script src="lecture.js"></script>
 <script src="deck.js"></script>
 </body>
 </html>

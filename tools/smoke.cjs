@@ -1,0 +1,135 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+let slides=[],draws=0,controls=0,buttons=[],frame;
+const ctx=new Proxy({},{get:(o,k)=>(...args)=>{draws++;for(let a of args)if(typeof a==='number')assert(Number.isFinite(a));if(k==='createRadialGradient')return {addColorStop(){}}}});
+function item(tag){let o={dataset:{},classList:{add(){},remove(){},toggle(){}},before(e){if(e.dataset.page)slides.push(e)},replaceChildren(){},insertAdjacentHTML(){},getContext(){return ctx},append(){},setAttribute(){},getTotalLength(){return 100},getPointAtLength(x){return {x,y:x}}};if(['button','input'].includes(tag))buttons.push(o);return o}
+global.document={querySelector:item,createElement:item,createElementNS:item,addEventListener(){},querySelectorAll:()=>[]};
+global.Image=class{};global.cancelAnimationFrame=()=>{};global.requestAnimationFrame=f=>(frame=f,1);global.deploy=async()=>{throw Error()};
+for(let f of ['notes.js','lecture.js','experiments.js'])vm.runInThisContext(fs.readFileSync(f,'utf8'));
+assert.equal(vm.runInThisContext('Object.keys(cues).length'),52);
+// 04A: points Z, V, A_1, W and A saved in the source construction.
+const close=(x,y)=>assert(Math.abs(x-y)<1e-9*Math.max(1,Math.abs(y)),x+' vs '+y);
+const original=coneSection(-1,2.48,7);
+const reference=[[1.0205846257513524,-.506174497669591,1.2246872457794133],
+ [-5.767713134347545,-2.8605852222507715,-4.614251351181911]];
+original.balls.forEach(({z,focus},i)=>{
+ const [height,x,y]=reference[i];close(z,height);close(focus[0],x);close(focus[2],y)
+});
+const initial=original.generator(Math.atan2(-5.259113064337038,4.619711005736129));
+initial.A.forEach((v,i)=>close(v,[-.5087930941309328,.5792138090599191,1.2181931265552866][i]));
+for(const [a,c,d,count] of [[-1,2.48,7,2],[-6,3,7,2],[5,-4,1,2],[0,3,7,0],[5,0,7,0],[0,0,7,0],[7,original.H,7,1]]){
+ const {H,n,balls,generator}=coneSection(a,c,d);
+ assert.equal(balls.length,count);
+ for(const {z,r,focus:[x,,h]} of balls){
+  close(r,Math.abs(z)*d/Math.hypot(H,d));close(r,Math.abs(a*z-a*c)/n);
+  close(c*x+a*h,a*c);close(Math.hypot(x,h-z),r)
+ }
+ for(let j=0;j<360;j++){
+  const {A}=generator(j*Math.PI/180);if(!A)continue;
+  close(c*A[0]+a*A[2],a*c);close(Math.hypot(A[0],A[1]),Math.abs(A[2])*d/H)
+ }
+}
+let count=0,steps=0;
+for(let s of slides){
+const parts=(s.innerHTML.match(/data-step=/g)||[]).length;steps+=parts+1;
+for(let [_,path] of s.innerHTML.matchAll(/(?:src|poster|href)="((?:assets|models)\/[^"]+)"/g))assert(fs.statSync(path).size>0);
+if(!s.dataset.key)continue;count++;buttons=[];let elements={};s.querySelector=k=>elements[k]??=item(k);
+let a=createLab(s,0);
+for(let i=0;i<=parts;i++)a.step(i);
+for(let b of buttons){
+ if(b.oninput){for(let v of [b.min,b.max,0.5]){b.value=v;b.oninput();controls++}}
+ if(b.onclick){b.onclick();if(b.className==='play')frame(performance.now()+50);controls++}
+}
+a.pause();a.dispose()
+}
+const index=fs.readFileSync('index.html','utf8');
+const manifest=vm.runInNewContext(fs.readFileSync('assets/video-parts/manifest.js','utf8')+'\nvideoParts');
+const crypto=require('crypto');
+for(const [name,meta] of Object.entries(manifest)){
+ const hash=crypto.createHash('sha256');let size=0;
+ for(const part of meta.parts){
+  const code=fs.readFileSync('assets/video-parts/'+part,'utf8');
+  vm.runInNewContext(code,{window:{acceptMathPlamoVideoPart:s=>{
+   const bytes=Buffer.from(s,'base64');size+=bytes.length;hash.update(bytes)
+  }}})
+ }
+ assert.equal(size,meta.size);assert.equal(hash.digest('hex'),meta.sha256);
+ const path='assets/'+name+'.mp4';
+ if(fs.existsSync(path))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path)).digest('hex'),meta.sha256);
+}
+const ids=new Set(),used={};
+const pages=[...Array.from(index.matchAll(/<section data-page="(\d+)"/g),m=>+m[1]),...slides.map(s=>s.dataset.page)];
+for(let p of pages){
+ ids.add(String(p).padStart(2,'0')+String.fromCharCode(97+(used[p]||0)));used[p]=(used[p]||0)+1
+}
+for(const s of slides)for(const [,id] of s.innerHTML.matchAll(/data-jump="([^"]+)"/g))assert(ids.has(id),id);
+for(const [,file] of index.matchAll(/(?:src|href|data-gif)="([^"]+)"/g))if(!file.startsWith('http'))assert(fs.statSync(file).size>0);
+for(let i=6;i<=52;i++)assert(slides.some(s=>+s.dataset.page===i))
+console.log({slides:slides.length+(index.match(/<section /g)||[]).length,steps:steps+(index.match(/<section |data-step=/g)||[]).length,count,controls,draws})
+
+// Validate the bridge independently of a network connection or a GeoGebra install.
+vm.runInThisContext(fs.readFileSync('models/originals.js','utf8'));
+const bundles=vm.runInThisContext('originals');
+for(const s of slides)if(s.dataset.model)assert(bundles[s.dataset.model],s.dataset.model);
+async function testModels(){
+ const fixture=key=>{
+  const section=slides.find(s=>s.dataset.key===key)||{
+   dataset:{key,model:index.match(/data-key="conicIntro" data-model="([^"]+)"/)[1]}
+  };
+  let nodes={};buttons=[];
+  section.querySelector=k=>nodes[k]??=item(k);
+  return {lab:createLab(section,0),nodes,model:section.dataset.model}
+ };
+ const {lab,nodes}=fixture('sweep');
+ const slider=buttons.find(b=>b.oninput);
+ for(let i=0;i<4;i++){
+  buttons[i].onclick();assert.equal(+slider.value,0);
+  assert(nodes['.equations'].innerHTML.includes(['平移','放射','旋轉','掃掠'][i]));
+  slider.value=(i+1)/5;slider.oninput()
+ }
+ for(let i=0;i<4;i++){buttons[i].onclick();assert.equal(+slider.value,(i+1)/5)}
+ lab.dispose();
+ // Exercise the offline scene across a full revolution and check teardown.
+ const pending=new Map();let nextFrame=0;
+ global.requestAnimationFrame=fn=>{pending.set(++nextFrame,fn);return nextFrame};
+ global.cancelAnimationFrame=id=>pending.delete(id);
+ const local=fixture('conicIntro').lab;
+ await Promise.resolve();
+ const click=name=>buttons.find(b=>b.textContent===name).onclick();
+ const start=performance.now();
+ for(let i=1;i<=100;i++){
+  assert.equal(pending.size,1);const [[id,cb]]=pending;pending.delete(id);cb(start+i*100)
+ }
+ click('暫停軌跡');assert.equal(pending.size,0);
+ click('隱藏內切球');click('橢圓');click('顯示內切球');click('雙曲線');
+ click('繼續軌跡');assert.equal(pending.size,1);
+ click('重設');assert.equal(pending.size,1);
+ local.dispose();assert.equal(pending.size,0);
+ console.log('04A geometry, animation, toggles and teardown passed.');
+ for(const [key,file,stage] of [['conicIntro','圓錐截痕模型'],['wizard',"Wizard's hat",6],['saber','Beam Sabre Curve',1],['jet','jet effect',0]]){
+  let state={};
+  global.deploy=async()=>class{
+   constructor(opts){this.opts=opts}
+   inject(){
+    state.base64=this.opts.ggbBase64;
+    this.opts.appletOnLoad({setPerspective:v=>state.view=v,setValue:(k,v)=>state[k]=v,
+     setAnimating:(k,v)=>state[k]=v,startAnimation:()=>state.running=true});
+   }
+  };
+  const {lab,model}=fixture(key);
+  await Promise.resolve();
+  assert.equal(model,file);assert.equal(state.view,'T');
+  assert.deepEqual(Buffer.from(state.base64,'base64'),fs.readFileSync('models/'+file+'.ggb'));
+  if(stage===undefined){
+   assert(state.G&&state.running&&state.d===7&&state.c_1&&state.i);
+   click('暫停軌跡');click('隱藏內切球');assert(!state.G&&!state.c_1&&!state.i)
+  }
+  else{
+   assert.equal(state.step,stage);const level=buttons.find(b=>b.oninput);
+   for(let i=+level.min;i<=+level.max;i++){level.value=i;level.oninput();assert.equal(state.step,i)}
+  }
+  lab.dispose()
+ }
+ console.log('Four independent progress values and four original GGB bindings passed (mock API).')
+}
+testModels().catch(e=>{console.error(e);process.exitCode=1})
+
