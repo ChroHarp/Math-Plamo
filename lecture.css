@@ -23,7 +23,7 @@
 .hobbies{padding:88px 58px}
 .hobbies h2{font-size:68px}
 .hobby-label{position:absolute;left:65px;top:367px;font-size:109px;letter-spacing:-.06em;color:var(--blue)}
-.hobby-original{position:absolute;right:88px;height:850px;width:1020px;top:25px;object-fit:contain}
+.hobby-original{position:absolute;right:113px;height:865px;width:1020px;top:34px;object-fit:contain;clip-path:inset(0 0 21px)}
 .hobby-change{position:absolute;inset:0}
 .hobby-change .hobby-label{color:var(--orange)}
 .hobbies:has(.seen)>.hobby-label{visibility:hidden}
@@ -43,7 +43,6 @@
 .intro .benefits{margin-top:38px}
 .intro .benefits p{font-size:83px}
 .intro .benefits small{margin-bottom:26px}
-.question .portal-gif{width:670px;height:670px;left:465px;top:183px}
 .experiment:is([data-key="wizard"],[data-key="jet"],[data-key="saber"]):has(.gg.live) .bench{visibility:visible}
 .experiment[data-key="wizard"] .equations{font-size:58px;top:276px;color:var(--blue)}
 [data-key="wizard"] .figure:has(.loading) canvas{visibility:hidden}

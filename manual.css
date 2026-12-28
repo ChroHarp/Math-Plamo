@@ -71,7 +71,14 @@ figure+figure figcaption{border-color:var(--orange)}
 .short p{font-size:44px;margin:34px 0}
 .short h3{font-size:52px;color:var(--blue);margin-top:48px}
 .conics img{height:666px;margin:21px auto}
-.portal-gif{position:absolute;width:790px;height:790px;object-fit:contain;left:405px;top:55px}
+.question h2{position:absolute;top:50%;transform:translateY(-50%);font-size:108px;line-height:1.28}
+.question .portal-gif{position:absolute;right:0;top:0;width:900px;height:900px;object-fit:contain}
+#loading{position:fixed;inset:0;z-index:100;background:var(--paper);display:grid;place-items:center}
+#loading>div{width:min(440px,78vw)}
+#loading strong{font-size:clamp(32px,5vw,64px);letter-spacing:.04em}
+#loading progress{display:block;width:100%;height:9px;margin:22px 0 16px;accent-color:var(--blue)}
+#loading p,#loading button{font-size:18px}
+#loading button{margin-top:18px;border-bottom:2px solid var(--orange);padding:5px 0}
 button,a{border:none;color:inherit;background:none;font:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
 button:hover,a:hover,button:focus-visible,a:focus-visible{background:var(--blue);color:white;outline:none}
 nav{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;background:var(--ink);color:white;z-index:10;opacity:0;transition:opacity .16s;align-items:center}
@@ -169,7 +176,7 @@ main,.cover-left,#menu{
 .chapter h2{z-index:1}
 .chapter.active::after{animation:retract 1.26s cubic-bezier(.65,0,.16,1) both}
 .chapter.active h2{animation:printLine .82s .39s ease-out backwards}
-@keyframes retract{0%,26%{transform:translateX(49.9%)}100%{transform:translateX(100%)}}
+@keyframes retract{0%,26%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 .cartesian{position:absolute;top:294px;font:normal 84px/1.2 var(--math)}
 .lab:has(.math.seen) .cartesian{display:none}
 

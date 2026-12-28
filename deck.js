@@ -80,23 +80,43 @@ slides.forEach((s,i)=>{
   link.innerHTML="<b>"+ids[i].toUpperCase()+"</b>"+s.dataset.name;
   link.onclick=()=>show(i);$("links").append(link);
 });
-// Start both applets once on cover entry. The menu can retry failures.
+const loading=$("loading");
 const warmButton=$("warmModels");
-warmButton.onclick=async()=>{
+warmButton.onclick=async(onReady)=>{
   if(warmButton.disabled)return;
   warmButton.disabled=true;
   warmButton.textContent="正在載入 04A、18G";
   const failed=[];
   await Promise.all(["conicIntro","purple"].map(async key=>{
     const i=slides.findIndex(s=>s.dataset.key===key),label=ids[i].toUpperCase();
-    await new Promise(resolve=>window.requestIdleCallback
-      ?window.requestIdleCallback(()=>resolve(),{timeout:1500}):setTimeout(resolve,100));
     if(!await prepareModel(slides[i]))failed.push(label);
+    if(typeof onReady==="function")onReady(label);
   }));
   warmButton.disabled=!failed.length;
   warmButton.textContent=failed.length?"重新載入 "+failed.join("、"):"04A、18G 已就緒";
 };
-let warmed=false;
+async function boot(){
+  deck.inert=true;
+  const bar=loading.querySelector("progress"),status=loading.querySelector("p");
+  const skip=loading.querySelector("button"),pending=new Set(["04A","18G"]);
+  const done=label=>{
+    pending.delete(label);
+    bar.value++;
+    status.textContent=pending.size?"正在載入 GeoGebra "+[...pending].join("、"):"正在準備封面…";
+  };
+  const images=[...deck.querySelectorAll(".cover img,.chapter img,.hobbies img")];
+  const paper=new Image();paper.src="assets/math-robot.png";
+  const art=Promise.allSettled([...images,paper].map(img=>img.decode())).then(()=>done("images"));
+  const timer=setTimeout(()=>{skip.hidden=false},4500);
+  skip.onclick=()=>{
+    for(const s of slides)if(keepModel(s)&&!preparedModels.get(s)?.api)releaseModel(s);
+  };
+  await Promise.all([art,document.fonts.ready,warmButton.onclick(done)]);
+  clearTimeout(timer);
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  loading.remove();deck.inert=false;
+  readHash();
+}
 function show(i,n=0){
   if(i<0||i>=slides.length)return;
   const entering=index!==i||!slides[i].classList.contains("active");
@@ -111,7 +131,7 @@ function show(i,n=0){
   });
   $("folio").textContent=ids[i].toUpperCase()+(steps(slides[i])?" · "+(step+1)+"/"+(steps(slides[i])+1):"");
   history.replaceState(null,"","#"+ids[i]+(step?"-"+step:""));
-  if(entering&&!warmed&&slides[i].matches(".cover")){warmed=true;warmButton.onclick()}
+
   if(entering&&slides[i].matches(".bio"))window.renderWordCloud?.();
   if(entering&&slides[i]===typed.slide)startTyping();
   syncPortal(slides[i]);
@@ -162,6 +182,7 @@ document.addEventListener("pointermove",event=>{
   nav.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>nav.classList.remove("show"),1800);
 });
 document.addEventListener("keydown",event=>{
+  if(deck.inert)return;
   if(event.ctrlKey||event.altKey||event.metaKey||event.target.closest(".native,input,textarea,select,[contenteditable]"))return;
   const key=event.key.toLowerCase();
   if(event.target.closest("button,a")&&[" ","enter"].includes(key))return;
@@ -177,7 +198,7 @@ document.addEventListener("keydown",event=>{
   else return;
   event.preventDefault();
 });
-window.addEventListener("hashchange",readHash);
+window.addEventListener("hashchange",()=>{if(!deck.inert)readHash()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){pause();lecture.pause()}});
 const apps={blank:{},circle:{}};
 let angle=45,run=0;
@@ -197,6 +218,9 @@ function at(deg,sync=true){
   path("radius","M356 356L"+u+" "+v);path("ax","M356 356H"+u);path("ay","M356 356V"+v);
   path("dx","M"+u+" 356V"+v);path("dy","M356 "+v+"H"+u);
   path("arc",angle===360?"M414 356a58 58 0 1 0 -116 0a58 58 0 1 0 116 0":"M356 356H414A58 58 0 "+(angle>180?1:0)+" 0 "+(356+58*x)+" "+(356-58*y)+"Z");
+  const mid=Math.max(.26,t/2);
+  $("angleT").setAttribute("x",356+84*Math.cos(mid));
+  $("angleT").setAttribute("y",356-84*Math.sin(mid));
   $("point").setAttribute("cx",u);$("point").setAttribute("cy",v);
   $("label").setAttribute("x",u+(x<0?-36:15));$("label").setAttribute("y",v+(y<0?36:-14));
   if(sync&&apps.circle.api)apps.circle.api.setValue("t",t);
@@ -314,4 +338,6 @@ async function initApplet(name,retry=false){
 }
 $("openBlank").onclick=()=>initApplet("blank",true);
 $("openCircle").onclick=()=>initApplet("circle",true);
-clearSketch();at(45);readHash();
+clearSketch();at(45);
+if(!location.hash||/^#01a(?:-|$)/i.test(location.hash))boot();
+else{loading.remove();readHash()}

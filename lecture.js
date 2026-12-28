@@ -41,6 +41,7 @@ lab(6,'ellipse','把圓拉長',`x = ${coefficient('a')} cos t<br>y = ${coefficie
 lab(6,'lissa','兩個方向，各走各的',`x = cos(${coefficient('k')} t)<br>y = sin(${coefficient('h')} t)|兩個方向各跑了幾次？`,'waves')
 lab(7,'race','誰先回到起點？','t 是時間，e(t) 是位置。|<b>e(t)</b>　<em>e(−t)</em>　e(2t)　<span class="shifted">e(t + π)</span>|同一條路，方向和圈數呢？')
 lab(8,'speed','同一圈也能忽快忽慢','<b>e(t)</b>　與　<em>e(t² / 2π)</em>|t = π　走了一半的時間。|角度分別是 π 和 π/2。')
+lab(8,'numberLine','兩個點怎麼走？','<b>x = t / π</b><br><em>x = sin t</em><br>−π ≤ t ≤ π')
 lab(9,'curves','其他常見的參數曲線','','spiral')
 lab(10,'helix','乍看是一個圓','x = cos t，y = sin t|z = ct|轉一圈，Δz = 2πc')
 lab(11,'dna','第二股螺旋在哪裡？','<b>e(t)</b>|<em>e(t + π)</em>|同一高度，相差半圈。')

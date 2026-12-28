@@ -66,8 +66,8 @@ const orderCode=fs.readFileSync('deck.js','utf8');
 const sequence=[...ids],sections=sequence.map(id=>({id,after(){}}));
 vm.runInNewContext(orderCode.slice(orderCode.indexOf('function placeAfter'),orderCode.indexOf('let index=')),{slides:sections,ids:sequence});
 assert.deepEqual(sequence,sections.map(s=>s.id));
-assert.equal(new Set(sequence).size,96);
-for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','21a 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a']){
+assert.equal(new Set(sequence).size,97);
+for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a 08b 09a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','21a 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a']){
  assert(sequence.join(' ').includes(group),group);
 }
 assert(slides.find(s=>s.className==='kit model-photo').innerHTML.includes('assets/effect.jpg'));
@@ -95,7 +95,7 @@ async function testModels(){
   section.querySelector=k=>nodes[k]??=item(k);
   return {lab:createLab(section,0),nodes,model:section.dataset.model}
  };
- for(const [key,names,initial] of [['ellipse','ab',[1.4,1]],['lissa','kh',[1,2]]]){
+ for(const [key,names,initial] of [['ellipse','ab',[1,1]],['lissa','kh',[1,2]]]){
   const test=fixture(key),inputs=buttons.filter(b=>b.oninput);
   for(const [i,name] of [...names].entries()){
    const output=test.nodes['[data-coeff="'+name+'"]'],input=inputs[i];
@@ -106,9 +106,20 @@ async function testModels(){
   }
   test.lab.dispose();
  }
+ const comparison=fixture('numberLine');
+ const param=buttons.find(b=>b.oninput);
+ assert.equal(+param.value,0);
+ let now=performance.now();
+ for(let i=0;i<85;i++)frame(now+=100);
+ assert(+param.value>.9&&+param.value<1);
+ for(let i=0;i<80;i++)frame(now+=100);
+ assert(+param.value>0&&+param.value<.1);
+ comparison.lab.dispose();
  const curves=fixture('curves');
  for(const [i,term] of ['1.8 cos t','t² − 1.7','−2π ≤ t ≤ 2π','0 ≤ t ≤ 6π'].entries()){
   buttons[i].onclick();
+  const input=buttons.find(b=>b.oninput);
+  assert.equal(+input.value,0);frame(performance.now()+50);assert(+input.value>0);
   assert(curves.nodes['.equations'].innerHTML.includes(term))
  }
  curves.lab.dispose();
@@ -120,7 +131,7 @@ async function testModels(){
   if(i===2)assert(nodes['.equations'].innerHTML.includes('0.35 cos(πt)'));
   slider.value=(i+1)/5;slider.oninput()
  }
- for(let i=0;i<4;i++){buttons[i].onclick();assert.equal(+slider.value,(i+1)/5)}
+ for(let i=0;i<4;i++){buttons[i].onclick();assert.equal(+slider.value,0);frame(performance.now()+50);assert(+slider.value>0)}
  lab.dispose();
  // Exercise the offline scene across a full revolution and check teardown.
  const pending=new Map();let nextFrame=0;

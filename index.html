@@ -8,6 +8,13 @@
 <link rel="stylesheet" href="lecture.css">
 </head>
 <body>
+<div id="loading">
+  <div><strong>數學普拉模</strong>
+    <progress max="3" value="0" aria-label="素材載入進度"></progress>
+    <p role="status">正在載入開場素材…</p>
+    <button hidden>略過未完成的模型</button>
+  </div>
+</div>
 <main id="deck" aria-label="數學普拉模">
 <section data-page="1" data-name="數學普拉模" class="cover">
   <img class="montage" src="assets/gunpla.png" alt="鋼彈模型與手作特效作品集">
@@ -98,7 +105,7 @@
   <p>平面座標系、空間座標系<br>一次函數、二次函數<br>圓錐曲線、向量</p>
 </section>
 <section data-page="5" data-name="先從畫圓開始" class="question">
-  <h2>先從畫圓開始</h2>
+  <h2>先從<br>畫圓開始</h2>
   <img class="portal-gif" data-gif="assets/circle-original.gif" alt="《奇異博士》發光的圓形傳送門，原簡報動畫">
 </section>
 <section data-page="6" data-name="先從畫圓開始" class="lab">
@@ -122,6 +129,7 @@
       <g fill="none" stroke-dasharray="10 7" stroke-width="4"><path id="dx" stroke="var(--blue)"/><path id="dy" stroke="var(--orange)"/></g>
       <g stroke-width="10" stroke-linecap="round"><path id="ax" stroke="var(--blue)"/><path id="ay" stroke="var(--orange)"/></g>
       <circle id="point" r="13" fill="currentColor" stroke="#fff" stroke-width="3"/>
+      <text id="angleT" text-anchor="middle" dominant-baseline="central" font-family="Cambria Math,serif" font-size="36" font-style="italic" fill="var(--blue)" stroke="var(--paper)" stroke-width="5" paint-order="stroke">t</text>
       <text id="label" font-size="36" font-style="italic" font-family="Cambria Math,serif">P</text>
     </svg>
     <div class="native" id="circleGgb"></div>

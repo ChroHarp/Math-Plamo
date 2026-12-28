@@ -173,18 +173,24 @@ function createLab(section,initial){
  }
  function timeline(t=0,seconds=10,extras=[],fmt=x=>Math.round(100*x)+'%'){
   progress=t;duration=seconds;
-  slider=range('進度',0,1,.0001,t,x=>progress=x,fmt);
-  play=row([['▶ 播放',start],['歸零',()=>progress=0],...extras])[0];
+  slider=range(has('numberLine')?'t':'進度',0,1,.0001,t,x=>progress=x,fmt);
+  play=row([['▶ 播放',start],[has('numberLine')?'回起點':'歸零',()=>progress=0],...extras])[0];
   play.onclick=start;
  }
+ let direction=1;
  function start(){
   if(raf)return pause();
-  if(progress>=1)progress=0;
+  if(has('numberLine')){
+   if(progress===0)direction=1;
+   if(progress===1)direction=-1;
+  }else if(progress>=1)progress=0;
   const stop=has('period')?(Math.floor(progress*3+1e-6)+1)/3:has('sign')&&progress<.5?.5:1;
   play.textContent='Ⅱ 暫停';old=performance.now();
   function tick(now){
-   progress+=min(100,now-old)/(1000*duration);old=now;
-   if(progress>=stop){progress=stop;pause();render();return}
+   progress+=direction*max(0,min(100,now-old))/(1000*duration);old=now;
+   if(has('numberLine')){
+    if(progress>=1||progress<=0){progress=progress>=1?1:0;direction=-direction}
+   }else if(progress>=stop){progress=stop;pause();render();return}
    render();raf=requestAnimationFrame(tick)
   }
   raf=requestAnimationFrame(tick)
@@ -214,8 +220,28 @@ function createLab(section,initial){
  }
  const view=(a,b)=>{yaw=a;pitch=b};
  const camera=[['俯視',()=>glide(0,PI/2)],['側視',()=>glide(0,0)],['斜視',()=>glide(-.67,.43)]];
+ if(has('numberLine')){
+  unit=292;
+  timeline(0,8,[['t = 0',()=>progress=.5]],v=>(2*v-1).toFixed(2)+'π');
+  slider.input.setAttribute('aria-label','參數 t');
+  draw=()=>{
+   const u=2*progress-1;
+   for(const [y,x,c,name] of [[.46,u,blue,'t / π'],[-.46,sin(PI*u),orange,'sin t']]){
+    const top=project([0,y])[1];
+    text(name,108,top-70,c,36,'left');
+    text('x = '+(+x.toFixed(3)),692,top-70,c,32,'right');
+    line([[-1,y],[1,y]],ink,3);
+    for(let i=-4;i<=4;i++){
+     const h=i%2?.018:.036;
+     line([[i/4,y-h],[i/4,y+h]],ink,3);
+     if(i%2===0)text(String(i/4).replace('-','−'),ox+unit*i/4,top+52);
+    }
+    dot([x,y],c,'',15)
+   }
+  }
+ }
  if(has('ellipse','lissa','curves','tangent','lerp','race','speed')){
-  let a=has('ellipse')?1.4:1,b=1,k=1,h=2,mode=0,gap=1.3;
+  let a=1,b=1,k=1,h=2,mode=0,gap=1.3;
   let reference=true;
   if(has('ellipse','lissa')){
    const amp=has('ellipse');
@@ -247,12 +273,12 @@ function createLab(section,initial){
   if(has('curves')){
    const labels=['橢圓','拋物線','正弦','螺線'];
    function select(i){
-    mode=i;progress=1;
+    mode=i;progress=0;
     const xy=['1.8 cos t<br>y = sin t','t<br>y = t² − 1.7','t<br>y = sin t','(1 + 0.1t) cos t<br>y = (1 + 0.1t) sin t'][i];
     const bounds=['0 ≤ t ≤ 2π','−2 ≤ t ≤ 2','−2π ≤ t ≤ 2π','0 ≤ t ≤ 6π'][i];
     formula(labels[i],'<span class="formula">x = '+xy+'</span><small>'+bounds+'</small>')
    }
-   choices(labels,select);select(0)
+   choices(labels,i=>{select(i);start()});select(0)
   }
   if(has('tangent')){
    range('Δt',.005,2,.005,gap,x=>gap=x,x=>x.toFixed(3));
@@ -261,7 +287,7 @@ function createLab(section,initial){
   if(has('lerp')){
    const s=range('s',-1,2,.01,.5,x=>a=x);a=.5;
    row([0,.5,1,-.5].map(x=>[x+'',()=>{a=x;s.set(x)}]))
-  }else timeline(has('curves')?1:has('race','speed')?0:has('ellipse')?.125:.18,9,[['半程',()=>progress=.5]],v=>{
+  }else timeline(has('curves','race','speed')?0:has('ellipse')?.125:.18,9,[['半程',()=>progress=.5]],v=>{
    if(!has('curves'))return (2*v).toFixed(2)+'π';
    const [lo,hi]=domains[mode],t=lo+(hi-lo)*v;
    return mode===1?t.toFixed(2):(t/PI).toFixed(2)+'π'
@@ -553,7 +579,6 @@ function createLab(section,initial){
  }
  if(has('sweep')){
   spin();unit=148;view(-.6,.45);
-  const memory=[0,0,0,0];
   let mode=0;
   const descriptions=[
    ['平移','C(t) = (cos t, sin t, 0)<br>v = (1, 0, 2)<span class="formula">X(t, p) = C(t) + p v</span><small>0 ≤ t ≤ 2π，0 ≤ p ≤ 1</small>'],
@@ -561,8 +586,8 @@ function createLab(section,initial){
    ['旋轉','r(t) = 0.8 + 0.35 cos(πt)<span class="formula">x = r(t) cos u<br>y = r(t) sin u<br>z = t</span><small>0 ≤ t ≤ 2，0 ≤ u ≤ 2π</small>'],
    ['掃掠','C(t) = (cos t, sin t, 0.16t)<br>以 N、B 張成圓形截面。<span class="formula">X = C(t) + r (N cos u + B sin u)</span><small>r = 0.32，0 ≤ t ≤ 4π，0 ≤ u ≤ 2π</small>']
   ];
-  function select(i){memory[mode]=progress;mode=i;progress=memory[i];formula(...descriptions[i])}
-  choices(['平移','放射','旋轉','掃掠'],select);
+  function select(i){mode=i;progress=0;formula(...descriptions[i])}
+  choices(['平移','放射','旋轉','掃掠'],i=>{select(i);start()});
   timeline(0,9,camera);select(0);
   draw=()=>{
    const p=progress,C=t=>[...V(t),0],B=[1,0,2];
@@ -1059,6 +1084,7 @@ function createLab(section,initial){
  }
  if(open)open.onclick=launch;
  if(has('conicIntro'))localMode();else render();
+ if(has('curves','sweep','numberLine'))start();
  if(has('purple','wizard','ladder'))launch();
  if(has('twist')&&initial<2&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)start();
  return {step(n){step=n;stepChange(n);render()},pause(){stopCamera();pause();pauseScene();api?.stopAnimation?.()},dispose(){
