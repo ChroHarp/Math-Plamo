@@ -1,4 +1,24 @@
 "use strict";
+// Preserve coefficient controls, reveal steps and Chinese prose while setting variables in math italic.
+function typesetVariables(root){
+ if(!root||!document.createTreeWalker)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const n of nodes){
+  if(/[A-Za-z]{4,}/.test(n.data.replace(/atan2/g,""))||n.parentElement.closest('strong,output,.var,.spec-top,i,button,a'))continue;
+  const parts=n.data.split(/(atan2|cos|sin|mod|[a-zA-Zα-ω]|²|′)/g);
+  if(parts.length===1)continue;
+  const frag=document.createDocumentFragment();
+  for(const part of parts)if(part){
+   const power=part==='²'||part==='′';
+   if(power||/^[A-Za-zα-ω]$/.test(part)){
+    const t=document.createElement(power?'sup':'span');t.className=power?'power':'var';
+    t.textContent=part==='²'?'2':part;frag.append(t)
+   }else frag.append(part)
+  }
+  n.replaceWith(frag)
+ }
+}
 const lecture=(()=>{
 const before=document.querySelector('nav');
 const book='gcyjjchr';
@@ -26,12 +46,12 @@ function lab(p,key,title,lines,model='',link='',label='教材'){
  if(['ellipse','lissa'].includes(key))model='wave';
  if(['factor','ruled'].includes(key))model='ruled';
  if(['sum','cusp','sign','period','relative','inverse'].includes(key))model='rotor';
- if(['match','bead','velocity','balance','proof','negative','clip','counter','research'].includes(key))model='bead';
+ if(['match','bead','division','tangentProof','partial','rational','negative','clip','research'].includes(key))model='bead';
  if(model==='rotor'||key==='irr'){link='hcwhgap4';label='圓擺線'}
  if(model==='bead'||key==='next'){link='msmudz3s';label='弦族包絡線'}
  let s=page(p,title,'experiment',`<h2>${title}</h2><div class="equations">${lines.split('|').map((x,i)=>i?reveal(x,i):'<div>'+x+'</div>').join('')}</div>
  <div class="bench" data-ui></div><div class="figure"><canvas width="1" height="1" aria-label="${title}"></canvas><div class="gg"></div></div>
- <div class="resources" data-ui>${model?`<button class="open">GeoGebra</button><a href="models/${model}.ggb" download>下載 .ggb</a>`:''}${link?qr(link,label):''}</div>`);
+ <div class="resources" data-ui>${model?`<button class="open">${model==='bead'?'GeoGebra 基礎模型':'GeoGebra'}</button><a href="models/${model}.ggb" download>下載 .ggb</a>`:''}${link?qr(link,label):''}</div>`);
  s.dataset.key=key;s.dataset.model=model;
 }
 function coefficient(name){
@@ -69,12 +89,12 @@ page(18,'虛式「茈」商品對比','purple-compare',`<div class="purple-produ
 lab(18,'purple','虛式「茈」','正面與側面','Hollow-Purple-v3')
 page(18,'我的特效零件','model-photo','<img src="assets/effect.jpg" alt="裝上自製特效零件的模型實景">')
 page(18,'自製噴射零件','jet-photo','<h2>自製噴射零件</h2><img src="assets/p9-jet.jpg" alt="四枚帶有白色尾流的自製噴射零件">')
-picture(19,'這個也要算？','chip.jpeg','這個也要算？','','<a class="credit" data-ui href="https://commons.wikimedia.org/wiki/File:Pringles_Chip.jpg" target="_blank">Quant · CC BY-SA 3.0</a>')
-page(19,'洋芋片的包裝專利','patent',`<h2>把兩片疊起來</h2><p>往兩個方向推推看。${reveal('平片、彎片、馬鞍片<br>哪一疊比較不容易滑動？')}${reveal('那單片掉到地上呢？',2)}</p><a data-ui target="_blank" href="https://patents.google.com/patent/US3498798A/en">US 3,498,798　圖 5–8 ↗</a><img src="assets/patent.png" alt="洋芋片包裝專利圖"></img>`)
-lab(19,'saddle','一片洋芋片的數學','朝兩個方向各切一刀。|<b>y = 0　z = x²</b><br><em>x = 0　z = −y²</em>|z = x² − y²','saddle')
-lab(20,'factor','把平方差拆開','z = x² − y²|= (x + y)(x − y)|令 <b>u = x + y</b>，<em>v = x − y</em>|x = (u + v)/2<br>y = (u − v)/2　　z = uv','saddle')
-lab(21,'ruled','直線能貼住幾個方向？','固定 u = c，讓 v 改變。|<b>(c/2, c/2, 0) + v (½, −½, c)</b>|再交換 u 和 v。|<em>(d/2, −d/2, 0) + u (½, ½, d)</em>','saddle')
-picture(22,'杉原厚吉的作品','p26.jpeg','','','<a data-ui class="credit" target="_blank" href="https://www.youtube.com/watch?v=oWfFco7K9v8">杉原厚吉教授 · 影片 ↗</a>')
+const chipCredit='<a class="source" data-ui target="_blank" rel="noopener" href="https://www.scimonth.com.tw/archives/5620">中山大學應用數學系 陳志偉系主任　《科學月刊》第 627 期 ↗</a>';
+picture(19,'這個也要算？','chip.jpeg','這個也要算？','','<a class="credit" data-ui href="https://commons.wikimedia.org/wiki/File:Pringles_Chip.jpg" target="_blank" rel="noopener">Quant · CC BY-SA 3.0</a>')
+lab(20,'saddle','洋芋片到底往哪邊彎？','<b>這樣切，開口朝上。</b>|<em>轉九十度，開口朝下。</em>|雙曲拋物面<br>z = x² − y²','saddle')
+lab(21,'ruled','直尺能貼平這片洋芋片嗎？','<b>穿過這一點，能放幾把直尺？</b>|<em>還有另一個方向！</em><br>每一點都能通過兩條直線。','ruled')
+for(const s of document.querySelectorAll('[data-key="saddle"],[data-key="ruled"]'))s.insertAdjacentHTML('beforeend',chipCredit);
+page(22,'杉原厚吉的作品','illusion-video',`<div class="player" data-ui><img src="assets/p26.jpeg" alt="杉原厚吉的錯視作品"></div><a data-ui class="credit" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=oWfFco7K9v8">杉原厚吉教授　於 YouTube 開啟 ↗</a>`)
 movie(22,'五角形與星形','star','p27.jpeg')
 picture(22,'變身立體','p29.jpeg','這到底是甚麼幻術！？')
 picture(23,'不可能的窗戶','p31.jpeg','不可能的窗戶')
@@ -86,31 +106,35 @@ picture(26,'作品','p50.jpeg p55.jpeg','作品')
 movie(26,'錯視窗','window','p31.jpeg')
 lab(26,'view','這就視秘密','先選一個最好看的角度。|這個作品有一個缺點⋯⋯|觀眾不能亂走。','','gm7dxw56','曲線與曲線')
 page(27,'中場休息','rest',`<h2>中場休息</h2><div class="clock">05:00</div><div data-ui><button data-jump="21a">馬鞍面 ↗</button>　<button data-jump="25a">變身立體 ↗</button></div>${qr()}<img class="cycle" alt="作品輪播" src="assets/p29.jpeg">`)
-lab(28,'coin','一枚硬幣繞著另一枚硬幣','一樣大，沿外側滾一圈。|外面那枚自己轉了幾圈？|圓心走 4πr，自轉兩圈。|硬幣邊上的點，走過哪條路？')
-lab(28,'sum','第二支箭頭從哪裡出發？','<b>e(t)</b> + <em>a e(kt)</em>|a 改長度，k 改轉速。|負的 a 相當於多轉半圈。')
-lab(29,'cusp','什麼時候會出現尖點？','兩支速度要怎麼互相抵消？|方向相反，長度相等。|∣ak∣ = 1　取 a = 1/k|Cₖ(t) = e(t) + e(kt)/k')
-lab(30,'sign','同向與反向','先畫一半，猜猜有幾個尖點。|k > 1　外擺線<br>k < −1　內擺線')
-lab(31,'period','好了，畫完了。','k = 5/3|第一支轉一圈，第二支呢？|走完 3 圈，另一支正好走完 5 圈。|k = p/q（既約），T = 2πq')
-lab(32,'relative','為何是分子減分母？','C′ₖ(t) = J [e(t) + e(kt)]|反向時　(k − 1)t = (2j + 1)π|相對轉了 p − q 圈。|尖點數　∣p − q∣<br>5/3 → 2　　−5/3 → 8')
-lab(33,'inverse','把分數倒過來','k = 5/3　↔　1/k = 3/5|C₁⁄ₖ(kt) = e(kt) + k e(t)|= k Cₖ(t)|交換兩支箭頭，縮放後重合。')
+const frac=(n,d)=>`<span class="fraction"><span>${n}</span><span>${d}</span></span>`;
+lab(28,'coin','外面那枚硬幣轉了幾圈？','兩枚半徑都是 r，沿外側滾一圈，不打滑。|圓心走的圓，半徑是 <b>2r</b>。|自轉圈數　'+frac('2π · 2r','2πr')+' = <em>2</em>|在硬幣邊上點一點，它走哪條路？|公轉一圈，自轉 k 圈。這裡 <b>k = 2</b>。')
+lab(28,'sum','如果半徑不一樣呢？','圓心走的圓，半徑算作 1。|動圓半徑 a，繞一圈自轉幾圈？|k = '+frac('2π','2πa')+' = '+frac('1','a')+'，　a = '+frac('1','k')+'|C<sub>k</sub>(t) = <b>e(t)</b> + <em>'+frac('1','k')+' e(kt)</em>')
+lab(29,'cusp','尖點在哪兒？瓣點呢？','把筆尖離原點最遠、最近的地方找出來。|兩支位置向量<b>同向</b>，到最外圈。<br>兩支位置向量<em>反向</em>，到最內圈。|看它接下來怎麼走。<br><b>順著圓滑過去的是瓣點。</b><br><em>停下來再折回去的是尖點。</em>')
+lab(30,'sign','倒著轉，尖點還在裡面嗎？','同樣的兩個圓，換個方向轉。|k &gt; 1　<b>外面是瓣圓</b>，<em>裡面是尖圓</em>。|k &lt; −1　<em>外面是尖圓</em>，<b>裡面是瓣圓</b>。|看兩支速度，哪裡會剛好抵消？')
+lab(31,'period','好了，畫完了。','k = '+frac('5','3')+'　再轉一圈試試看。|圓心繞 3 圈，筆尖相對圓心轉 5 圈。|k = '+frac('p','q')+'　約成最簡分數，q &gt; 0。|要等到 t = 2πq，兩支箭頭才一起歸位。')
+lab(32,'relative','一共幾個尖點？幾個瓣點？','兩支速度箭頭各轉 q 圈、p 圈。|兩支箭頭相差 <b>p − q</b> 圈。|每差一圈，同向一次、反向一次。|尖點和瓣點各有 <b>∣p − q∣</b> 個。')
+lab(33,'inverse','能算出它們的位置嗎？','k = p/q，轉角差 Δ = (k − 1)t。|<b>瓣點</b>　Δ = 2dπ<br>t = '+frac('2πqd','p − q')+'|<em>尖點</em>　Δ = (2d + 1)π<br>t = '+frac('(2d + 1)πq','p − q')+'|d 為整數，只取 0 ≤ t &lt; 2πq。')
 lab(34,'irr','這張等它畫完再下課。','先試 7/5，再換成 √2。|經過同一點，兩支箭頭都歸位了嗎？|若 T = 2πm，kT = 2πn，<br>就會有 k = n/m。')
-picture(35,'Batman Curve','p63.png','','Batman Curve')
-picture(35,'Iron man curve','p64.png','','Iron man curve')
+function curveQuiz(variant,title,img,prompt,answer,credit){
+ page(35,title,'curve-quiz '+variant,`<h2>${prompt}</h2><div class="quiz-crop"><img src="assets/${img}" alt="${title}的原簡報截圖"></div><div class="quiz-reveal" data-step="1"><strong>${answer}</strong>${credit}</div>`)
+}
+curveQuiz('bat','Batman Curve','p63.png','這一長串，畫出來是什麼？','Batman Curve','<a data-ui target="_blank" rel="noopener" href="https://mathworld.wolfram.com/BatmanCurve.html">Wolfram MathWorld ↗</a>')
+curveQuiz('iron','Iron Man Curve','p64.png','那……換一套盔甲呢？','Iron Man Curve','<span>Desmos　原簡報截圖</span>')
 lab(35,'three','每次都要重想方程式嗎？','三支箭頭，首尾相接。|r e(nt + φ)|長度 r、頻率 n、相位 φ')
-lab(36,'portrait','這位是誰？','先看 5 項，再試 20、100 項。|剛才用的方法，以他命名。|傅立葉畫傅立葉')
-lab(37,'trace','只留下畫筆的軌跡','c₀ + Σ rₙ e(nt + φₙ)|有限項逼近一條封閉路徑。|再加一些小圓，哪裡變得更像？')
-picture(38,'杯中的秘密','s17.jpg')
-picture(38,'哪一道光是彎的？','s17.jpg s18.png','有沒有人看到哪一道光是彎的？')
+lab(36,'portrait','行星、衛星、還有衛星的衛星','先看 5 項，再試 20、100 項。|剛才用的方法，以他命名。|傅立葉畫傅立葉')
+lab(37,'trace','只留下畫筆的軌跡','c<sub>0</sub> + Σ r<sub>n</sub> e(nt + φ<sub>n</sub>)|有限項逼近一條封閉路徑。|再加一些小圓，哪裡變得更像？')
+page(38,'杯中的秘密-當你把杯子朝向燈光','cup cup-start','<h2>杯中的秘密-<br>當你把杯子朝向燈光</h2><img class="cup-light" src="assets/s17.jpg" alt="杯中的亮紋">')
+page(38,'哪一道光是彎的？','cup cup-end','<h2>有沒有人看到哪一道光是彎的？</h2><img class="cup-light" src="assets/s17.jpg" alt="旋轉後的杯中亮紋"><img class="cup-rays" src="assets/s18.png" alt="杯緣反射線與心臟線">')
 lab(39,'reflect','反射後落在哪裡？','光源 L = e(0)，碰壁點 A = e(t)|半徑 OA 是法線。|等角、等弦、等弧。|下一點 B = e(2t)')
 lab(40,'double','新的規律','1 → 2 → 4 → 8 → ⋯⋯|一直乘以 2|16 ≡ 4　(mod 12)|換成 48 或 180 等分。','','hy69dxfn','分點圓')
-lab(41,'match','看起來像就算證明了嗎？','從兩倍換成三倍。|把兩支箭頭畫的曲線縮小。|這條弦在哪裡碰到曲線？')
-lab(42,'bead','先讓中點跑一次','<b>A = e(t)</b>，<em>B = e(kt)</em>|P = (1 − s) A + s B|固定 s，讓 t 跑一圈。')
-lab(43,'velocity','把速度拆成兩支箭頭','A′ = JA　　B′ = k JB|P′ = <b>(1 − s) JA</b> + <em>sk JB</em>|= J [(1 − s) A + sk B]|合成的速度沿著弦嗎？')
-lab(44,'balance','哪個比例讓速度沿弦？','(A + B) · (B − A) = 0|P′ 要平行 B − A，<br>旋轉前要平行 A + B。|1 − s = sk　⇒　s = 1/(k + 1)|k = 2　從 A 走 ⅓，AP : PB = 1 : 2')
-lab(45,'proof','切到的真是剛才那條曲線嗎？','P = (k A + B) / (k + 1)|= k/(k + 1) [e(t) + e(kt)/k]|= k/(k + 1) Cₖ(t)|P′ = k/(k + 1) J(A + B)')
-lab(46,'negative','切點呢？','k = −3|s = 1/(−3 + 1) = −½|從 A 倒退半條弦。|原來是我把線畫太短了。')
-lab(47,'clip','替這群直線換一個圓','k = −3　　P = (3A − B)/2|∥P∥ ≤ (3 + 1)/2 = 2|用半徑 2 的圓截取每條直線。|只留下新弦族。')
-lab(48,'counter','一個反例','把 s 稍微調離 ⅓。|珠子還在直線上。|速度還沿著直線嗎？')
+lab(41,'match','這不就是剛才的心臟線嗎？','圓周上，每個編號都連到它的兩倍。|如果改連三倍呢？|挑一條弦，它在哪裡碰到那條曲線？')
+lab(42,'bead','切點在弦的哪裡？','從 Q 連到兩倍角的 P。|先試試看，每條弦都取中點。|換成靠近 Q 的三等分點呢？|<b>QX</b> ∶ <em>XP</em> = 1 ∶ 2')
+lab(43,'division','連到三倍，就取四等分點？','在瓣圓上取 <b>Q = R e(t)</b>、<em>P = R e(kt)</em>。|R = 1 + '+frac('1','k')+'，　QX ∶ XP = 1 ∶ k|X = '+frac('kQ + P','k + 1')+'|= e(t) + '+frac('1','k')+' e(kt) = C<sub>k</sub>(t)')
+lab(44,'tangentProof','通過同一點，就算相切了嗎？','<b>弦的方向</b>　P − Q = R [e(kt) − e(t)]|<em>切線方向</em>　C′<sub>k</sub>(t) = J [e(t) + e(kt)]|兩支等長的向量，和與差互相垂直。|把和轉 90°，就和弦平行了。')
+lab(45,'partial','連到 2.5 倍，要釘半根釘子嗎？','k = '+frac('5','2')+'　只讓起點走一圈。|第 1 號要連到第 2.5 號？|兩端都走整數格，行不行？')
+lab(46,'rational','兩端各走幾格，就能繞完？','先試 <b>2i</b> 連到 <em>5i</em>。|一般來說，k = p/q &gt; 0。<br><b>Q = R e(qt)</b>，<em>P = R e(pt)</em>|QX ∶ XP = q ∶ p|t 走一圈，兩端正好各轉 q、p 圈。')
+lab(47,'negative','怎麼包不出內擺線？','k = −3，這次往回數三倍。|X = Q + '+frac('1','1 + k')+' (P − Q)|= Q − '+frac('1','2')+' (P − Q)|原來是我把線畫太短了。')
+lab(48,'clip','線要繞在哪裡？','總不能把釘子釘在圓外吧？|內擺線最遠也只到<em>尖圓</em>。|把直線延長，找出它和尖圓的兩個交點。|釘在這兩點，中間繞一條線。')
 picture(49,'課程發想','s4.jpeg','從購物網站開始⋯⋯','','<img class="price" src="assets/s5.png" alt="耳環定價">'+reveal('<div class="memePhoto"><img src="assets/choice.jpg" alt="二選一"></div><div class="choices"><p><b>A</b>在購物網站<br>買一副耳環</p><p><b>B</b>自己算出<br>每一條線</p></div>'))
 picture(49,'模板與線材','s22.png s24.jpeg','這一次，自己繞。')
 picture(49,'學生作品','s6.jpeg research31.png','猜猜看，這是幾倍？')
@@ -121,7 +145,7 @@ lab(50,'next','下一題誰要接手？','固定什麼？　改變什麼？|兩�
 picture(51,'網路資源．關於鋼普拉','p109.png','網路資源　關於鋼普拉','不要去，很可怕～','<button data-ui class="credit" data-jump="51d">略過音效 ›</button>')
 for(const [i,f,t] of [[6,110,'I Am Iron man'],[7,112,'']])picture(51,t||'原音效','p'+f+'.png',t,'',`<audio data-ui controls preload="none" src="assets/end${i}.mp3"></audio>`)
 page(51,'保持熱情','finale','<div>保持熱情，<br>持續前進，<br><strong>享受學習。</strong></div><img src="assets/math-robot.png" alt="數學機器人">')
-page(52,'你想改哪一條規則？','qa',`<h2>你想改哪一條規則？</h2><div data-ui><button data-jump="28b">兩支箭頭</button><button data-jump="42a">移動的珠子</button><button data-jump="49d">負倍率與自交</button><button data-jump="50a">下一題</button></div><article>${qr()}${qr('gm7dxw56','雙向錯視')}${qr('zeGMQDWr','圓錐截痕')}${qr('hy69dxfn','分點圓')}</article>`)
+page(52,'你想改哪一條規則？','qa',`<h2>你想改哪一條規則？</h2><div data-ui><button data-jump="28b">兩支箭頭</button><button data-jump="42a">弦上的切點</button><button data-jump="49d">負倍率與自交</button><button data-jump="50a">下一題</button></div><article>${qr()}${qr('gm7dxw56','雙向錯視')}${qr('zeGMQDWr','圓錐截痕')}${qr('hy69dxfn','分點圓')}</article>`)
 document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.jump});
 const zoom=document.createElement('aside');
 zoom.id='scan';zoom.hidden=true;zoom.dataset.ui='';
@@ -140,10 +164,21 @@ zoom.onclick=()=>zoom.hidden=true;
 document.addEventListener('keydown',e=>{
  if(!zoom.hidden){e.stopImmediatePropagation();e.preventDefault();zoom.hidden=true}
 });
-let clock,active;
+document.querySelectorAll('.equations,.draft div:not(.spec-top)').forEach(typesetVariables);
+let clock,active,player;
 function enter(s,n,fresh){
  zoom.hidden=true;
  if(fresh){
+  if(player){player.remove();player=null}
+  if(s.matches('.illusion-video')){
+   player=document.createElement('iframe');
+   player.title='杉原厚吉的錯視作品';
+   player.allow='fullscreen; picture-in-picture; encrypted-media';
+   player.allowFullscreen=true;
+   player.referrerPolicy='strict-origin-when-cross-origin';
+   player.src='https://www.youtube-nocookie.com/embed/oWfFco7K9v8?rel=0&playsinline=1';
+   s.querySelector('.player').append(player)
+  }
   clearInterval(clock);document.querySelectorAll('video,audio').forEach(m=>m.pause());
   if(active)active.dispose();active=null;
   const v=s.querySelector('video');if(v)playLectureVideo(v,s)

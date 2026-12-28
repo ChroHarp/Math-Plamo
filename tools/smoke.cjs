@@ -66,7 +66,7 @@ const orderCode=fs.readFileSync('deck.js','utf8');
 const sequence=[...ids],sections=sequence.map(id=>({id,after(){}}));
 vm.runInNewContext(orderCode.slice(orderCode.indexOf('function placeAfter'),orderCode.indexOf('let index=')),{slides:sections,ids:sequence});
 assert.deepEqual(sequence,sections.map(s=>s.id));
-assert.equal(new Set(sequence).size,97);
+assert.equal(new Set(sequence).size,95);
 for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a 08b 09a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','21a 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a']){
  assert(sequence.join(' ').includes(group),group);
 }
@@ -106,6 +106,27 @@ async function testModels(){
   }
   test.lab.dispose();
  }
+ // Playing scenes keep advancing when a control changes. Paused scenes stay paused.
+ for(const key of ['ellipse','sum','three','bead']){
+  const scene=fixture(key),inputs=buttons.filter(b=>b.oninput);
+  if(key==='sum')assert.equal(inputs.length,2,'28B has only k and progress');
+  const play=buttons.find(b=>b.className==='play'),progress=inputs.at(-1);
+  play.onclick();let t=performance.now();frame(t+=50);
+  const change=()=>{inputs[0].value=key==='sum'?3:inputs[0].max;inputs[0].oninput()};
+  change();assert.equal(play.textContent,'Ⅱ 暫停',key);
+  const before=+progress.value;frame(t+=50);assert(+progress.value>before,key);
+  play.onclick();change();assert.equal(play.textContent,'▶ 播放',key);
+  scene.lab.dispose()
+ }
+ const events=fixture('inverse'),eventInput=buttons.find(b=>b.oninput);
+ for(const [key,n] of [['5/3',2],['−5/3',8],['3/5',2],['−3/5',8]]){
+  const click=name=>buttons.find(b=>b.textContent===name).onclick();
+  click(key);click('瓣點');close(+eventInput.value,0);
+  click('尖點');close(+eventInput.value,1/(2*n));
+  for(let j=2;j<=2*n;j++){click('下一個');close(+eventInput.value,j%(2*n)/(2*n))}
+ }
+ events.lab.dispose();
+ console.log('Live parameters, pause state and cusp/petal navigation passed.');
  const comparison=fixture('numberLine');
  const param=buttons.find(b=>b.oninput);
  assert.equal(+param.value,0);

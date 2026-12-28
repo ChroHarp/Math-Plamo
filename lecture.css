@@ -13,8 +13,8 @@
 .bio{background:rgb(248 245 236 / 83%);padding:49px 78px}
 .bio .cloud{top:134px}
 .cloud canvas{position:absolute;inset:0;opacity:0}
-.bio.active .cloud canvas{animation:inkFinal 1.25s 3.85s forwards}
-.bio.active .cloud-word{animation:inkWord .38s var(--delay) backwards}
+.bio.active .cloud canvas{animation:inkFinal .68s 1.48s forwards}
+.bio.active .cloud-word{animation:inkWord .29s var(--delay) backwards}
 @keyframes inkWord{from{opacity:0;translate:0 -8px;scale:.86}to{opacity:1;translate:0;scale:1}}
 @keyframes inkFinal{to{opacity:.18}}
 .bio.active .complete .cloud-word,.bio.active .complete canvas{animation:none}
@@ -164,3 +164,62 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 .photo:has(>.qr) .caption{padding-right:130px}
 .fullpic audio{width:325px}
 @media print{nav,#folio,#menu,.bench,.resources{display:none!important}}
+
+/* Local Computer Modern derivatives. Keep embedded screenshots and native GGB intact. */
+@font-face{font-family:KaTeXMain;src:url("assets/fonts/KaTeX_Main-Regular.ttf") format("truetype");font-display:swap}
+@font-face{font-family:KaTeXMath;src:url("assets/fonts/KaTeX_Math-Italic.ttf") format("truetype");font-display:swap}
+.equations,.equations b,.equations em,.equations .derive small,.bench output,.draft div:not(.spec-top),.coefficient output{font-family:KaTeXMain,"Cambria Math","Times New Roman",var(--type);font-weight:400;font-style:normal}
+.equations .derive small{letter-spacing:0}
+.equations .derive strong,.equations .derive strong .var{font-family:var(--type);font-weight:800}
+.var,.math i,.cartesian i,.time i,.coefficient i,#plot text{font-family:KaTeXMath,var(--math);font-weight:400;font-style:normal}
+.fraction{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;font-size:.84em;line-height:1.16;margin:0 .11em}
+.fraction>span{padding:0 .12em .07em}
+.fraction>span+span{border-top:.055em solid;padding:.07em .12em 0}
+.equations sub,.equations sup{font-size:.67em;line-height:0}
+.equations .var,.draft .var{padding-right:.025em}
+.equations>div{line-height:1.41}
+.equations .derive{line-height:1.43}
+.experiment:is([data-page="28"],[data-page="29"],[data-page="30"],[data-page="31"],[data-page="32"],[data-page="33"],[data-page="42"],[data-page="43"],[data-page="44"],[data-page="45"],[data-page="46"],[data-page="47"],[data-page="48"]) .equations{font-size:36px;top:175px}
+.experiment[data-key="inverse"] .equations{top:158px;font-size:33px}
+.experiment[data-key="inverse"] .equations>div{margin-bottom:8px}
+.experiment[data-key="tangentProof"] .equations{font-size:34px}
+.source{position:absolute;left:75px;bottom:30px;color:#35526b;font-size:22px}
+.source:hover,.quiz-reveal a:hover{text-decoration:underline}
+.model-photo{background:#0f1722}
+.model-photo.active img{animation:irisReveal 1.34s cubic-bezier(.3,.75,.15,1) both}
+@keyframes irisReveal{
+ 0%{clip-path:polygon(54% 34%,64% 34%,61% 36%,51% 36%);transform:scale(1.35);filter:brightness(1.8)}
+ 33%{clip-path:polygon(23% 30%,100% 30%,92% 44%,15% 44%);filter:brightness(1.16)}
+ 75%,100%{clip-path:polygon(0 0,125% 0,100% 100%,-25% 100%);filter:brightness(1)}
+ 100%{transform:scale(1)}
+}
+.kit.illusion-video{background:#101925;padding:0}
+.player{position:absolute;left:64px;top:0;width:1472px;height:828px}
+.player img,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
+.illusion-video .credit{bottom:16px;left:64px;background:none;color:#fff}
+.cup img{position:absolute;top:172px;width:652px;height:652px;object-fit:contain}
+.cup-light{left:94px}
+.cup-rays{right:94px}
+.cup-end .cup-light{transform:translateX(78px) rotate(-90deg)}
+.cup-end.active .cup-light{animation:cupTurn .96s cubic-bezier(.3,.07,.13,1) backwards}
+.cup-end.active .cup-rays{animation:cupOverlay .60s .94s ease-out backwards}
+@keyframes cupTurn{from{transform:translateX(0) rotate(0)}}
+@keyframes cupOverlay{from{opacity:0;transform:translateX(74px)}}
+.cup-start .cup-light{left:94px}
+.cup-start h2,.cup-end h2{font-size:65px}
+.cup-start h2{position:absolute;top:330px;left:817px;width:717px;line-height:1.36}
+.curve-quiz .quiz-crop{position:absolute;overflow:hidden;background:white;transition:width .7s,height .7s,left .7s,top .7s}
+.quiz-crop img{position:absolute;max-width:none;transition:width .82s ease,left .82s ease,top .82s ease}
+.bat .quiz-crop{left:84px;top:229px;width:1432px;height:479px}
+.bat .quiz-crop img{width:2010px;left:-109px;top:-378px}
+.bat:has(.seen) .quiz-crop{left:146px;top:200px;width:1308px;height:394px}
+.bat:has(.seen) img{width:3400px;left:-1024px;top:-150px}
+.iron .quiz-crop{left:470px;top:176px;width:660px;height:636px}
+.iron .quiz-crop img{width:2280px;left:-2px;top:-118px}
+.iron:has(.seen) .quiz-crop{left:276px;top:152px;width:1048px;height:530px}
+.iron:has(.seen) img{width:1100px;top:-59px;left:-4px}
+.quiz-reveal{position:absolute;left:90px;right:90px;bottom:88px;display:flex;align-items:center;justify-content:center;gap:46px}
+.quiz-reveal.seen{animation:appear .38s .64s backwards}
+.quiz-reveal strong{font-size:63px;color:var(--blue)}
+.quiz-reveal a,.quiz-reveal span{font-size:24px;color:#3d5368}
+@media(prefers-reduced-motion:reduce){.model-photo.active img,.cup-end.active img,.quiz-reveal.seen{animation:none}.quiz-crop,.quiz-crop img{transition:none}}

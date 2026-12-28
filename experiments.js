@@ -132,7 +132,7 @@ function createLab(section,initial){
  const samples=(f,n=180,b=tau,a=0)=>Array.from({length:n+1},(_,i)=>f(a+(b-a)*i/n));
  const curve=(f,b=tau,c=ink,w=4,n=250,a=0)=>line(samples(f,n,b,a),c,w);
  function text(s,x,y,c=ink,size=28,align='center'){
-  ctx.fillStyle=c;ctx.font=`bold ${size}px "Cambria Math","Microsoft JhengHei",sans-serif`;ctx.textAlign=align;ctx.fillText(s,x,y)
+  ctx.fillStyle=c;ctx.font=`${size}px "KaTeXMain","Cambria Math","Microsoft JhengHei",sans-serif`;ctx.textAlign=align;ctx.fillText(s,x,y)
  }
  function dot(p,c=ink,label='',r=8,dx=20,dy=-15){
   const [x,y]=project(p);ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.stroke();
@@ -158,7 +158,7 @@ function createLab(section,initial){
  function pause(){cancelAnimationFrame(raf);raf=0;if(play)play.textContent='▶ 播放'}
  function seek(t){pause();progress=t;render()}
  function row(items,parent=bench){
-  const r=node('div',parent);return items.map(([name,fn])=>{const b=node('button',r,name);b.onclick=()=>{pause();fn(b);render()};return b})
+  const r=node('div',parent);return items.map(([name,fn])=>{const b=node('button',r,name);b.onclick=()=>{fn(b);render()};return b})
  }
  function choices(labels,fn,index=0){
   let buttons=row(labels.map((label,i)=>[label,()=>{set(i);fn(i)}]));
@@ -169,13 +169,13 @@ function createLab(section,initial){
   const label=node('label',parent,name),input=node('input',label),out=node('output',label);
   Object.assign(input,{type:'range',min:lo,max:hi,step:inc});input.setAttribute('aria-label',name);
   function set(v){input.value=v;out.value=fmt(v)}
-  input.oninput=()=>{pause();set(+input.value);change(+input.value);render()};set(value);return {set,input}
+  input.oninput=()=>{set(+input.value);change(+input.value);render()};set(value);return {set,input}
  }
  function timeline(t=0,seconds=10,extras=[],fmt=x=>Math.round(100*x)+'%'){
   progress=t;duration=seconds;
   slider=range(has('numberLine')?'t':'進度',0,1,.0001,t,x=>progress=x,fmt);
-  play=row([['▶ 播放',start],[has('numberLine')?'回起點':'歸零',()=>progress=0],...extras])[0];
-  play.onclick=start;
+  play=row([['▶ 播放',start],[has('numberLine')?'回起點':'歸零',()=>seek(0)],...extras])[0];
+  play.className='play';play.onclick=start;
  }
  let direction=1;
  function start(){
@@ -184,7 +184,7 @@ function createLab(section,initial){
    if(progress===0)direction=1;
    if(progress===1)direction=-1;
   }else if(progress>=1)progress=0;
-  const stop=has('period')?(Math.floor(progress*3+1e-6)+1)/3:has('sign')&&progress<.5?.5:1;
+  const stop=has('period')?(Math.floor(progress*3+1e-6)+1)/3:1;
   play.textContent='Ⅱ 暫停';old=performance.now();
   function tick(now){
    progress+=direction*max(0,min(100,now-old))/(1000*duration);old=now;
@@ -222,7 +222,7 @@ function createLab(section,initial){
  const camera=[['俯視',()=>glide(0,PI/2)],['側視',()=>glide(0,0)],['斜視',()=>glide(-.67,.43)]];
  if(has('numberLine')){
   unit=292;
-  timeline(0,8,[['t = 0',()=>progress=.5]],v=>(2*v-1).toFixed(2)+'π');
+  timeline(0,8,[['t = 0',()=>seek(.5)]],v=>(2*v-1).toFixed(2)+'π');
   slider.input.setAttribute('aria-label','參數 t');
   draw=()=>{
    const u=2*progress-1;
@@ -278,7 +278,7 @@ function createLab(section,initial){
     const bounds=['0 ≤ t ≤ 2π','−2 ≤ t ≤ 2','−2π ≤ t ≤ 2π','0 ≤ t ≤ 6π'][i];
     formula(labels[i],'<span class="formula">x = '+xy+'</span><small>'+bounds+'</small>')
    }
-   choices(labels,i=>{select(i);start()});select(0)
+   choices(labels,i=>{select(i);if(!raf)start()});select(0)
   }
   if(has('tangent')){
    range('Δt',.005,2,.005,gap,x=>gap=x,x=>x.toFixed(3));
@@ -287,7 +287,7 @@ function createLab(section,initial){
   if(has('lerp')){
    const s=range('s',-1,2,.01,.5,x=>a=x);a=.5;
    row([0,.5,1,-.5].map(x=>[x+'',()=>{a=x;s.set(x)}]))
-  }else timeline(has('curves','race','speed')?0:has('ellipse')?.125:.18,9,[['半程',()=>progress=.5]],v=>{
+  }else timeline(has('curves','race','speed')?0:has('ellipse')?.125:.18,9,[['半程',()=>seek(.5)]],v=>{
    if(!has('curves'))return (2*v).toFixed(2)+'π';
    const [lo,hi]=domains[mode],t=lo+(hi-lo)*v;
    return mode===1?t.toFixed(2):(t/PI).toFixed(2)+'π'
@@ -337,7 +337,7 @@ function createLab(section,initial){
 // Geometry from the supplied 3D constructions. These controls also drive
  // the original hidden GeoGebra numbers when the native view is open.
  function formula(title,body){
-  get('.equations').innerHTML=`<div class="derive"><strong>${title}</strong>${body}</div>`
+  get('.equations').innerHTML=`<div class="derive"><strong>${title}</strong>${body}</div>`;typesetVariables(get('.equations'))
  }
  function net(f,m=16,n=16,color=blue){
   for(let i=0;i<=m;i++)curve(t=>f(i/m,t),1,color+'8c',1.7,42);
@@ -587,7 +587,7 @@ function createLab(section,initial){
    ['掃掠','C(t) = (cos t, sin t, 0.16t)<br>以 N、B 張成圓形截面。<span class="formula">X = C(t) + r (N cos u + B sin u)</span><small>r = 0.32，0 ≤ t ≤ 4π，0 ≤ u ≤ 2π</small>']
   ];
   function select(i){mode=i;progress=0;formula(...descriptions[i])}
-  choices(['平移','放射','旋轉','掃掠'],i=>{select(i);start()});
+  choices(['平移','放射','旋轉','掃掠'],i=>{select(i);if(!raf)start()});
   timeline(0,9,camera);select(0);
   draw=()=>{
    const p=progress,C=t=>[...V(t),0],B=[1,0,2];
@@ -728,12 +728,13 @@ function createLab(section,initial){
  if(has('helix','dna','frame','tube','saddle','factor','ruled','cone','cones','ray','view')){
   spin();let rise=.16,u=.4,v=-.5,mode=0,eye=0,hide=false,h=6,r=.55,angle=.6;
   unit=161;
+  if(has('saddle','ruled'))view(-.33,.50);
   if(has('helix')){view(0,PI/2);range('c',-.22,.22,.01,rise,x=>rise=x)}
   if(has('tube'))range('u',0,tau,.01,angle,x=>angle=x);
-  if(has('ruled','factor')){
-   values=()=>({w:has('factor')?u:4*progress-2,m:step>=2||has('factor')?2:1});
+  if(has('ruled')){
+   values=()=>({w:4*progress-2,m:step>=1?2:1});
    range('u',-2,2,.02,u,x=>u=x);range('v',-2,2,.02,v,x=>v=x);
-   row([['隱藏面',b=>{hide=!hide;b.textContent=hide?'顯示面':'隱藏面'}],['兩族',()=>{step=3;progress=1}]])
+   row([['隱藏面',b=>{hide=!hide;b.textContent=hide?'顯示面':'隱藏面'}],['畫完',()=>seek(1)]])
   }
   if(has('cone','cones','view','ray')){
    const setEye=choices(['自由視角','眼 A','眼 B'],i=>{
@@ -785,15 +786,16 @@ function createLab(section,initial){
     return
    }
    if(has('ruled','saddle','factor')){
-    unit=106;const f=(a,b)=>[(a+b)/2,(a-b)/2,a*b];
+    unit=108;const f=(a,b)=>[(a+b)/2,(a-b)/2,a*b];
     if(has('saddle')){
      mesh((a,b)=>{const [x,y]=V(b*tau,1.65*a);return [x,y,x*x-y*y]},14,36,'#996306');
-     if(step){curve(x=>[x,0,x*x],1.65,blue,6,80,-1.65);curve(y=>[0,y,-y*y],1.65,orange,6,80,-1.65)}
+     curve(x=>[x,0,x*x],1.65,blue,6,80,-1.65);
+     if(step)curve(y=>[0,y,-y*y],1.65,orange,6,80,-1.65)
      return
     }
-    unit=78;
+    unit=76;
     if(!hide)mesh((a,b)=>f(4*a-2,4*b-2),20,20,'#6a7c88');
-    const both=step>=2||has('factor');
+    const both=step>=1;
     for(let i=0;i<=40*progress;i++){
      let x=i/10-2;line([f(x,-2),f(x,2)],blue+'99',2);
      if(both)line([f(-2,x),f(2,x)],orange+'99',2)
@@ -864,61 +866,132 @@ function createLab(section,initial){
  }
 
  if(has('coin','sum','cusp','sign','period','relative','inverse','irr')){
-  let k=has('period','relative','inverse')?5/3:has('irr')?7/5:2;
-  let a=has('sum')?-.5:has('coin')?-.5:1/k,locked=!has('sum','coin'),vel=has('cusp','relative'),over=false;
-  let turns=has('period','relative','inverse')?3:has('irr')?5:1;
-  let ar,kr;
-  values=()=>({k,a,t:progress*turns*tau});
-  function set(m,q=1){k=m;turns=q;progress=0;duration=6*turns;if(locked)a=1/k;ar?.set(a);kr?.set(k)}
-  if(has('sum','cusp')){
-   ar=range('a',-1,1,.01,a,x=>{a=x;locked=false});
-   kr=range('k',-6,6,.25,k,x=>{if(!x)locked=false;set(x,Number.isInteger(x)?1:Number.isInteger(2*x)?2:4)});
-   row([['取 a = 1/k',()=>{if(k){locked=true;a=1/k;ar.set(a)}}],['速度向量',()=>vel=!vel]])
+  const classify=has('cusp','sign'),counting=has('relative','inverse');
+  let p=has('period')||counting?5:has('irr')?7:classify?3:2;
+  let q=has('period')||counting?3:has('irr')?5:1;
+  let k=p/q,turns=q;
+  const fraction=(m,n)=>String(m).replace('-','−')+(n===1?'':'/'+n);
+  const vector=x=>V(k*x,1/k),F=x=>add(V(x),vector(x));
+  values=()=>({k,a:1/k,t:progress*turns*tau});
+  function set(m,n=1){
+   // Keep the phase when changing wheel size. Only the final duration changes.
+   const t=progress*turns;
+   p=m;q=n;k=m/n;turns=m===sqrt(2)?24:n;duration=6*turns;
+   progress=raf?(t%turns)/turns:progress===1?1:min(1,t/turns);
   }
-  if(has('sign'))choices(['2','3','−3','−4'],i=>set([2,3,-3,-4][i]));
-  if(has('relative'))choices(['5/3','−5/3'],i=>set((i?-5:5)/3,3));
-  if(has('inverse'))row([['疊上倒數',()=>over=!over],['交換角色',()=>{set(1/k,turns===3?5:3)}]]);
-  if(has('irr'))choices(['7/5','√2'],i=>set(i?sqrt(2):1.4,i?24:5));
-  const extras=has('period')?[1,2,3].map(i=>[i+' 圈',()=>progress=i/3]):[['一半',()=>progress=.5],['完整',()=>progress=1]];
-  timeline(0,6*turns,extras,x=>(x*turns).toFixed(2)+' 圈');
+  if(model==='rotor')nativeMode=()=>{
+   // The presentation controls k, and the signed radius always follows it.
+   for(const name of ['k','a'])api.setVisible?.(name,false)
+  };
+  if(has('sum'))range('k',1.25,6,.25,2,x=>{const n=Number.isInteger(x)?1:Number.isInteger(2*x)?2:4;set(x*n,n)});
+  if(classify){
+   const select=choices(['2','3','4','−2','−3','−4'],i=>set([2,3,4,-2,-3,-4][i]),1);
+   if(has('sign')){
+    let reversed=false;
+    stepChange=i=>{
+     if(reversed===(i>=2))return;
+     reversed=i>=2;
+     set((reversed?-1:1)*abs(p));select(abs(p)-2+(reversed?3:0))
+    };
+    stepChange(initial)
+   }
+  }
+  if(counting)choices(['5/3','−5/3','3/5','−3/5'],i=>set([5,-5,3,-3][i],i<2?3:5));
+  if(has('irr'))choices(['7/5','√2'],i=>{set(i?sqrt(2):7,i?1:5);progress=0});
+  function locate(j){
+   const n=abs(p-q);
+   const mark=(j+2*n)%(2*n);seek(mark/(2*n))
+  }
+  if(classify||counting)row([['瓣點',()=>locate(0)],['尖點',()=>locate(1)],['下一個',()=>locate(Math.floor(progress*2*abs(p-q)+1e-7)+1)]]);
+  if(has('coin')){
+   // Begin a fresh trace when the rim point first appears.
+   stepChange=i=>{
+    if(i===3&&!raf&&(progress===0||progress===1)&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)start()
+   }
+  }
+  const extras=has('period')?[1,2,3].map(i=>[i+' 圈',()=>seek(i/3)]):[['一半',()=>seek(.5)],['完整',()=>seek(1)]];
+  timeline(has('period')?1/3:classify||counting?1:has('sum')?.13:0,6*turns,extras,x=>(x*turns).toFixed(2)+' 圈');
   draw=()=>{
-   const t=progress*turns*tau,A=V(t),F=x=>add(V(x),V(k*x,a)),P=F(t);
-   unit=has('coin')?186:275/(1+abs(a));
+   const t=progress*turns*tau,A=V(t),P=F(t),a=1/k;
+   unit=has('coin')?190:270/(1+abs(a));oy=325;
    if(has('coin')){
+    if(step>=1){
+     line(samples(x=>V(x)),blue,2.5,[8,7]);curve(x=>V(x),t,blue,5);
+     line([O,A],blue,3);
+     const [u,v]=project(mul(A,.5));
+     text('2r',u-85*sin(t),v-85*cos(t)+10,blue,32)
+    }
     circle(O,.5,grey,4,'#b1a38124');circle(A,.5,orange,4,'#f0b43621');
-    text('10',400,365,ink,45);const [x,y]=project(A);
-    ctx.save();ctx.translate(x,y);ctx.rotate(-2*t);text('10',0,15,orange,45);ctx.restore();
-    dot(mul(A,.5),blue);line([A,P],ink,4);dot(P,orange);
-    if(step>=3){curve(F,t,blue,4);text('e(t) − ½ e(2t)',400,691,blue,32)}return
+    const [x,y]=project(A);
+    if(!step)text('10',400,340,ink,43);
+    else{dot(O,blue,'',6);dot(A,blue,'',6)}
+    ctx.save();ctx.translate(x,y);ctx.rotate(-2*t);
+    if(step<3)text('10',0,step?53:15,orange,43);
+    ctx.beginPath();ctx.moveTo(-18,-68);ctx.lineTo(0,-82);ctx.lineTo(18,-68);
+    ctx.strokeStyle=orange;ctx.lineWidth=5;ctx.stroke();ctx.restore();
+    dot(mul(A,.5),ink,'',5);
+    if(step>=3){curve(F,t,green,5);line([A,P],orange,3);dot(P,green,'',11)}
+    if(step>=2)text('公轉 '+progress.toFixed(2)+' 圈　　 自轉 '+(2*progress).toFixed(2)+' 圈',400,682,blue);
+    return
    }
-   circle(O,1,grey,1.6);circle(A,abs(a),grey,1.6);
-   const count=max(50,Math.ceil(t*35));
-   curve(F,t,ink,4,count);arrow(O,A,blue);arrow(A,P,orange);dot(P,green,'P');
-   if(has('inverse')&&(over||step>=2)){
-    const G=x=>add(V(x,1/k),V(x/k));
-    line(samples(G,count,k*t),orange,6,[11,11]);let D=V(k*t,1/k);arrow(O,D,orange);arrow(D,P,blue)
+   const n=abs(p-q),showMarks=classify&&step>=1||counting&&step>=1;
+   if(has('sum'))circle(O,1-a,grey,3,'#81909c10');
+   if(showMarks){
+    circle(O,abs(1+a),blue+'96',2);circle(O,abs(1-a),orange+'96',2)
    }
-   if(vel){
-    let v1=mul(J(A),.45),v2=mul(J(V(k*t,a*k)),.45);
-    arrow(P,add(P,v1),blue);arrow(P,add(P,v2),orange);
-    arrow(P,add(P,add(v1,v2)),green);
-    if(abs(a*k-1)<1e-6&&k!==1&&k!==-1){
-     for(let j=1;j*PI<=abs(k-1)*t+1e-6;j+=2)dot(F(j*PI/abs(k-1)),orange,'',9)
+   line(samples(x=>V(x)),grey,1.6,[6,7]);circle(A,abs(a),grey,1.7);
+   const count=max(90,Math.ceil(t*42));
+   if(classify||counting)curve(F,turns*tau,'#5767774a',3,320*q);
+   curve(F,t,ink,4,count);
+   if(showMarks)for(let j=0;j<2*n;j++)dot(F(j*PI/abs(k-1)),j%2?orange:blue,'',7);
+   arrow(O,A,blue);arrow(A,P,orange);dot(P,green,'',10);
+   if(classify&&step>=(has('sign')?3:2)){
+    // The signed radius reverses the second position for k<0, but ak=1.
+    const a1=J(A),a2=J(V(k*t));
+    const near=x=>add(P,mul(x,.13*(1+abs(a))));
+    arrow(P,near(a1),blue,'',4);arrow(P,near(a2),orange,'',4);
+    const cusp=abs(cos((k-1)*t/2))<1e-5,petal=abs(sin((k-1)*t/2))<1e-5;
+    if(cusp||petal){
+     const h=.94/max(1,abs(k));
+     curve(F,t+h,green,6,60,t);arrow(F(t+.76*h),F(t+h),green,'',4);
+     text(cusp?'尖點　速度抵消':'瓣點　速度同向',400,638,cusp?orange:blue,27)
     }
    }
-   text(has('relative')?'相對圈數　'+((k-1)*t/tau).toFixed(2):'k = '+(k===sqrt(2)?'√2':turns>1?Math.round(k*turns)+'/'+turns:k)+'　　 a = '+(+a.toFixed(3)),400,687);
+   const label=k===sqrt(2)?'√2':fraction(p,q);
+   if(counting&&step>=1){
+    const delta=(k-1)*t/PI;
+    const angle=x=>String(+x.toFixed(3)).replace('-','−')+'π';
+    const j=Math.round(progress*2*n),onMark=abs(progress*2*n-j)<1e-7;
+    const gcd=(a,b)=>b?gcd(b,a%b):a;
+    function exactPi(num,den){
+     if(!num)return '0';
+     const d=gcd(abs(num),den),m=num/d,v=den/d;
+     return (m<0?'−':'')+(abs(m)===1?'':abs(m))+'π'+(v===1?'':'/'+v)
+    }
+    const time=onMark?'t = '+exactPi(q*j,n):'t ≈ '+angle(t/PI);
+    const result=has('inverse')?time:'k = '+label;
+    const diff=onMark?'Δ = '+exactPi(Math.sign(p-q)*j,1):'Δ ≈ '+angle(delta);
+    const endNote=has('inverse')&&progress===1?'　回到起點，只算一次':'';
+    text(result+'　　 '+diff+endNote,400,647,ink,26);
+    if(step>=3)text('尖點 '+n+' 個　　 瓣點 '+n+' 個',400,688,blue,29);
+   }else if(has('sign')&&step>=2){
+    text('瓣圓半徑 '+fraction(abs(p+q),abs(p)),230,685,blue);
+    text('尖圓半徑 '+fraction(abs(p-q),abs(p)),570,685,orange)
+   }else if(has('period')){
+    text('圓心 '+(3*progress).toFixed(2)+' 圈　　 筆尖 '+(5*progress).toFixed(2)+' 圈',400,685,blue)
+   }else text('k = '+label+(has('sum')&&step<2?'':'　　 a = '+(k===sqrt(2)?'1/√2':fraction(Math.sign(k)*q,abs(p)))),400,685)
   }
  }
  if(has('portrait','trace','three')){
   const face=!has('three'),data=face?fourierPortrait():null;
   let amount=has('trace')?100:5,overlay=false,arms=!has('trace'),r=.33,n=3,phi=0,cache='',path=[];
   if(face){
-   choices(['5 項','20 項','100 項'],i=>{amount=[5,20,100][i];progress=1},has('trace')?2:0);
+   choices(['5 項','20 項','100 項'],i=>{amount=[5,20,100][i];if(!raf)progress=1},has('trace')?2:0);
    row([['原線稿',()=>overlay=!overlay],['旋轉箭頭',()=>arms=!arms]])
   }else{
    range('r',0,.65,.01,r,x=>r=x);range('n',-8,8,1,n,x=>n=x);range('φ',-PI,PI,.01,phi,x=>phi=x)
   }
-  timeline(1,face?18:8,[['完整',()=>progress=1]]);
+  timeline(1,face?18:8,[['完整',()=>seek(1)]]);
   draw=()=>{
    unit=face?297:188;
    const terms=face?data.terms.slice(0,amount):[[1,1,0],[.27,-2,.8],[r,n,phi]];
@@ -977,31 +1050,131 @@ function createLab(section,initial){
    }
   }
  }
- if(has('match','bead','velocity','balance','proof','negative','clip','counter','research','next')){
-  let k=has('negative','clip')?-3:has('research')?-5:2;
-  let s=has('proof','clip','counter','research')?1/(1+k):.5;
-  let extend=has('clip','research'),family=true,zoom=false,mode=0;
+ // Use the report's convention Q = R e(qt), P = R e(pt), QX:XP = q:p.
+ if(has('bead','division','tangentProof','partial','rational','negative','clip')){
+  const external=has('negative','clip'),fractional=has('partial','rational');
+  let p=external?-3:fractional?5:has('bead')?2:3,q=fractional?2:1,ratio=.5,family=true;
+  const nodes=180;
+  const k=()=>p/q,R=()=>1+q/p,W=()=>1-q/p;
+  const at=x=>[V(q*x,R()),V(p*x,R())];
+  const cut=x=>lerp(...at(x),ratio);
+  const end=()=>has('partial')?tau/q:tau;
+  values=()=>({t:progress*end()*q,k:k(),s:ratio});
+  let handle;
+  function reset(){
+   ratio=has('bead')&&step<2?.5:q/(p+q);handle?.set(ratio)
+  }
+  if(has('bead')){
+   handle=range('QX / QP',0,1,.001,.5,x=>ratio=x,x=>abs(x-1/3)<1e-6?'1/3':x.toFixed(3));
+   row([['中點',()=>{ratio=.5;handle.set(ratio)}],['三等分點',()=>{ratio=1/3;handle.set(ratio)}]])
+  }
+  if(has('division','tangentProof'))choices(['2','3','4','5'],i=>{p=i+2;reset()},1);
+  if(has('rational'))choices(['5/2','7/2','5/3'],i=>{p=[5,7,5][i];q=[2,2,3][i];reset()});
+  if(has('clip'))choices(['−3','−5','−7/5'],i=>{p=[-3,-5,-7][i];q=i===2?5:1;reset()});
+  stepChange=reset;reset();
+  timeline(.187,12,[['切換弦族',()=>family=!family],['完整',()=>seek(1)]]);
+  draw=()=>{
+   const t=progress*end(),[Q,P]=at(t),X=cut(t);
+   const clipped=has('clip')&&step>=2,finished=clipped&&step>=3;
+   const extend=has('clip')||has('negative')&&step>=3;
+   unit=external?276/W():268/R();oy=328;
+   // Parametrizing the line by its normal also works at coincident endpoints.
+   function ends(u,r){
+    const m=(p+q)*u/2,D=R()*cos((p-q)*u/2);
+    const M=V(m,D),offset=V(m+PI/2,sqrt(max(0,r*r-D*D)));
+    return [sub(M,offset),add(M,offset)]
+   }
+   function segment(u){
+    return extend?ends(u,W()*(clipped?1:1.15)):at(u)
+   }
+   if(!finished)circle(O,R(),grey,2);
+   if(has('clip')&&step>=1)circle(O,W(),orange,2.4);
+   if(family&&(!has('tangentProof')||step>=3)){
+    for(let i=0;i<nodes;i++){
+     const u=end()*i/nodes;
+     line(segment(u),finished?'#1454b8ac':'#37629757',finished?1.9:1.6)
+    }
+   }
+   if(finished){
+    const [first,last]=segment(t);
+    line([first,last],ink,3.5);
+    for(const pt of [first,last])dot(pt,orange,'',8);
+    return
+   }
+   const drawTrace=has('bead')?step>=1||ratio!==.5:has('division')?step>=2:!has('negative')||step>=3;
+   if(drawTrace)curve(cut,end(),green,4,600*q);
+   if(has('partial','rational')){
+    for(let j=0;j<36;j++)dot(V(tau*j/36,R()),grey,'',3.5);
+    if(step>=1||has('rational')){
+     const pts=at(tau/36*(has('rational')?1:1/q));
+     line(pts,orange,3,[5,4])
+    }
+   }
+   const [L,H]=segment(t);
+   line([L,H],ink,4);
+   if(clipped){dot(L,orange,'',10);dot(H,orange,'',10)}
+   if(has('clip')&&!clipped)line([Q,P],blue,6);
+   const coincident=hypot(...sub(Q,P))<1e-6;
+   const sharp=hypot(...add(Q,P))<1e-6;
+   if(coincident&&!extend)line(ends(t,R()*1.065),ink,3,[7,6]);
+   function named(pt,c,label){
+    const [x,y]=project(pt),dx=x-ox,dy=y-oy,r=hypot(dx,dy)||1;
+    dot(pt,c,'',8);text(label,x+25*dx/r,y+25*dy/r+9,c,26)
+   }
+   named(Q,blue,coincident?'Q = P':'Q');if(!coincident)named(P,orange,'P');
+   if(drawTrace||has('division')&&step>=1){
+    if(has('bead','division')){
+     line([Q,X],blue,5);line([X,P],orange,5)
+    }
+    if(has('tangentProof')){
+     const M=mul(add(Q,P),.5);
+     line([Q,O,P],grey,2.6);
+     if(step>=1&&!sharp){
+      const tangent=mul(J(add(Q,P)),.6*R()/hypot(...add(Q,P)));
+      line([sub(X,tangent),add(X,tangent)],orange,5,[10,7])
+     }
+     if(step>=2&&!sharp){
+      line([O,M],violet,3);dot(M,violet,'',5);
+      const e1=V((p+q)*t/2,.075*R()*Math.sign(cos((p-q)*t/2))),e2=J(e1);
+      if(!coincident)line([sub(M,e1),add(sub(M,e1),e2),add(M,e2)],violet,2)
+     }
+    }
+    if(!coincident){
+     const [x,y]=project(X),a=(p+q)*t/2;
+     dot(X,green,'',10);text('X',x-26*cos(a),y+26*sin(a)+9,green,26)
+    }
+   }
+   let caption='k = '+(q===1?p:p+'/'+q);
+   if(has('division')&&step>=1||has('rational')&&step>=2)caption+='　　 QX ∶ XP = '+q+' ∶ '+p;
+   if(has('partial','rational'))caption=has('partial')?'1 → 2.5　　 2 → 5　　 3 → 7.5':q+' → '+p+'　　 '+2*q+' → '+2*p+'　　 '+3*q+' → '+3*p;
+   if(has('bead'))caption=step===0&&ratio===.5?'Q → P':abs(ratio-1/3)<1e-6?'QX ∶ XP = 1 ∶ 2':ratio===.5?'QX ∶ XP = 1 ∶ 1':'QX / QP = '+ratio.toFixed(3);
+   if(has('tangentProof'))caption=coincident?'兩端重合，看鄰近弦的極限。':sharp?'尖點的速度為零，看鄰近的切線。':step>=2?'半徑的和垂直於弦。':'k = '+p;
+   if(has('tangentProof')&&step>=3&&!sharp&&!coincident){
+    const slope=([x,y])=>abs(x)<1e-8?'鉛直':(+(y/x).toFixed(3)).toString();
+    caption='弦的斜率 '+slope(sub(P,Q))+'　　 切線斜率 '+slope(J(add(Q,P)))
+   }
+   text(caption,400,684,ink,27)
+  }
+ }
+ if(has('match','research','next')){
+  let k=has('research')?-5:2;
+  let s=has('research')?1/(1+k):.5;
+  let extend=has('research'),family=true,mode=0;
   const answer=()=>1/(1+k);
   values=()=>({k,s,t:progress*tau});
-  const isFree=has('bead','counter','velocity','balance','research');
+  const isFree=has('research');
   const ratio=isFree?range('s',-1,2,.001,s,x=>s=x,x=>abs(x-answer())<1e-6?'1/'+(k+1):x.toFixed(3)):null;
   function setS(x){s=x;ratio?.set(x)}
   if(has('research','match'))choices(has('research')?['−5','−3','2','3','5','7']:['2','3'],i=>{k=(has('research')?[-5,-3,2,3,5,7]:[2,3])[i];setS(answer());extend=k<0});
   if(has('next'))choices(['旋輪線','雙重包絡？','曲線上連線'],i=>mode=i);
   if(isFree)row([['中點',()=>setS(.5)],['切點',()=>setS(answer())],['偏移',()=>setS(answer()+.12)]]);
-  if(has('proof'))row([['局部放大',()=>zoom=!zoom]]);
-  stepChange=i=>{
-   if(has('balance'))setS(i>=2?answer():.5);
-   if(has('negative')){extend=i>=2;setS(i>=1?answer():.5)}
-  };
-  stepChange(step);
+
   timeline(.117,13,has('next')?[]:[['弦族',()=>family=!family],['延長',()=>extend=!extend]]);
   draw=()=>{
    let t=tau*progress;
    const A=V(t),B=V(k*t),P=lerp(A,B,s),F=x=>lerp(V(x),V(k*x),s);
-   const R=k<0?(abs(k)+1)/abs(k+1):1,clip=has('clip'),last=clip&&step>=3;
-   const scale=has('negative')||clip?2.16:has('balance')?1.95:max(R,abs(1-s)+abs(s));
-   unit=zoom?690:286/scale;ox=zoom?400-unit*P[0]:400;oy=zoom?350+unit*P[1]:350;
+   const R=k<0?(abs(k)+1)/abs(k+1):1;
+   unit=286/max(R,abs(1-s)+abs(s));
    if(has('next')){
     const f=x=>mode===1?V(x):add(V(x),V(-3*x,mode===0?.55:1/3));
     unit=193;
@@ -1010,37 +1183,26 @@ function createLab(section,initial){
     }
     curve(f,tau,ink,3);line([f(t),f(mode===1?3*t+.8*sin(4*t):2*t)],orange,5);return
    }
-   if(!last)circle(O,1,grey,2);
-   if(clip&&step>=1&&!last)circle(O,R,green,3);
+   circle(O,1,grey,2);
    function chord(a,b,c,w){
     let d=sub(b,a),l=hypot(...d);
     if(l<1e-7)return;
     if(extend){
-     const M=mul(add(a,b),.5),D=mul(d,(clip&&step<2?2.4:sqrt(max(0,R*R-M[0]**2-M[1]**2)))/l);
+     const M=mul(add(a,b),.5),D=mul(d,(sqrt(max(0,R*R-M[0]**2-M[1]**2)))/l);
      line([sub(M,D),add(M,D)],c,w)
     }else line([a,b],c,w)
    }
-   if(family&&!has('velocity','balance','counter')){
-    for(let i=0;i<168;i++){let x=tau*i/168;chord(V(x),V(k*x),last?blue+'ad':'#52769768',last?1.9:1.5)}
+   if(family){
+    for(let i=0;i<168;i++){let x=tau*i/168;chord(V(x),V(k*x),'#52769768',1.5)}
    }
-   if(last)return;
+
    if(has('match')&&step>0)curve(x=>lerp(V(x),V(k*x),answer()),tau,orange,4);
-   if(has('research','bead','counter')||has('proof')&&step>=2||has('negative')&&step>=2)curve(F,tau,green,4,560);
-   if(clip&&step<2)line([A,B],grey,6);
-   chord(A,B,ink,4);dot(A,blue,'A',9,-16,-16);dot(B,orange,'B');
-   if(has('match')||has('negative')&&step<2)return;
+   if(has('research'))curve(F,tau,green,4,560);
+   chord(A,B,ink,4);dot(A,blue,has('match')?'Q':'A',9,-16,-16);dot(B,orange,has('match')?'P':'B');
+   if(has('match'))return;
    const U=mul(J(A),1-s),W=mul(J(B),s*k),speed=add(U,W);
    const f=.53/max(1,hypot(...speed),hypot(...W));
-   if(has('velocity')){
-    arrow(A,add(A,mul(J(A),f)),blue);arrow(B,add(B,mul(J(B),k*f)),orange);
-    if(step){const q=add(P,mul(U,f));arrow(P,q,blue);arrow(q,add(q,mul(W,f)),orange)}
-   }
-   if(has('balance')){
-    line([A,O,B],grey,3);arrow(O,add(A,B),violet,'A+B')
-   }
-   if(has('balance','proof','velocity','counter')||has('bead')&&step>=2){
-    if(!has('velocity')||step>=2)arrow(P,add(P,mul(speed,f)),green,'v')
-   }
+   arrow(P,add(P,mul(speed,f)),green,'v');
    dot(P,green,'P',10,-16,31);
    if(hypot(...sub(A,B))<.0001)text('A = B　弦退化，請看鄰近的弦。',400,686);
    else if(hypot(...speed)<.0001)text('速度為零，請看鄰近的切線。',400,686)
@@ -1061,7 +1223,7 @@ function createLab(section,initial){
   api=null;
   host.classList.remove('live','loading');delete host.dataset.ui;
   localMode();
-  if(open){open.disabled=false;open.textContent='GeoGebra'}
+  if(open){open.disabled=false;open.textContent=model==='bead'?'GeoGebra 基礎模型':'GeoGebra'}
  }
  async function launch(){
   if(requested){closeGgb();if(!nativeOnly)return}
@@ -1075,7 +1237,7 @@ function createLab(section,initial){
    const instance=await prepareModel(section);
    if(token!==attempt)return;
    if(!instance)return fail();
-   pause();api=instance;
+   api=instance;
    sync();
    nativeMode();
    if(has('purple')&&preparedModels.get(section)?.resume)api.startAnimation?.();

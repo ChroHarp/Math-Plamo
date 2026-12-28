@@ -104,7 +104,7 @@ async function boot(){
     bar.value++;
     status.textContent=pending.size?"正在載入 GeoGebra "+[...pending].join("、"):"正在準備封面…";
   };
-  const images=[...deck.querySelectorAll(".cover img,.chapter img,.hobbies img")];
+  const images=[...deck.querySelectorAll(".cover img,.chapter img,.hobbies img,.model-photo img")];
   const paper=new Image();paper.src="assets/math-robot.png";
   const art=Promise.allSettled([...images,paper].map(img=>img.decode())).then(()=>done("images"));
   const timer=setTimeout(()=>{skip.hidden=false},4500);
@@ -143,7 +143,8 @@ function show(i,n=0){
   if(slides[i].matches(".blank")) initApplet("blank");
 }
 function readHash(){
-  const [id,k]=location.hash.slice(1).toLowerCase().split("-");
+  let [id,k]=location.hash.slice(1).toLowerCase().split("-");
+  if(id==="19b"||id==="19c")id="20a";
   show(Math.max(0,ids.indexOf(id)),Number(k)||0);
 }
 function advance(){
@@ -225,16 +226,16 @@ function at(deg,sync=true){
   $("label").setAttribute("x",u+(x<0?-36:15));$("label").setAttribute("y",v+(y<0?36:-14));
   if(sync&&apps.circle.api)apps.circle.api.setValue("t",t);
 }
-$("time").oninput=e=>{pause();at(+e.target.value)};
+$("time").oninput=e=>at(+e.target.value);
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{pause();at(+b.dataset.t)});
 $("quarter").onclick=()=>{pause();at(angle>=360?0:(Math.floor(angle/90)+1)*90)};
 $("reset").onclick=()=>{pause();at(0);alignCircle()};
 $("play").onclick=()=>{
   if(run)return pause();
   if(angle===360)at(0);
-  const start=performance.now(),a=angle;
+  let previous=performance.now();
   function frame(now){
-    at(a+(now-start)*.036);
+    at(angle+Math.min(100,Math.max(0,now-previous))*.036);previous=now;
     if(angle>=360)pause();else run=requestAnimationFrame(frame);
   }
   run=requestAnimationFrame(frame);$("play").textContent="Ⅱ 暫停";
@@ -244,7 +245,7 @@ function pointer(svg,e){
   return [p.x,p.y];
 }
 function drag(e){
-  pause();const [x,y]=pointer($("plot"),e);
+  const [x,y]=pointer($("plot"),e);
   at(Math.round(((Math.atan2(356-y,x-356)*180/Math.PI+360)%360)*10)/10);
 }
 $("plot").onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);drag(e)};

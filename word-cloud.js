@@ -50,7 +50,7 @@ const img=new Image();
       for(let j=t;j<b;j++)grid.fill(1,j*W+l,j*W+r);
       const el=document.createElement('span');
       el.className='cloud-word';el.textContent=word;
-      el.style.cssText='left:'+x+'px;top:'+y+'px;font-size:'+size+'px;font-weight:900;color:'+palette[color]+';--angle:'+(vertical?-90:0)+'deg;--delay:'+(hero?3.9+rnd():rnd()*4.4).toFixed(3)+'s';
+      el.style.cssText='left:'+x+'px;top:'+y+'px;font-size:'+size+'px;font-weight:900;color:'+palette[color]+';--angle:'+(vertical?-90:0)+'deg;--delay:'+(hero?1.35+rnd()*.45:rnd()*1.72).toFixed(3)+'s';
       frag.append(el);
       return true
     }
@@ -84,7 +84,7 @@ const img=new Image();
   img.src=aerialStencil;
   window.renderWordCloud=()=>{
     cloud.classList.remove('complete');
-    if(ready)for(const el of cloud.querySelectorAll('.cloud-word'))el.style.setProperty('--delay',(Math.random()*4.6)+'s')
+    if(ready)for(const el of cloud.querySelectorAll('.cloud-word'))el.style.setProperty('--delay',(Math.random()*1.8)+'s')
   };
   window.finishCloud=finish;
 })();
