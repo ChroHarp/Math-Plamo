@@ -17,7 +17,7 @@
 
 ## 啟動
 
-五角形翻轉與錯視窗的兩支大型影片以無損 Base64 分段保存在 `assets/video-parts/`，簡報進入對應頁面時自動重組 MP4。無需額外下載或啟動伺服器。原始 MP4 若在本機仍保留，但不重複提交。要更新影片可執行 `python tools/pack_videos.py`。
+17E、22B、26B 使用本機 MP4，進頁時從頭靜音播放，離頁時暫停。22B 與 26B 的直向影片為 `assets/star-web.mp4`、`assets/window-web.mp4`，可直接替換為相容的 H.264／AAC MP4。這三部影片可離線播放。
 
 沒有 npm、編譯或安裝流程。以現代瀏覽器打開 `index.html`，或在 repo 根目錄執行：
 

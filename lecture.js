@@ -39,8 +39,7 @@ function picture(p,title,files,caption='',after='',footer=''){
  return page(p,title,'photo'+(!caption&&!after?' fullpic':''),`<div class="photos" style="--count:${list.length}">${images}</div><div class="caption">${caption}${after?reveal(after):''}</div>${footer}`)
 }
 function movie(p,title,file,poster){
- const packed=['star','window'].includes(file);
- page(p,title,'movie',`<video data-ui muted controls playsinline preload="none" poster="assets/${poster}" ${packed?'data-packed="'+file+'"':'src="assets/'+file+'.mp4"'}></video>${packed?'<p class="video-status" hidden data-ui></p>':''}`)
+ page(p,title,'movie',`<video data-ui muted controls playsinline preload="none" poster="assets/${poster}" src="assets/${file}.mp4"></video>`)
 }
 function lab(p,key,title,lines,model='',link='',label='教材'){
  if(['ellipse','lissa'].includes(key))model='wave';
@@ -73,7 +72,7 @@ lab(15,'wizard','Wizard’s hat','How to make it ?',"Wizard's hat",'zdxrbpgn','�
 lab(15,'sweep','構造曲面的方法','')
 lab(16,'lerp','兩點之間的滑桿','中點　(A + B) / 2|P = A + s (B − A)|= (1 − s) <b>A</b> + s <em>B</em>')
 picture(17,'光束特效','p83.jpeg','光束特效　Beam Effect')
-picture(17,'光束軍刀','p85.png','光束軍刀　Beam Sabre')
+picture(17,'光束軍刀','p85.webp','光束軍刀　Beam Sabre')
 lab(17,'saber','光束軍刀','', 'Beam Sabre Curve')
 page(17,'曲線光束','parabola',`<h2>曲線光束<br><span>Parabola</span></h2>
  <img src="assets/p87.jpeg" alt="曲線光束實拍一"><img src="assets/p88.jpeg" alt="曲線光束實拍二">`)
@@ -83,7 +82,7 @@ picture(18,'噴射特效實物','p92.png')
 picture(18,'猜招式','p93.png','','橢球核心　＋　弧面外殼　＋　螺旋尾流')
 picture(18,'靈丸','p94.png','靈丸　レイガン','',qr('k8rmq78h','靈丸'))
 page(18,'暴風與纏繞','effect-pair',`<div><h2>暴風特效</h2><div class="storm"><img src="assets/p96.png" alt="暴風特效模型"><img src="assets/p97.jpeg" alt="暴風實景"></div></div>
- <div><h2>纏繞</h2><img src="assets/p98.png" alt="纏繞特效"></div>`)
+ <div><h2>纏繞</h2><img src="assets/p98.webp" alt="纏繞特效"></div>`)
 page(18,'虛式「茈」商品對比','purple-compare',`<div class="purple-product"><h2>商品實景</h2><img src="assets/purple-product.jpg" alt="Fantasy Studio 虛式茈商品照"></div>
  <div class="purple-model" data-step="1"><h2>GeoGebra 模型</h2><img src="assets/Hollow-Purple-v3.png" alt="虛式茈數學模型正面"></div>`)
 lab(18,'purple','虛式「茈」','正面與側面','Hollow-Purple-v3')
@@ -95,7 +94,7 @@ lab(20,'saddle','洋芋片到底往哪邊彎？','<b>這樣切，開口朝上。
 lab(21,'ruled','直尺能貼平這片洋芋片嗎？','<b>穿過這一點，能放幾把直尺？</b>|<em>還有另一個方向！</em><br>每一點都能通過兩條直線。','ruled')
 for(const s of document.querySelectorAll('[data-key="saddle"],[data-key="ruled"]'))s.insertAdjacentHTML('beforeend',chipCredit);
 page(22,'杉原厚吉的作品','illusion-video',`<div class="player" data-ui><img src="assets/p26.jpeg" alt="杉原厚吉的錯視作品"></div><a data-ui class="credit" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=oWfFco7K9v8">杉原厚吉教授　於 YouTube 開啟 ↗</a>`)
-movie(22,'五角形與星形','star','p27.jpeg')
+movie(22,'五角形與星形','star-web','p27.jpeg')
 picture(22,'變身立體','p29.jpeg','這到底是甚麼幻術！？')
 picture(23,'不可能的窗戶','p31.jpeg','不可能的窗戶')
 lab(23,'ladder','不存在的梯子','','梯子','bp7wxgrv','梯子')
@@ -103,7 +102,7 @@ lab(23,'ray','沿視線移動一個點','B 是眼睛，C 是投影。|S(t,p) = (
 lab(24,'cone','一邊是線段，一邊是圓','線段張成平面的一部分。|圓張成錐面。|同時滿足兩個視角的點在哪裡？','','fqyhhk7n','線段與曲線')
 lab(25,'cones','兩邊都能變成曲線嗎？','兩隻眼睛，兩個錐面。|等高的眼睛，共用同一投影面。|相同的 p、相同的 y。|只留下交線，換邊看。','','gm7dxw56','曲線與曲線')
 picture(26,'作品','p50.jpeg p55.jpeg','作品')
-movie(26,'錯視窗','window','p31.jpeg')
+movie(26,'錯視窗','window-web','p31.jpeg')
 lab(26,'view','這就視秘密','先選一個最好看的角度。|這個作品有一個缺點⋯⋯|觀眾不能亂走。','','gm7dxw56','曲線與曲線')
 page(27,'中場休息','rest',`<h2>中場休息</h2><div class="clock">05:00</div><div data-ui><button data-jump="21a">馬鞍面 ↗</button>　<button data-jump="25a">變身立體 ↗</button></div>${qr()}<img class="cycle" alt="作品輪播" src="assets/p29.jpeg">`)
 const frac=(n,d)=>`<span class="fraction"><span>${n}</span><span>${d}</span></span>`;
@@ -124,7 +123,7 @@ lab(35,'three','每次都要重想方程式嗎？','三支箭頭，首尾相接�
 lab(36,'portrait','行星、衛星、還有衛星的衛星','先看 5 項，再試 20、100 項。|剛才用的方法，以他命名。|傅立葉畫傅立葉')
 lab(37,'trace','只留下畫筆的軌跡','c<sub>0</sub> + Σ r<sub>n</sub> e(nt + φ<sub>n</sub>)|有限項逼近一條封閉路徑。|再加一些小圓，哪裡變得更像？')
 page(38,'杯中的秘密-當你把杯子朝向燈光','cup cup-start','<h2>杯中的秘密-<br>當你把杯子朝向燈光</h2><img class="cup-light" src="assets/s17.jpg" alt="杯中的亮紋">')
-page(38,'哪一道光是彎的？','cup cup-end','<h2>有沒有人看到哪一道光是彎的？</h2><img class="cup-light" src="assets/s17.jpg" alt="旋轉後的杯中亮紋"><img class="cup-rays" src="assets/s18.png" alt="杯緣反射線與心臟線">')
+page(38,'哪一道光是彎的？','cup cup-end','<h2>有沒有人看到哪一道光是彎的？</h2><img class="cup-light" src="assets/s17.jpg" alt="旋轉後的杯中亮紋"><img class="cup-rays" src="assets/s18.webp" alt="杯緣反射線與心臟線">')
 lab(39,'reflect','反射後落在哪裡？','光源 L = e(0)，碰壁點 A = e(t)|半徑 OA 是法線。|等角、等弦、等弧。|下一點 B = e(2t)')
 lab(40,'double','新的規律','1 → 2 → 4 → 8 → ⋯⋯|一直乘以 2|16 ≡ 4　(mod 12)|換成 48 或 180 等分。','','hy69dxfn','分點圓')
 lab(41,'match','這不就是剛才的心臟線嗎？','圓周上，每個編號都連到它的兩倍。|如果改連三倍呢？|挑一條弦，它在哪裡碰到那條曲線？')
@@ -136,15 +135,15 @@ lab(46,'rational','兩端各走幾格，就能繞完？','先試 <b>2i</b> 連�
 lab(47,'negative','怎麼包不出內擺線？','k = −3，這次往回數三倍。|X = Q + '+frac('1','1 + k')+' (P − Q)|= Q − '+frac('1','2')+' (P − Q)|原來是我把線畫太短了。')
 lab(48,'clip','線要繞在哪裡？','總不能把釘子釘在圓外吧？|內擺線最遠也只到<em>尖圓</em>。|把直線延長，找出它和尖圓的兩個交點。|釘在這兩點，中間繞一條線。')
 picture(49,'課程發想','s4.jpeg','從購物網站開始⋯⋯','','<img class="price" src="assets/s5.png" alt="耳環定價">'+reveal('<div class="memePhoto"><img src="assets/choice.jpg" alt="二選一"></div><div class="choices"><p><b>A</b>在購物網站<br>買一副耳環</p><p><b>B</b>自己算出<br>每一條線</p></div>'))
-picture(49,'模板與線材','s22.png s24.jpeg','這一次，自己繞。')
+picture(49,'模板與線材','s22.webp s24.jpeg','這一次，自己繞。')
 picture(49,'學生作品','s6.jpeg research31.png','猜猜看，這是幾倍？')
 lab(49,'research','當線開始交錯','改變 k，找出一個自交點。|兩次到達同一點，速度方向一樣嗎？|該保留弦，還是延長它？')
 picture(49,'奧秘包絡線','research27.png research32.png','第 64 屆科展　奧秘包絡線')
 picture(50,'三個待驗證的問題','research29.png research30.png research32.png','旋輪線　／　雙重包絡？　／　擺線上的弦')
 lab(50,'next','下一題誰要接手？','固定什麼？　改變什麼？|兩道邊界，還是取樣的錯覺？|你打算怎麼檢驗相切？')
 picture(51,'網路資源．關於鋼普拉','p109.png','網路資源　關於鋼普拉','不要去，很可怕～','<button data-ui class="credit" data-jump="51d">略過音效 ›</button>')
-for(const [i,f,t] of [[6,110,'I Am Iron man'],[7,112,'']])picture(51,t||'原音效','p'+f+'.png',t,'',`<audio data-ui controls preload="none" src="assets/end${i}.mp3"></audio>`)
-page(51,'保持熱情','finale','<div>保持熱情，<br>持續前進，<br><strong>享受學習。</strong></div><img src="assets/math-robot.png" alt="數學機器人">')
+for(const [i,f,t] of [[6,110,'I Am Iron man'],[7,112,'']])picture(51,t||'原音效','p'+f+'.webp',t,'',`<audio data-ui controls preload="none" src="assets/end${i}.mp3"></audio>`)
+page(51,'保持熱情','finale','<div>保持熱情，<br>持續前進，<br><strong>享受學習。</strong></div><img src="assets/math-robot.webp" alt="數學機器人">')
 page(52,'你想改哪一條規則？','qa',`<h2>你想改哪一條規則？</h2><div data-ui><button data-jump="28b">兩支箭頭</button><button data-jump="42a">弦上的切點</button><button data-jump="49d">負倍率與自交</button><button data-jump="50a">下一題</button></div><article>${qr()}${qr('gm7dxw56','雙向錯視')}${qr('zeGMQDWr','圓錐截痕')}${qr('hy69dxfn','分點圓')}</article>`)
 document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.jump});
 const zoom=document.createElement('aside');
@@ -181,9 +180,13 @@ function enter(s,n,fresh){
   }
   clearInterval(clock);document.querySelectorAll('video,audio').forEach(m=>m.pause());
   if(active)active.dispose();active=null;
-  const v=s.querySelector('video');if(v)playLectureVideo(v,s)
+  const v=s.querySelector('video');
+  if(v){
+   v.currentTime=0;
+   v.play().catch(()=>{}); // Native controls remain available when autoplay is blocked.
+  }
   if(s.matches('.rest')){
-   const start=Date.now(),files=['p29.jpeg','p55.jpeg','stand.jpg','effect.jpg','s22.png'];
+   const start=Date.now(),files=['p29.jpeg','p55.jpeg','stand.jpg','effect.jpg','s22.webp'];
    const tick=()=>{let t=Math.floor((Date.now()-start)/1000),r=Math.max(0,300-t);
     s.querySelector('.clock').textContent=[Math.floor(r/60),r%60].map(x=>String(x).padStart(2,'0')).join(':');
     if(t%6===0)s.querySelector('.cycle').src='assets/'+files[Math.floor(t/6)%files.length]};

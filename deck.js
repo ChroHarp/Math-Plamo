@@ -105,7 +105,7 @@ async function boot(){
     status.textContent=pending.size?"正在載入 GeoGebra "+[...pending].join("、"):"正在準備封面…";
   };
   const images=[...deck.querySelectorAll(".cover img,.chapter img,.hobbies img,.model-photo img")];
-  const paper=new Image();paper.src="assets/math-robot.png";
+  const paper=new Image();paper.src="assets/math-robot.webp";
   const art=Promise.allSettled([...images,paper].map(img=>img.decode())).then(()=>done("images"));
   const timer=setTimeout(()=>{skip.hidden=false},4500);
   skip.onclick=()=>{

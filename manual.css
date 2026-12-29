@@ -1,6 +1,6 @@
 @font-face{font-family:Stone;src:local("源石黑體 H"),local("GenSekiGothic TW H"),local("GenSekiGothic-H");font-weight:800 1000}
 @font-face{font-family:Stone;src:local("源石黑體 B"),local("GenSekiGothic TW B"),local("GenSekiGothic-B");font-weight:600 799}
-:root{--paper:#f8f5ec;--ink:#141e29;--blue:#115cc4;--orange:#d85312;--rule:#b9b9af;--math:KaTeXMain,"Cambria Math","Times New Roman",serif;--type:Stone,"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;--manual-pattern:url(assets/math-robot.png)}
+:root{--paper:#f8f5ec;--ink:#141e29;--blue:#115cc4;--orange:#d85312;--rule:#b9b9af;--math:KaTeXMain,"Cambria Math","Times New Roman",serif;--type:Stone,"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;--manual-pattern:url(assets/math-robot.webp)}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,figure{margin:0}
 body{height:100dvh;overflow:hidden;background:#12151a;color:var(--ink);font:700 32px/1.3 var(--type);user-select:none}

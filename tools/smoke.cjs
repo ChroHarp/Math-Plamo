@@ -42,19 +42,17 @@ for(let b of buttons){
 a.pause();a.dispose()
 }
 const index=fs.readFileSync('index.html','utf8');
-const manifest=vm.runInNewContext(fs.readFileSync('assets/video-parts/manifest.js','utf8')+'\nvideoParts');
-const crypto=require('crypto');
-for(const [name,meta] of Object.entries(manifest)){
- const hash=crypto.createHash('sha256');let size=0;
- for(const part of meta.parts){
-  const code=fs.readFileSync('assets/video-parts/'+part,'utf8');
-  vm.runInNewContext(code,{window:{acceptMathPlamoVideoPart:s=>{
-   const bytes=Buffer.from(s,'base64');size+=bytes.length;hash.update(bytes)
-  }}})
- }
- assert.equal(size,meta.size);assert.equal(hash.digest('hex'),meta.sha256);
- const path='assets/'+name+'.mp4';
- if(fs.existsSync(path))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path)).digest('hex'),meta.sha256);
+for(const [,path] of index.matchAll(/(?:src|href)="((?:assets|models)\/[^"]+)"/g))assert(fs.statSync(path).size>0,path);
+const movies=slides.filter(s=>s.className==='kit movie');
+assert.equal(movies.length,3);
+for(const [i,name] of ['beam','star-web','window-web'].entries()){
+ const path='assets/'+name+'.mp4',html=movies[i].innerHTML;
+ assert(html.includes('src="'+path+'"')&&html.includes('preload="none"'),path);
+ const data=fs.readFileSync(path);
+ assert.equal(data.toString('ascii',4,8),'ftyp',path);
+ const moov=data.indexOf('moov'),mdat=data.indexOf('mdat');
+ assert(moov>0&&mdat>0&&data.includes('avc1'),path);
+ if(name.endsWith('-web'))assert(moov<mdat,'Expected fast start: '+path);
 }
 const ids=new Set(),used={};
 const pages=[...Array.from(index.matchAll(/<section data-page="(\d+)"/g),m=>+m[1]),...slides.map(s=>s.dataset.page)];
