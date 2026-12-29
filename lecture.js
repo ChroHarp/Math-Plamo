@@ -44,8 +44,8 @@ function movie(p,title,file,poster){
 function lab(p,key,title,lines,model='',link='',label='教材'){
  if(['ellipse','lissa'].includes(key))model='wave';
  if(['factor','ruled'].includes(key))model='ruled';
- if(['sum','cusp','sign','period','relative','inverse'].includes(key))model='rotor';
- if(['match','bead','division','tangentProof','partial','rational','negative','clip','research'].includes(key))model='bead';
+ if(['sum','cusp','sign','period','relative','inverse','trochoid'].includes(key))model='rotor';
+ if(['match','bead','division','tangentProof','partial','rational','negative','clip'].includes(key))model='bead';
  if(model==='rotor'||key==='irr'){link='hcwhgap4';label='圓擺線'}
  if(model==='bead'||key==='next'){link='msmudz3s';label='弦族包絡線'}
  let s=page(p,title,'experiment',`<h2>${title}</h2><div class="equations">${lines.split('|').map((x,i)=>i?reveal(x,i):'<div>'+x+'</div>').join('')}</div>
@@ -65,7 +65,7 @@ lab(9,'curves','其他常見的參數曲線','','spiral')
 lab(10,'helix','乍看是一個圓','x = cos t，y = sin t|z = ct|轉一圈，Δz = 2πc')
 lab(11,'dna','第二股螺旋在哪裡？','<b>e(t)</b>|<em>e(t + π)</em>|同一高度，相差半圈。')
 lab(11,'twist','Twisted DNA','<strong>沿圓移動座標框架</strong>R = (cos t, sin t, 0)<br>C = 4R，Z = (0, 0, 1)<br><b>P = C + R cos(nt) + Z sin(nt)</b>|<strong>沿新曲線移動座標框架</strong>u = P − C<br>w = P′ / ‖P′‖<br><b>f = u × w</b>|<strong>把兩條帶子連起來</strong><b>P = C + R cos(nt) + Z sin(nt)</b><br><em>Q = C − R cos(nt) − Z sin(nt)</em><br>連接同一個 t 的 P 和 Q。','Twist DNA-4pi')
-lab(12,'tangent','筆尖前進的方向','兩點愈來愈靠近⋯⋯|J 把向量逆時針轉 90°。|e′(t) = J e(t)<br>= (−sin t, cos t)')
+lab(12,'tangent','來一點點微積分...','兩點愈來愈靠近⋯⋯|J 把向量逆時針轉 90°。|e′(t) = J e(t)<br>= (−sin t, cos t)')
 lab(13,'frame','沿著路走，哪邊是上方？','<b>T</b>　前進的方向|<em>N</em>　轉彎的方向|B = T × N|讓圓環跟著這組座標走。')
 lab(14,'tube','一個參數還是兩個？','t　沿著路走|u　沿著圓環走|X = C(t) + r (N cos u + B sin u)','sweep','cdamygqr','各種曲面')
 lab(15,'wizard','Wizard’s hat','How to make it ?',"Wizard's hat",'zdxrbpgn','巫師帽')
@@ -98,12 +98,15 @@ movie(22,'五角形與星形','star-web','p27.jpeg')
 picture(22,'變身立體','p29.jpeg','這到底是甚麼幻術！？')
 picture(23,'不可能的窗戶','p31.jpeg','不可能的窗戶')
 lab(23,'ladder','不存在的梯子','','梯子','bp7wxgrv','梯子')
-lab(23,'ray','沿視線移動一個點','B 是眼睛，C 是投影。|S(t,p) = (1 − p)B + p C(t)|換個位置，還會重合嗎？','ladder')
-lab(24,'cone','一邊是線段，一邊是圓','線段張成平面的一部分。|圓張成錐面。|同時滿足兩個視角的點在哪裡？','','fqyhhk7n','線段與曲線')
-lab(25,'cones','兩邊都能變成曲線嗎？','兩隻眼睛，兩個錐面。|等高的眼睛，共用同一投影面。|相同的 p、相同的 y。|只留下交線，換邊看。','','gm7dxw56','曲線與曲線')
-picture(26,'作品','p50.jpeg p55.jpeg','作品')
+lab(23,'ray','從窗戶到雙向錯視','從 A 看，移動 S，投影會變嗎？<br>S = (1 − p)A + p C|換到 B 看，能指定另一個形狀嗎？|線段對線段　→　線段對曲線|曲線對曲線也做得到嗎？')
+page(24,'三角形能變成整個圓嗎？','arc-pair',`<h2>三角形能變成整個圓嗎？</h2>
+ <div class="arc-examples"><div><img src="assets/arc-gap.png" alt="內接三角形與缺口圓弧">為什麼左邊缺了一段？</div>
+ ${reveal('<img src="assets/arc-full.png" alt="三角形與圓的最高、最低點分別等高">把三角形轉一轉、拉一拉')}</div>
+ ${reveal('在同一條水平線上配對，兩圖的 y 範圍都要從 −1 到 1。',2)}`)
+picture(25,'鏡中的杯口','mirror-objects.jpeg','方形的杯口，在鏡子裡變成了什麼？')
+lab(26,'cones','一邊是愛心，一邊是圓','<em>B 看愛心</em>　(f(t), g(t))<br>16 f(t) = −13 cos t + 5 cos 2t<br>　　　　 + 2 cos 3t + cos 4t<br>g(t) = sin³ t|<b>A 看圓</b>　(cos s, sin s)|兩眼等高，交點的 z 相同<br>⇒ 兩條視線用同一個 p。|交線上的點，從兩邊看各在哪裡？')
 movie(26,'錯視窗','window-web','p31.jpeg')
-lab(26,'view','這就視秘密','先選一個最好看的角度。|這個作品有一個缺點⋯⋯|觀眾不能亂走。','','gm7dxw56','曲線與曲線')
+lab(26,'view','同一個 y，配到圓上的哪一點？','A = (−a, 0, na)，B = (a, 0, na)<br>p g(t) = p sin s　⇒　sin s = g(t)|s₁ = arcsin g(t)<br>s₂ = π − arcsin g(t)|令兩條視線的 x 相等<br>(1 − p)a + p f(t) = (p − 1)a + p cos s|p = 2a / (2a + cos s − f(t))')
 page(27,'中場休息','rest',`<h2>中場休息</h2><div class="clock">05:00</div><div data-ui><button data-jump="21a">馬鞍面 ↗</button>　<button data-jump="25a">變身立體 ↗</button></div>${qr()}<img class="cycle" alt="作品輪播" src="assets/p29.jpeg">`)
 const frac=(n,d)=>`<span class="fraction"><span>${n}</span><span>${d}</span></span>`;
 lab(28,'coin','外面那枚硬幣轉了幾圈？','兩枚半徑都是 r，沿外側滾一圈，不打滑。|圓心走的圓，半徑是 <b>2r</b>。|自轉圈數　'+frac('2π · 2r','2πr')+' = <em>2</em>|在硬幣邊上點一點，它走哪條路？|公轉一圈，自轉 k 圈。這裡 <b>k = 2</b>。')
@@ -132,19 +135,19 @@ lab(43,'division','連到三倍，就取四等分點？','在瓣圓上取 <b>Q =
 lab(44,'tangentProof','通過同一點，就算相切了嗎？','<b>弦的方向</b>　P − Q = R [e(kt) − e(t)]|<em>切線方向</em>　C′<sub>k</sub>(t) = J [e(t) + e(kt)]|兩支等長的向量，和與差互相垂直。|把和轉 90°，就和弦平行了。')
 lab(45,'partial','連到 2.5 倍，要釘半根釘子嗎？','k = '+frac('5','2')+'　只讓起點走一圈。|第 1 號要連到第 2.5 號？|兩端都走整數格，行不行？')
 lab(46,'rational','兩端各走幾格，就能繞完？','先試 <b>2i</b> 連到 <em>5i</em>。|一般來說，k = p/q &gt; 0。<br><b>Q = R e(qt)</b>，<em>P = R e(pt)</em>|QX ∶ XP = q ∶ p|t 走一圈，兩端正好各轉 q、p 圈。')
-lab(47,'negative','怎麼包不出內擺線？','k = −3，這次往回數三倍。|X = Q + '+frac('1','1 + k')+' (P − Q)|= Q − '+frac('1','2')+' (P − Q)|原來是我把線畫太短了。')
-lab(48,'clip','線要繞在哪裡？','總不能把釘子釘在圓外吧？|內擺線最遠也只到<em>尖圓</em>。|把直線延長，找出它和尖圓的兩個交點。|釘在這兩點，中間繞一條線。')
+lab(47,'negative','三尖線，怎麼畫不出來？','k = −2，從第 i 點連到第 −2i 點。|理論上有 ∣−2 − 1∣ = 3 個尖點，<br>為什麼畫不出來？|套用前面的分點公式，發現⋯⋯<br>X = Q + '+frac('1','1 + k')+' (P − Q)|= Q − (P − Q) = <b>2Q − P</b>|從 P 走到 Q，再往前走一樣遠！')
+lab(48,'clip','線要繞在哪裡？','總不能把釘子釘在圓外吧？|內擺線最遠也只到<em>尖圓</em>。|把直線延長，找出它和尖圓的兩個交點。|釘在這兩點，中間繞一條線。|這時候，釘點已經不再等距了。<br>得靠程式算出每一根釘子的確切位置。')
 picture(49,'課程發想','s4.jpeg','從購物網站開始⋯⋯','','<img class="price" src="assets/s5.png" alt="耳環定價">'+reveal('<div class="memePhoto"><img src="assets/choice.jpg" alt="二選一"></div><div class="choices"><p><b>A</b>在購物網站<br>買一副耳環</p><p><b>B</b>自己算出<br>每一條線</p></div>'))
 picture(49,'模板與線材','s22.webp s24.jpeg','這一次，自己繞。')
 picture(49,'學生作品','s6.jpeg research31.png','猜猜看，這是幾倍？')
-lab(49,'research','當線開始交錯','改變 k，找出一個自交點。|兩次到達同一點，速度方向一樣嗎？|該保留弦，還是延長它？')
+lab(49,'trochoid','筆尖一定要在輪子邊上嗎？','C(t) = <b>e(t)</b> + <em>a e(kt)</em><br>a = '+frac('1','k')+' 時，畫出熟悉的尖瓣線。|把轉速和筆尖距離分開調，<br>原來的尖點會變成什麼？|這一族曲線，叫作<b>旋輪線</b>。')
 picture(49,'奧秘包絡線','research27.png research32.png','第 64 屆科展　奧秘包絡線')
 picture(50,'三個待驗證的問題','research29.png research30.png research32.png','旋輪線　／　雙重包絡？　／　擺線上的弦')
 lab(50,'next','下一題誰要接手？','固定什麼？　改變什麼？|兩道邊界，還是取樣的錯覺？|你打算怎麼檢驗相切？')
 picture(51,'網路資源．關於鋼普拉','p109.png','網路資源　關於鋼普拉','不要去，很可怕～','<button data-ui class="credit" data-jump="51d">略過音效 ›</button>')
 for(const [i,f,t] of [[6,110,'I Am Iron man'],[7,112,'']])picture(51,t||'原音效','p'+f+'.webp',t,'',`<audio data-ui controls preload="none" src="assets/end${i}.mp3"></audio>`)
 page(51,'保持熱情','finale','<div>保持熱情，<br>持續前進，<br><strong>享受學習。</strong></div><img src="assets/math-robot.webp" alt="數學機器人">')
-page(52,'你想改哪一條規則？','qa',`<h2>你想改哪一條規則？</h2><div data-ui><button data-jump="28b">兩支箭頭</button><button data-jump="42a">弦上的切點</button><button data-jump="49d">負倍率與自交</button><button data-jump="50a">下一題</button></div><article>${qr()}${qr('gm7dxw56','雙向錯視')}${qr('zeGMQDWr','圓錐截痕')}${qr('hy69dxfn','分點圓')}</article>`)
+page(52,'你想改哪一條規則？','qa',`<h2>你想改哪一條規則？</h2><div data-ui><button data-jump="28b">兩支箭頭</button><button data-jump="42a">弦上的切點</button><button data-jump="49d">旋輪線</button><button data-jump="50a">下一題</button></div><article>${qr()}${qr('gm7dxw56','雙向錯視')}${qr('zeGMQDWr','圓錐截痕')}${qr('hy69dxfn','分點圓')}</article>`)
 document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.jump});
 const zoom=document.createElement('aside');
 zoom.id='scan';zoom.hidden=true;zoom.dataset.ui='';

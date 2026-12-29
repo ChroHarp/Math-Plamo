@@ -725,8 +725,8 @@ function createLab(section,initial){
   }
  }
 
- if(has('helix','dna','frame','tube','saddle','factor','ruled','cone','cones','ray','view')){
-  spin();let rise=.16,u=.4,v=-.5,mode=0,eye=0,hide=false,h=6,r=.55,angle=.6;
+ if(has('helix','dna','frame','tube','saddle','factor','ruled','cones','ray','view')){
+  spin();let rise=.16,u=.4,v=-.5,mode=0,eye=0,hide=false,h=6,r=.9,angle=.6;
   unit=161;
   if(has('saddle','ruled'))view(-.33,.50);
   if(has('helix')){view(0,PI/2);range('c',-.22,.22,.01,rise,x=>rise=x)}
@@ -736,13 +736,16 @@ function createLab(section,initial){
    range('u',-2,2,.02,u,x=>u=x);range('v',-2,2,.02,v,x=>v=x);
    row([['隱藏面',b=>{hide=!hide;b.textContent=hide?'顯示面':'隱藏面'}],['畫完',()=>seek(1)]])
   }
-  if(has('cone','cones','view','ray')){
+  if(has('cones','view','ray')){
    const setEye=choices(['自由視角','眼 A','眼 B'],i=>{
     eye=i;glide(yaw,pitch,i?1:0,i?i===1?-2.4:2.4:eyeX)
    });
-   row([['轉到第三視角',()=>{eye=0;setEye(0);hide=true;glide(-1.23,.14)}],['切換投影面',()=>hide=!hide]]);
-   if(has('ray'))range('p',.1,1.6,.01,.55,x=>r=x);
-   if(has('view')){hide=true;eye=1;eyeMix=1;eyeX=-2.4;setEye(1)}
+   if(!has('ray'))row([['轉到第三視角',()=>{eye=0;setEye(0);hide=true;glide(-1.23,.14)}],['切換投影面',()=>hide=!hide]]);
+   if(has('ray'))range('p',.72,1.17,.01,r,x=>r=x);
+   if(has('view')){
+    hide=true;eye=2;eyeMix=1;eyeX=2.4;setEye(2);
+    choices(['完整交線','右半圓 s₁','左半圓 s₂'],i=>mode=i)
+   }
   }else if(has('saddle','factor'))row(camera);
   else timeline(has('ruled')?0:has('dna')?1:has('frame','tube')?.4:1,12,camera);
   function mesh(f,m=20,n=20,color=blue){
@@ -750,10 +753,15 @@ function createLab(section,initial){
    for(let j=0;j<=n;j++)curve(t=>f(t,j/n),1,color+'70',1.6,54)
   }
   draw=()=>{
-   if(has('cone','cones','view','ray')){
-    const L=2.4,H=2.65,A=[-L,0,H],B=[L,0,H],single=has('ray','cone');
-    let X=t=>[single?0:.58*cos(t),sin(t),0],Y=t=>[cos(t),sin(t),0];
-    const P=t=>lerp(A,X(t),2*L/(2*L+X(t)[0]-Y(t)[0]));
+   if(has('cones','view','ray')){
+    const L=2.4,H=2.65,A=[-L,0,H],B=[L,0,H];
+    const X=s=>[cos(s),sin(s),0];
+    const Y=t=>[(-13*cos(t)+5*cos(2*t)+2*cos(3*t)+cos(4*t))/16,sin(t)**3,0];
+    // Each horizontal level intersects the circle in two points.
+    const P=(t,sign)=>{
+     const [f,g]=Y(t),x=sign*Math.sqrt(Math.max(0,1-g*g));
+     return lerp(B,[f,g,0],2*L/(2*L+x-f))
+    };
     // Vary the camera centre and focal distance. Keep the same projected
     // intersection throughout the transition, even when moving from A to B.
     unit=111;oy=475;
@@ -772,17 +780,25 @@ function createLab(section,initial){
     }
     const both=!has('ray')&&(step>=1||has('view'));
     ctx.globalAlpha=1-eyeMix;
-    if(!hide&&!(has('cones')&&step>=3)){
-     for(const [e,f,c] of [[A,X,blue],[B,Y,orange]].slice(0,both?2:1)){
+    if(!hide&&!(has('cones')&&step>=3)&&!has('ray')){
+     for(const [e,f,c] of [[B,Y,orange],[A,X,blue]].slice(0,both?2:1)){
       curve(f,tau,c);for(let i=0;i<42;i++)line([e,lerp(e,f(i*tau/42),1.31)],c+'63',1.4);
      }
     }
     dot(A,blue,'A');dot(B,orange,'B');
-    if(has('ray')){const c=X(.4);line([A,lerp(A,c,1.6)],ink);dot(c,blue,'C')}
-    ctx.globalAlpha=(step>=2||hide||has('view'))&&!has('ray')?1:eyeMix;
-    if(ctx.globalAlpha>0)curve(t=>flat(P(t)),tau,ink,6);
-    ctx.globalAlpha=1;
-    if(has('ray'))dot(flat(lerp(A,X(.4),r)),orange,'S');
+    if(has('ray')){
+     const c=X(.9);
+     line([A,lerp(A,c,1.6)],ink);
+     ctx.globalAlpha=1;
+     dot(flat(c),blue,'C');dot(flat(lerp(A,c,r)),orange,'S');
+    }else{
+     ctx.globalAlpha=step>=2||hide||has('view')?1:eyeMix;
+     if(ctx.globalAlpha>0){
+      if(mode!==2)curve(t=>flat(P(t,1)),tau,ink,5);
+      if(mode!==1)curve(t=>flat(P(t,-1)),tau,ink,5)
+     }
+     ctx.globalAlpha=1
+    }
     return
    }
    if(has('ruled','saddle','factor')){
@@ -896,7 +912,44 @@ function createLab(section,initial){
     stepChange(initial)
    }
   }
-  if(counting)choices(['5/3','−5/3','3/5','−3/5'],i=>set([5,-5,3,-3][i],i<2?3:5));
+  const gcd=(a,b)=>b?gcd(b,a%b):a;
+  if(counting){
+   const presets=['5/3','−5/3','3/5','−3/5'];
+   let fields,feedback;
+   if(has('relative')){
+    const inputs=node('div');inputs.className='ratio-inputs';
+    fields=['p','q'].map((name,i)=>{
+     const input=node('input',node('label',inputs,name));
+     input.type='text';input.value=String(i?q:p);
+     input.onfocus=()=>input.select();
+     input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
+     input.oninput=()=>{
+      const [m,n]=fields.map(el=>{
+       const v=String(el.value).normalize('NFKC').trim().replace('−','-');
+       return /^[+-]?\d+$/.test(v)?Number(v):NaN
+      });
+      const warn=msg=>{select(-1);feedback.textContent=msg;feedback.classList.add('invalid')};
+      if(!Number.isSafeInteger(m)||!Number.isSafeInteger(n)||!m||!n)return warn('請輸入非零整數');
+      if(abs(m)===abs(n))return warn(m===n?'k = 1 是圓，請換一組':'k = −1 是線段，請換一組');
+      const d=gcd(abs(m),abs(n))*Math.sign(n);
+      if(max(abs(m/d),abs(n/d))>360)return warn('約分後請在 ±360 以內');
+      set(m/d,n/d);updateRatio();render()
+     };
+     return input
+    });
+    feedback=node('span',inputs);feedback.setAttribute('aria-live','polite')
+   }
+   const select=choices(presets,i=>{
+    set([5,-5,3,-3][i],i<2?3:5);
+    if(fields){fields[0].value=String(p);fields[1].value=String(q);updateRatio()}
+   });
+   function updateRatio(){
+    const label=fraction(p,q);
+    feedback.classList.remove('invalid');feedback.textContent='k = '+label;
+    select(presets.indexOf(label))
+   }
+   if(fields)updateRatio()
+  }
   if(has('irr'))choices(['7/5','√2'],i=>{set(i?sqrt(2):7,i?1:5);progress=0});
   function locate(j){
    const n=abs(p-q);
@@ -940,8 +993,9 @@ function createLab(section,initial){
     circle(O,abs(1+a),blue+'96',2);circle(O,abs(1-a),orange+'96',2)
    }
    line(samples(x=>V(x)),grey,1.6,[6,7]);circle(A,abs(a),grey,1.7);
-   const count=max(90,Math.ceil(t*42));
-   if(classify||counting)curve(F,turns*tau,'#5767774a',3,320*q);
+   const cycles=max(abs(p),q);
+   const count=has('relative')?max(90,Math.ceil(progress*cycles*96)):max(90,Math.ceil(t*42));
+   if(classify||counting)curve(F,turns*tau,'#5767774a',3,has('relative')?96*cycles:320*q);
    curve(F,t,ink,4,count);
    if(showMarks)for(let j=0;j<2*n;j++)dot(F(j*PI/abs(k-1)),j%2?orange:blue,'',7);
    arrow(O,A,blue);arrow(A,P,orange);dot(P,green,'',10);
@@ -962,7 +1016,6 @@ function createLab(section,initial){
     const delta=(k-1)*t/PI;
     const angle=x=>String(+x.toFixed(3)).replace('-','−')+'π';
     const j=Math.round(progress*2*n),onMark=abs(progress*2*n-j)<1e-7;
-    const gcd=(a,b)=>b?gcd(b,a%b):a;
     function exactPi(num,den){
      if(!num)return '0';
      const d=gcd(abs(num),den),m=num/d,v=den/d;
@@ -1053,7 +1106,7 @@ function createLab(section,initial){
  // Use the report's convention Q = R e(qt), P = R e(pt), QX:XP = q:p.
  if(has('bead','division','tangentProof','partial','rational','negative','clip')){
   const external=has('negative','clip'),fractional=has('partial','rational');
-  let p=external?-3:fractional?5:has('bead')?2:3,q=fractional?2:1,ratio=.5,family=true;
+  let p=external?-2:fractional?5:has('bead')?2:3,q=fractional?2:1,ratio=.5,family=true;
   const nodes=180;
   const k=()=>p/q,R=()=>1+q/p,W=()=>1-q/p;
   const at=x=>[V(q*x,R()),V(p*x,R())];
@@ -1070,13 +1123,13 @@ function createLab(section,initial){
   }
   if(has('division','tangentProof'))choices(['2','3','4','5'],i=>{p=i+2;reset()},1);
   if(has('rational'))choices(['5/2','7/2','5/3'],i=>{p=[5,7,5][i];q=[2,2,3][i];reset()});
-  if(has('clip'))choices(['−3','−5','−7/5'],i=>{p=[-3,-5,-7][i];q=i===2?5:1;reset()});
+  if(has('clip'))choices(['−2','−3','−5','−7/5'],i=>{p=[-2,-3,-5,-7][i];q=i===3?5:1;reset()});
   stepChange=reset;reset();
   timeline(.187,12,[['切換弦族',()=>family=!family],['完整',()=>seek(1)]]);
   draw=()=>{
    const t=progress*end(),[Q,P]=at(t),X=cut(t);
    const clipped=has('clip')&&step>=2,finished=clipped&&step>=3;
-   const extend=has('clip')||has('negative')&&step>=3;
+   const extend=has('clip')||has('negative')&&step>=4;
    unit=external?276/W():268/R();oy=328;
    // Parametrizing the line by its normal also works at coincident endpoints.
    function ends(u,r){
@@ -1085,23 +1138,29 @@ function createLab(section,initial){
     return [sub(M,offset),add(M,offset)]
    }
    function segment(u){
+    if(has('negative')&&extend)return [at(u)[1],cut(u)];
     return extend?ends(u,W()*(clipped?1:1.15)):at(u)
    }
    if(!finished)circle(O,R(),grey,2);
    if(has('clip')&&step>=1)circle(O,W(),orange,2.4);
+   // Use fewer, equally spaced parameter samples so individual nails stay visible.
+   const size=finished?60:nodes;
    if(family&&(!has('tangentProof')||step>=3)){
-    for(let i=0;i<nodes;i++){
-     const u=end()*i/nodes;
+    for(let i=0;i<size;i++){
+     const u=end()*i/size;
      line(segment(u),finished?'#1454b8ac':'#37629757',finished?1.9:1.6)
+    }
+    if(finished&&step>=4){
+     for(let i=0;i<size;i++)for(const point of segment(end()*i/size))dot(point,orange,'',4.5);
     }
    }
    if(finished){
-    const [first,last]=segment(t);
+    const [first,last]=segment(step>=4?end()*Math.round(progress*size)/size:t);
     line([first,last],ink,3.5);
     for(const pt of [first,last])dot(pt,orange,'',8);
     return
    }
-   const drawTrace=has('bead')?step>=1||ratio!==.5:has('division')?step>=2:!has('negative')||step>=3;
+   const drawTrace=has('bead')?step>=1||ratio!==.5:has('division')?step>=2:!has('negative')||extend;
    if(drawTrace)curve(cut,end(),green,4,600*q);
    if(has('partial','rational')){
     for(let j=0;j<36;j++)dot(V(tau*j/36,R()),grey,'',3.5);
@@ -1112,6 +1171,9 @@ function createLab(section,initial){
    }
    const [L,H]=segment(t);
    line([L,H],ink,4);
+   if(has('negative')&&step>=3){
+    line([P,Q],blue,5);line([Q,X],green,5,extend?[]:[9,6])
+   }
    if(clipped){dot(L,orange,'',10);dot(H,orange,'',10)}
    if(has('clip')&&!clipped)line([Q,P],blue,6);
    const coincident=hypot(...sub(Q,P))<1e-6;
@@ -1122,7 +1184,7 @@ function createLab(section,initial){
     dot(pt,c,'',8);text(label,x+25*dx/r,y+25*dy/r+9,c,26)
    }
    named(Q,blue,coincident?'Q = P':'Q');if(!coincident)named(P,orange,'P');
-   if(drawTrace||has('division')&&step>=1){
+   if(drawTrace||has('division')&&step>=1||has('negative')&&step>=3){
     if(has('bead','division')){
      line([Q,X],blue,5);line([X,P],orange,5)
     }
@@ -1156,25 +1218,51 @@ function createLab(section,initial){
    text(caption,400,684,ink,27)
   }
  }
- if(has('match','research','next')){
-  let k=has('research')?-5:2;
-  let s=has('research')?1/(1+k):.5;
-  let extend=has('research'),family=true,mode=0;
+ if(has('trochoid')){
+  // k and a share the direction convention used on 30A. The sliders set magnitudes.
+  let sign=-1,rate=2,reach=.5,turns=1;
+  const k=()=>sign*rate,a=()=>sign*reach;
+  const F=t=>add(V(t),V(k()*t,a()));
+  values=()=>({k:k(),a:a(),t:progress*turns*tau});
+  nativeMode=()=>{for(const name of ['k','a','t'])api.setVisible?.(name,false)};
+  const speed=range('轉速倍率 |k|',2,7,.5,rate,x=>{
+   const phase=progress*turns;
+   rate=x;turns=Number.isInteger(rate)?1:2;duration=7*turns;
+   progress=progress===1?1:(phase%turns)/turns
+  });
+  const rounded=x=>Math.abs(x-Number(x.toFixed(3)))>1e-10;
+  const pen=range('筆尖距離 |a|',0,1,.001,reach,x=>reach=x,
+   x=>rounded(x)?'≈ '+x.toFixed(3):String(+x.toFixed(3)));
+  row([['回到輪緣',()=>{reach=1/rate;pen.set(reach)}],
+       ['反向旋轉',()=>{sign=-sign}],
+       ['重設',()=>{sign=-1;rate=2;reach=.5;turns=1;duration=7;speed.set(rate);pen.set(reach);seek(1)}]]);
+  timeline(1,7,[['完整',()=>seek(1)]],x=>(x*turns).toFixed(2)+' 圈');
+  draw=()=>{
+   const total=turns*tau,t=progress*total,A=V(t),P=F(t),r=1/rate;
+   unit=310/max(1.5,1+reach);oy=326;
+   line(samples(x=>V(x)),grey+'92',1.8,[6,7]);
+   circle(A,r,orange+'ac',2.6,'#d64b0a0b');
+   if(progress<1)curve(F,total,ink+'50',3,720*turns);
+   curve(F,t,ink,4.5,max(2,Math.ceil(720*turns*progress)));
+   arrow(O,A,blue);arrow(A,P,orange);
+   dot(A,blue,'',6);dot(P,green,'',9);
+   const pos=reach===r?'輪緣':reach<r?'輪內':'輪外';
+   const signed=x=>String(x).replace('-','−');
+   const label=rounded(reach)?'≈ '+signed(a().toFixed(3)):'= '+signed(a());
+   text('k = '+signed(k())+'　　 a '+label+'　　 筆尖在'+pos,400,687,ink,27)
+  }
+ }
+ if(has('match','next')){
+  let k=2,extend=false,family=true,mode=0;
   const answer=()=>1/(1+k);
-  values=()=>({k,s,t:progress*tau});
-  const isFree=has('research');
-  const ratio=isFree?range('s',-1,2,.001,s,x=>s=x,x=>abs(x-answer())<1e-6?'1/'+(k+1):x.toFixed(3)):null;
-  function setS(x){s=x;ratio?.set(x)}
-  if(has('research','match'))choices(has('research')?['−5','−3','2','3','5','7']:['2','3'],i=>{k=(has('research')?[-5,-3,2,3,5,7]:[2,3])[i];setS(answer());extend=k<0});
+  values=()=>({k,s:.5,t:progress*tau});
+  if(has('match'))choices(['2','3'],i=>{k=i+2;extend=false});
   if(has('next'))choices(['旋輪線','雙重包絡？','曲線上連線'],i=>mode=i);
-  if(isFree)row([['中點',()=>setS(.5)],['切點',()=>setS(answer())],['偏移',()=>setS(answer()+.12)]]);
-
   timeline(.117,13,has('next')?[]:[['弦族',()=>family=!family],['延長',()=>extend=!extend]]);
   draw=()=>{
    let t=tau*progress;
-   const A=V(t),B=V(k*t),P=lerp(A,B,s),F=x=>lerp(V(x),V(k*x),s);
-   const R=k<0?(abs(k)+1)/abs(k+1):1;
-   unit=286/max(R,abs(1-s)+abs(s));
+   const A=V(t),B=V(k*t);
+   const R=1;unit=286;
    if(has('next')){
     const f=x=>mode===1?V(x):add(V(x),V(-3*x,mode===0?.55:1/3));
     unit=193;
@@ -1197,15 +1285,7 @@ function createLab(section,initial){
    }
 
    if(has('match')&&step>0)curve(x=>lerp(V(x),V(k*x),answer()),tau,orange,4);
-   if(has('research'))curve(F,tau,green,4,560);
-   chord(A,B,ink,4);dot(A,blue,has('match')?'Q':'A',9,-16,-16);dot(B,orange,has('match')?'P':'B');
-   if(has('match'))return;
-   const U=mul(J(A),1-s),W=mul(J(B),s*k),speed=add(U,W);
-   const f=.53/max(1,hypot(...speed),hypot(...W));
-   arrow(P,add(P,mul(speed,f)),green,'v');
-   dot(P,green,'P',10,-16,31);
-   if(hypot(...sub(A,B))<.0001)text('A = B　弦退化，請看鄰近的弦。',400,686);
-   else if(hypot(...speed)<.0001)text('速度為零，請看鄰近的切線。',400,686)
+   chord(A,B,ink,4);dot(A,blue,'Q',9,-16,-16);dot(B,orange,'P');
   }
  }
  const host=get('.gg'),open=get('.open');let attempt=0,requested=false;

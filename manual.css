@@ -79,6 +79,12 @@ figure+figure figcaption{border-color:var(--orange)}
 #loading progress{display:block;width:100%;height:9px;margin:22px 0 16px;accent-color:var(--blue)}
 #loading p,#loading button{font-size:18px}
 #loading button{margin-top:18px;border-bottom:2px solid var(--orange);padding:5px 0}
+#modelChoice p{margin-top:18px;line-height:1.55}
+#modelChoice p+p{margin-top:5px;font-size:16px;font-weight:500}
+#modelChoice>div{display:flex;gap:12px;flex-wrap:wrap}
+#loading #modelChoice button{padding:11px 18px;border:2px solid var(--blue);color:var(--blue);cursor:pointer}
+#loading #preloadModels{background:var(--blue);color:white}
+#modelChoice button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 button,a{border:none;color:inherit;background:none;font:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
 button:hover,a:hover,button:focus-visible,a:focus-visible{background:var(--blue);color:white;outline:none}
 nav{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;background:var(--ink);color:white;z-index:10;opacity:0;transition:opacity .16s;align-items:center}

@@ -97,8 +97,16 @@ warmButton.onclick=async(onReady)=>{
 };
 async function boot(){
   deck.inert=true;
-  const bar=loading.querySelector("progress"),status=loading.querySelector("p");
-  const skip=loading.querySelector("button"),pending=new Set(["04A","18G"]);
+  const preload=await new Promise(resolve=>{
+    $("preloadModels").onclick=()=>resolve(true);
+    $("startNow").onclick=()=>resolve(false);
+    $("preloadModels").focus();
+  });
+  $("modelChoice").hidden=true;
+  $("loadProgress").hidden=false;
+  const bar=loading.querySelector("progress"),status=loading.querySelector('[role="status"]');
+  const skip=$("skipModels"),pending=new Set(preload?["04A","18G"]:[]);
+  bar.max=1+pending.size;
   const done=label=>{
     pending.delete(label);
     bar.value++;
@@ -107,11 +115,11 @@ async function boot(){
   const images=[...deck.querySelectorAll(".cover img,.chapter img,.hobbies img,.model-photo img")];
   const paper=new Image();paper.src="assets/math-robot.webp";
   const art=Promise.allSettled([...images,paper].map(img=>img.decode())).then(()=>done("images"));
-  const timer=setTimeout(()=>{skip.hidden=false},4500);
+  const timer=preload?setTimeout(()=>{skip.hidden=false},4500):null;
   skip.onclick=()=>{
     for(const s of slides)if(keepModel(s)&&!preparedModels.get(s)?.api)releaseModel(s);
   };
-  await Promise.all([art,document.fonts.ready,warmButton.onclick(done)]);
+  await Promise.all([art,document.fonts.ready,preload?warmButton.onclick(done):null]);
   clearTimeout(timer);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   loading.remove();deck.inert=false;

@@ -116,6 +116,22 @@ async function testModels(){
   play.onclick();change();assert.equal(play.textContent,'▶ 播放',key);
   scene.lab.dispose()
  }
+ const relative=fixture('relative');
+ const [numerator,denominator]=buttons.filter(b=>b.type==='text');
+ const phase=buttons.find(b=>b.type==='range');
+ const chooseRatio=(m,n,points)=>{
+  numerator.value=m;denominator.value=n;denominator.oninput();
+  buttons.find(b=>b.textContent==='尖點').onclick();
+  close(+phase.value,1/(2*points))
+ };
+ chooseRatio('10','6',2);
+ chooseRatio('−12','8',5);
+ chooseRatio('7','-3',10);
+ // Invalid drafts keep the last valid parameters until both fields are ready.
+ for(const v of ['','0','1.5','-3','3'])chooseRatio(v,'3',10);
+ buttons.find(b=>b.textContent==='3/5').onclick();
+ assert.equal(numerator.value,'3');assert.equal(denominator.value,'5');
+ relative.lab.dispose();
  const events=fixture('inverse'),eventInput=buttons.find(b=>b.oninput);
  for(const [key,n] of [['5/3',2],['−5/3',8],['3/5',2],['−3/5',8]]){
   const click=name=>buttons.find(b=>b.textContent===name).onclick();
@@ -204,6 +220,19 @@ async function testModels(){
     setVisible:(name,value)=>seen[name]=value,setValue:(name,value)=>numbers[name]=value})
   }
  };
+ const wheel=fixture('trochoid');
+ assert.equal(wheel.model,'rotor');
+ await wheel.nodes['.open'].onclick();
+ const [speed,pen,phase49]=buttons.filter(b=>b.type==='range');
+ const slideTo=(input,x)=>{input.value=x;input.oninput()};
+ close(numbers.k,-2);close(numbers.a,-.5);close(numbers.t,2*Math.PI);
+ slideTo(pen,.75);close(numbers.k,-2);close(numbers.a,-.75);
+ slideTo(speed,3.5);close(numbers.k,-3.5);close(numbers.a,-.75);close(numbers.t,4*Math.PI);
+ click('回到輪緣');close(numbers.a,1/numbers.k);
+ click('反向旋轉');close(numbers.k,3.5);close(numbers.a,1/numbers.k);
+ slideTo(phase49,.2);slideTo(speed,3);close(numbers.t,.8*Math.PI);close(numbers.a,2/7);
+ click('重設');close(numbers.k,-2);close(numbers.a,-.5);close(numbers.t,2*Math.PI);
+ wheel.lab.dispose();
  const twist=fixture('twist');
  assert.equal(twist.model,'Twist DNA-4pi');
  const progress=buttons.filter(b=>b.oninput)[1];

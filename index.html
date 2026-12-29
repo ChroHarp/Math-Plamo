@@ -12,9 +12,16 @@
 <body>
 <div id="loading">
   <div><strong>數學普拉模</strong>
-    <progress max="3" value="0" aria-label="素材載入進度"></progress>
-    <p role="status">正在載入開場素材…</p>
-    <button hidden>略過未完成的模型</button>
+    <div id="modelChoice">
+      <p>這次要先載入 04A、18G 的 GeoGebra 模型嗎？</p>
+      <p>選「直接開始」可略過預載，稍後也能從選單載入。</p>
+      <div><button id="preloadModels">預載模型</button><button id="startNow">直接開始</button></div>
+    </div>
+    <div id="loadProgress" hidden>
+      <progress max="3" value="0" aria-label="素材載入進度"></progress>
+      <p role="status">正在載入開場素材…</p>
+      <button id="skipModels" hidden>略過未完成的模型</button>
+    </div>
   </div>
 </div>
 <main id="deck" aria-label="數學普拉模">
