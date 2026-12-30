@@ -65,7 +65,12 @@ lab(9,'curves','其他常見的參數曲線','','spiral')
 lab(10,'helix','乍看是一個圓','x = cos t，y = sin t|z = ct|轉一圈，Δz = 2πc')
 lab(11,'dna','第二股螺旋在哪裡？','<b>e(t)</b>|<em>e(t + π)</em>|同一高度，相差半圈。')
 lab(11,'twist','Twisted DNA','<strong>沿圓移動座標框架</strong>R = (cos t, sin t, 0)<br>C = 4R，Z = (0, 0, 1)<br><b>P = C + R cos(nt) + Z sin(nt)</b>|<strong>沿新曲線移動座標框架</strong>u = P − C<br>w = P′ / ‖P′‖<br><b>f = u × w</b>|<strong>把兩條帶子連起來</strong><b>P = C + R cos(nt) + Z sin(nt)</b><br><em>Q = C − R cos(nt) − Z sin(nt)</em><br>連接同一個 t 的 P 和 Q。','Twist DNA-4pi')
-lab(12,'tangent','來一點點微積分...','兩點愈來愈靠近⋯⋯|J 把向量逆時針轉 90°。|e′(t) = J e(t)<br>= (−sin t, cos t)')
+const frac=(n,d)=>`<span class="fraction"><span>${n}</span><span>${d}</span></span>`;
+lab(12,'tangent','來一點點微積分...',
+ '沿著圓把 <em>Q</em> 拉近 <b>P</b>。<br>箭頭愈來愈短，方向呢？'+
+ '|取弦的中點 M，則 OM ⊥ PQ。<br>兩個直角三角形，哪幾邊對應？'+
+ '|由相似形可得<br>'+frac('<em>−Δx</em>','<em>y<sub>M</sub></em>')+' = '+frac('<b>Δy</b>','<b>x<sub>M</sub></b>')+' = '+frac('PQ','OM')+
+ '|當 Q 趨近 P，M 也趨近 P(x, y)。<br>逆時針的瞬時方向為 (−y, x)。')
 lab(13,'frame','沿著路走，哪邊是上方？','<b>T</b>　前進的方向|<em>N</em>　轉彎的方向|B = T × N|讓圓環跟著這組座標走。')
 lab(14,'tube','一個參數還是兩個？','t　沿著路走|u　沿著圓環走|X = C(t) + r (N cos u + B sin u)','sweep','cdamygqr','各種曲面')
 lab(15,'wizard','Wizard’s hat','How to make it ?',"Wizard's hat",'zdxrbpgn','巫師帽')
@@ -89,9 +94,37 @@ lab(18,'purple','虛式「茈」','正面與側面','Hollow-Purple-v3')
 page(18,'我的特效零件','model-photo','<img src="assets/effect.jpg" alt="裝上自製特效零件的模型實景">')
 page(18,'自製噴射零件','jet-photo','<h2>自製噴射零件</h2><img src="assets/p9-jet.jpg" alt="四枚帶有白色尾流的自製噴射零件">')
 const chipCredit='<a class="source" data-ui target="_blank" rel="noopener" href="https://www.scimonth.com.tw/archives/5620">中山大學應用數學系 陳志偉系主任　《科學月刊》第 627 期 ↗</a>';
-picture(19,'這個也要算？','chip.jpeg','這個也要算？','','<a class="credit" data-ui href="https://commons.wikimedia.org/wiki/File:Pringles_Chip.jpg" target="_blank" rel="noopener">Quant · CC BY-SA 3.0</a>')
-lab(20,'saddle','洋芋片到底往哪邊彎？','<b>這樣切，開口朝上。</b>|<em>轉九十度，開口朝下。</em>|雙曲拋物面<br>z = x² − y²','saddle')
-lab(21,'ruled','直尺能貼平這片洋芋片嗎？','<b>穿過這一點，能放幾把直尺？</b>|<em>還有另一個方向！</em><br>每一點都能通過兩條直線。','ruled')
+// Project a roof z = uv. Each straight batten holds one parameter fixed.
+function saddleRoof(){
+ const pt=(u,v,z=u*v)=>[400+224*u-142*v,290+48*u+78*v-110*z];
+ const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+ const path=points=>`<polyline points="${points.join(' ')}"/>`;
+ const floor=(u,v)=>pt(u,v,-2.25);
+ const outline=f=>[...corners,corners[0]].map(([u,v])=>f(u,v));
+ const marks=Array.from({length:23},(_,i)=>i/11-1);
+ return `<svg viewBox="0 0 800 700" role="img" aria-label="四角支撐的馬鞍形屋頂，兩組直木條交錯搭成曲面" fill="none" stroke-linejoin="round">
+  <g stroke="#86929b" stroke-width="2" fill="#dfe3de">${path(outline(floor))}</g>
+  <g stroke="#fff" stroke-width="4">${path(outline((u,v)=>floor(.83*u,.78*v)))}${path([floor(0,-.78),floor(0,.78)])}</g>
+  <g stroke="#27394c" stroke-width="9">${corners.map(([u,v])=>path([floor(u,v),pt(u,v)])).join('')}</g>
+  <g stroke="var(--blue)" stroke-width="3">${marks.map(u=>path([pt(u,-1),pt(u,1)])).join('')}</g>
+  <g stroke="var(--orange)" stroke-width="3">${marks.map(v=>path([pt(-1,v),pt(1,v)])).join('')}</g>
+  <g stroke="var(--ink)" stroke-width="6">${path(outline(pt))}</g></svg>`
+}
+page(19,'從洋芋片到體育館','chip-story',`
+ <article>
+  <div><h2>這個也要算？</h2><p>袋裝洋芋片靠充氣來緩衝。<br>品客卻一片緊貼著一片。</p><strong>怎麼疊才不容易碎？</strong></div>
+  <figure><img src="assets/chip.jpeg" alt="兩端翹起的品客洋芋片"><figcaption><a data-ui href="https://commons.wikimedia.org/wiki/File:Pringles_Chip.jpg" target="_blank" rel="noopener">Quant · CC BY-SA 3.0 ↗</a></figcaption></figure>
+ </article>
+ <article data-step="1">
+  <div><h2>連形狀一起設計</h2><p>每片都做成一樣的馬鞍形，<br>就能一片疊一片，裝進硬筒。</p><strong>一邊往上翹，一邊往下彎。</strong><p>從兩側擠壓時，另一個方向的<br>彎曲也能幫忙支撐。</p></div>
+  <figure><svg class="patent" viewBox="108 245 793 810" role="img" aria-label="圓筒包裝專利圖，左圖剖面可見脆片逐層疊放"><image href="assets/patent.png" width="1114" height="1636"/></svg><figcaption>F. J. Baur 等人，美國專利 3,498,798（1970）</figcaption></figure>
+ </article>
+ <article data-step="2">
+  <div><h2>把洋芋片放大呢？</h2><p>體育館最怕柱子擋住視線。<br>馬鞍形屋頂沿一個方向像拱橋受壓，<br>沿另一個方向像纜索受拉，<br>能減少場內的支柱。</p><strong>屋頂明明是彎的，<br>為什麼能用直木條搭？</strong></div>
+  <figure>${saddleRoof()}<figcaption>馬鞍形屋頂示意圖</figcaption></figure>
+ </article>${chipCredit}`)
+lab(20,'saddle','洋芋片到底往哪邊彎？','<b>沿 x 軸切，開口朝上。<br>y = 0，z = x²</b>|<em>沿 y 軸切，開口朝下。<br>x = 0，z = −y²</em>|雙曲拋物面<br>z = x² − y²','saddle')
+lab(21,'ruled','直尺能貼平這片洋芋片嗎？','<b>穿過這一點，能放幾把直尺？</b>|<em>還有另一個方向！</em><br>每一點都有兩條直線通過。<br>沿著這兩組直線，就能排出屋頂的骨架。','ruled')
 for(const s of document.querySelectorAll('[data-key="saddle"],[data-key="ruled"]'))s.insertAdjacentHTML('beforeend',chipCredit);
 page(22,'杉原厚吉的作品','illusion-video',`<div class="player" data-ui><img src="assets/p26.jpeg" alt="杉原厚吉的錯視作品"></div><a data-ui class="credit" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=oWfFco7K9v8">杉原厚吉教授　於 YouTube 開啟 ↗</a>`)
 movie(22,'五角形與星形','star-web','p27.jpeg')
@@ -108,7 +141,6 @@ lab(26,'cones','一邊是愛心，一邊是圓','<em>B 看愛心</em>　(f(t), g
 movie(26,'錯視窗','window-web','p31.jpeg')
 lab(26,'view','同一個 y，配到圓上的哪一點？','A = (−a, 0, na)，B = (a, 0, na)<br>p g(t) = p sin s　⇒　sin s = g(t)|s₁ = arcsin g(t)<br>s₂ = π − arcsin g(t)|令兩條視線的 x 相等<br>(1 − p)a + p f(t) = (p − 1)a + p cos s|p = 2a / (2a + cos s − f(t))')
 page(27,'中場休息','rest',`<h2>中場休息</h2><div class="clock">05:00</div><div data-ui><button data-jump="21a">馬鞍面 ↗</button>　<button data-jump="25a">變身立體 ↗</button></div>${qr()}<img class="cycle" alt="作品輪播" src="assets/p29.jpeg">`)
-const frac=(n,d)=>`<span class="fraction"><span>${n}</span><span>${d}</span></span>`;
 lab(28,'coin','外面那枚硬幣轉了幾圈？','兩枚半徑都是 r，沿外側滾一圈，不打滑。|圓心走的圓，半徑是 <b>2r</b>。|自轉圈數　'+frac('2π · 2r','2πr')+' = <em>2</em>|在硬幣邊上點一點，它走哪條路？|公轉一圈，自轉 k 圈。這裡 <b>k = 2</b>。')
 lab(28,'sum','如果半徑不一樣呢？','圓心走的圓，半徑算作 1。|動圓半徑 a，繞一圈自轉幾圈？|k = '+frac('2π','2πa')+' = '+frac('1','a')+'，　a = '+frac('1','k')+'|C<sub>k</sub>(t) = <b>e(t)</b> + <em>'+frac('1','k')+' e(kt)</em>')
 lab(29,'cusp','尖點在哪兒？瓣點呢？','把筆尖離原點最遠、最近的地方找出來。|兩支位置向量<b>同向</b>，到最外圈。<br>兩支位置向量<em>反向</em>，到最內圈。|看它接下來怎麼走。<br><b>平滑通過：瓣點（Vertex）</b><br><em>停下再折回：尖點（Cusp）</em>')
@@ -132,7 +164,7 @@ lab(40,'double','新的規律','1 → 2 → 4 → 8 → ⋯⋯|一直乘以 2|16
 lab(41,'match','這不就是剛才的心臟線嗎？','圓周上，每個編號都連到它的兩倍。|如果改連三倍呢？|挑一條弦，它在哪裡碰到那條曲線？')
 lab(42,'bead','切點在弦的哪裡？','從 Q 連到兩倍角的 P。|先試試看，每條弦都取中點。|換成靠近 Q 的三等分點呢？|<b>QX</b> ∶ <em>XP</em> = 1 ∶ 2')
 lab(43,'division','連到三倍，就取四等分點？','在瓣圓上取 <b>Q = R e(t)</b>、<em>P = R e(kt)</em>。|R = 1 + '+frac('1','k')+'，　QX ∶ XP = 1 ∶ k|X = '+frac('kQ + P','k + 1')+'|= e(t) + '+frac('1','k')+' e(kt) = C<sub>k</sub>(t)')
-lab(44,'tangentProof','通過同一點，就算相切了嗎？','<b>弦的方向</b>　P − Q = R [e(kt) − e(t)]|<em>切線方向</em>　C′<sub>k</sub>(t) = J [e(t) + e(kt)]|兩支等長的向量，和與差互相垂直。|把和轉 90°，就和弦平行了。')
+lab(44,'tangentProof','通過同一點，就算相切了嗎？','<b>弦的方向</b>　P − Q = R [e(kt) − e(t)]|<em>切線方向</em>　C′<sub>k</sub>(t) = J [e(t) + e(kt)]<br>沿用圓上的結果，J(x, y) = (−y, x)。|兩支等長的向量，和與差互相垂直。|把和轉 90°，就和弦平行了。')
 lab(45,'partial','連到 2.5 倍，要釘半根釘子嗎？','k = '+frac('5','2')+'　只讓起點走一圈。|第 1 號要連到第 2.5 號？|兩端都走整數格，行不行？')
 lab(46,'rational','兩端各走幾格，就能繞完？','先試 <b>2i</b> 連到 <em>5i</em>。|一般來說，k = p/q &gt; 0。<br><b>Q = R e(qt)</b>，<em>P = R e(pt)</em>|QX ∶ XP = q ∶ p|t 走一圈，兩端正好各轉 q、p 圈。')
 lab(47,'negative','三尖線，怎麼畫不出來？','k = −2，從第 i 點連到第 −2i 點。|理論上有 ∣−2 − 1∣ = 3 個尖點，<br>為什麼畫不出來？|套用前面的分點公式，發現⋯⋯<br>X = Q + '+frac('1','1 + k')+' (P − Q)|= Q − (P − Q) = <b>2Q − P</b>|從 P 走到 Q，再往前走一樣遠！')

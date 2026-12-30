@@ -93,6 +93,41 @@ async function testModels(){
   section.querySelector=k=>nodes[k]??=item(k);
   return {lab:createLab(section,0),nodes,model:section.dataset.model}
  };
+ // 12A uses a pointer in scaled slide coordinates. Only Q moves, even after reveals.
+ {
+  const labels=new Map(),calls=[];
+  const tangent=slides.find(s=>s.dataset.key==='tangent');
+  assert(!/Δt|J\s|角速度/.test(tangent.innerHTML));
+  const canvas=item('canvas');
+  canvas.getContext=()=>new Proxy(ctx,{get:(o,k)=>k==='fillText'?(name,x,y)=>{
+   labels.set(name,[x,y]);calls.push(name)
+  }:o[k]});
+  canvas.getBoundingClientRect=()=>({left:75,top:20,width:400,height:355});
+  canvas.setPointerCapture=id=>canvas.captured=id;
+  canvas.hasPointerCapture=id=>id===canvas.captured;
+  const event=(x,y)=>({pointerId:7,clientX:75+x/2,clientY:20+y/2});
+  const scene={...item('section'),dataset:tangent.dataset};
+  scene.querySelector=k=>k==='canvas'?canvas:k==='.open'?null:item(k);
+  buttons=[];
+  const motion=createLab(scene,0),fixed=labels.get('P');
+  assert.deepEqual(buttons.map(b=>b.textContent),['重設 Q']);
+  canvas.onpointerdown(event(400,350));assert(!canvas.captured);
+  canvas.onpointerdown(event(400,68));assert.equal(canvas.captured,7);
+  canvas.onpointermove(event(644,209));
+  assert(labels.has('局部放大'));assert(!labels.has('M'));
+  assert.deepEqual(fixed,labels.get('P'));assert(labels.get('Q')[0]>640);
+  for(let step=1;step<=3;step++){
+   motion.step(step);assert(labels.has('M'));
+   for(const angle of [.53,.7,1.2,1.8]){
+    canvas.onpointermove(event(400+282*Math.cos(angle),350-282*Math.sin(angle)));
+    const [x,y]=labels.get('Q');
+    close(Math.hypot(x-410,y-323),282);
+    assert.deepEqual(fixed,labels.get('P'))
+   }
+  }
+  buttons[0].onclick();close(labels.get('Q')[0],410);
+  assert(!calls.includes('v'));motion.dispose();assert.equal(canvas.onpointermove,null);
+ }
  for(const [key,names,initial] of [['ellipse','ab',[1,1]],['lissa','kh',[1,2]]]){
   const test=fixture(key),inputs=buttons.filter(b=>b.oninput);
   for(const [i,name] of [...names].entries()){
@@ -283,6 +318,23 @@ async function testModels(){
  offlineLadder.lab.dispose();
  console.log('23B native ladder auto-load, reset and offline cleanup passed (mock API).');
  const deckCode=fs.readFileSync('deck.js','utf8');
+ {
+  const nodes={},apps={blank:{},circle:{}},views=[];
+  const $=key=>nodes[key]??=item(key);
+  const deploy=async()=>class{
+   constructor(opts){this.opts=opts}
+   inject(){
+    views.push([this.opts.perspective,this.opts.showAlgebraInput]);
+    this.opts.appletOnLoad({reset(){views.push('reset')},setPerspective:p=>views.push(p),showAlgebraInput:b=>views.push(b)})
+   }
+  };
+  const run=vm.runInNewContext(deckCode.slice(deckCode.indexOf('function setAppletViews'),deckCode.indexOf('// Keep GeoGebra'))+
+   deckCode.slice(deckCode.indexOf('function switchMode'),deckCode.indexOf('$("openBlank").onclick'))+';initApplet',
+   {apps,$,deploy,setTimeout,clearTimeout,G1_BASE64:'mock'});
+  await run('blank');$('clear').onclick();await run('circle');
+  assert.deepEqual(views,[['AG',true],'AG',true,'reset','AG',true,['G',false],'G',false]);
+  console.log('04B algebra and input on load/reset, 06A graphics only (mock API), 12A Q drag passed.')
+ }
  let loads=0,finish=[],layer;
  assert.deepEqual(Buffer.from(bundles['Hollow-Purple-v3'],'base64'),fs.readFileSync('models/Hollow-Purple-v3.ggb'));
  const targets=['conicIntro','purple'].map(key=>{

@@ -272,14 +272,14 @@ sketch.onpointermove=e=>{
   if(!sketch.hasPointerCapture(e.pointerId))return;
   const [x,y]=pointer(sketch,e);pen.setAttribute("d",pen.getAttribute("d")+"L"+x+" "+y);
 };
-function graphicsOnly(api){
-  api.setPerspective("G");
-  api.showAlgebraInput(false);
+function setAppletViews(api,circle){
+  api.setPerspective(circle?"G":"AG");
+  api.showAlgebraInput(!circle);
 }
 $("clear").onclick=()=>{
   if(!apps.blank.native)return clearSketch();
   apps.blank.api.reset();
-  graphicsOnly(apps.blank.api);
+  setAppletViews(apps.blank.api,false);
 };
 // Keep GeoGebra's document-level menus, styles and keyboard handlers inside the plot.
 function deploy(host,circle){
@@ -330,13 +330,13 @@ async function initApplet(name,retry=false){
     if(a.token!==token)return;
     const opts={
       id:name+"Applet",appName:"classic",language:"zh",country:"TW",width:circle?712:1480,height:circle?712:716,
-      perspective:"G",showToolBar:!circle,showAlgebraInput:false,showMenuBar:false,showResetIcon:false,
+      perspective:circle?"G":"AG",showToolBar:!circle,showAlgebraInput:!circle,showMenuBar:false,showResetIcon:false,
       showToolBarHelp:false,enableRightClick:!circle,enableShiftDragZoom:!circle,
       useBrowserForJS:false,showZoomButtons:!circle,allowStyleBar:!circle,preventFocus:true,
       ...(circle?{ggbBase64:G1_BASE64}:{}),
       appletOnLoad(api){
         if(a.token!==token)return;
-        graphicsOnly(api);
+        setAppletViews(api,circle);
         clearTimeout(deadline);a.loading=false;a.api=api;
         switchMode(name,!circle||a.showWhenReady);
       }

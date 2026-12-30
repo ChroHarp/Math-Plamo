@@ -240,8 +240,71 @@ function createLab(section,initial){
    }
   }
  }
- if(has('ellipse','lissa','curves','tangent','lerp','race','speed')){
-  let a=1,b=1,k=1,h=2,mode=0,gap=1.3;
+ if(has('tangent')){
+  // Approach from the counterclockwise side so Δx < 0 and Δy > 0 throughout.
+  unit=282;
+  const t=PI/6,p=V(t),home=PI/2;
+  let angle=home;
+  row([['重設 Q',()=>angle=home]]);
+  canvas.classList.add('drag');canvas.dataset.ui='';
+  canvas.setAttribute('aria-label','單位圓，沿圓弧拖曳橘色的 Q 點靠近 P');
+  function pointer(e){
+   const rect=canvas.getBoundingClientRect();
+   return [(e.clientX-rect.left)*800/rect.width-ox,oy-(e.clientY-rect.top)*710/rect.height]
+  }
+  canvas.onpointerdown=e=>{
+   const [x,y]=pointer(e),[qx,qy]=V(angle,unit);
+   if(hypot(x-qx,y-qy)<42)canvas.setPointerCapture(e.pointerId)
+  };
+  canvas.onpointermove=e=>{
+   if(!canvas.hasPointerCapture(e.pointerId))return;
+   const [x,y]=pointer(e);
+   if(hypot(x,y)<20)return;
+   angle=max(t+.035,min(t+1.3,atan2(y,x)));
+   render()
+  };
+  draw=()=>{
+   const q=V(angle),m=lerp(p,q,.5),delta=sub(q,p),length=hypot(...delta);
+   const pixels=unit*length,dir=mul(delta,1/length);
+   axes();circle(O,1,ink,3);line([O,p],grey,2,[7,7]);
+   dot(O,ink,'O',5,-20,30);
+   if(step){
+    const foot=[m[0],0],corner=[p[0],q[1]];
+    line([O,foot,m,O],ink,2,[],'#105bc310');
+    line([O,foot],blue,5);line([foot,m],orange,5);
+    function component(label,x,y,c){
+     text(label,x,y,c,32);text('M',x+19,y+7,c,19)
+    }
+    component('x',ox+unit*m[0]/2-8,oy+32,blue);
+    component('y',ox+unit*m[0]+18,oy-unit*m[1]/2+9,orange);
+    line([p,corner],blue,3,[6,5]);line([corner,q],orange,3,[6,5]);
+    const r=min(.048,length*.19),a=sub(m,mul(m,r/hypot(...m))),b=mul(dir,r);
+    line([a,add(a,b),add(m,b)],ink,2);
+   }
+   // Keep a detail of the same chord readable when the endpoints nearly coincide.
+   if(step||pixels<85){
+    const left=[.11,-.34],right=sub(left,mul(dir,.52)),elbow=[right[0],left[1]];
+    if(step){
+     line([left,elbow,right,left],ink,3,[],'#105bc30d');
+     line([left,elbow],orange,5);line([elbow,right],blue,5);
+     text('−Δx',ox+unit*(left[0]+right[0])/2,oy+80,orange);
+     text('Δy',ox+unit*right[0]+31,oy-unit*(left[1]+right[1])/2+9,blue)
+    }else arrow(right,left,ink);
+    text('Q',ox+unit*left[0]-18,oy+105,orange);text('P',ox+unit*right[0]+8,oy-unit*right[1]+28,blue);
+    text(step?'分量示意':'局部放大',ox-117,oy+151,ink,26);
+   }
+   const size=min(1,pixels/48);
+   line([p,q],ink,2+4*size);
+   const base=sub(q,mul(dir,.071*size)),wing=mul(m,.032*size/hypot(...m));
+   line([q,add(base,wing),sub(base,wing),q],ink,1,[],ink);
+   if(step)dot(m,ink,'M',pixels>55?5:2,pixels<95?-42:0,pixels<95?3:-21);
+   dot(p,blue,'P',min(9,pixels*.25),23,20);
+   circle(q,.063,orange,2,'#d64b0a16');
+   dot(q,orange,'Q',min(9,pixels*.27),10,-27)
+  }
+ }
+ if(has('ellipse','lissa','curves','lerp','race','speed')){
+  let a=1,b=1,k=1,h=2,mode=0;
   let reference=true;
   if(has('ellipse','lissa')){
    const amp=has('ellipse');
@@ -280,10 +343,6 @@ function createLab(section,initial){
    }
    choices(labels,i=>{select(i);if(!raf)start()});select(0)
   }
-  if(has('tangent')){
-   range('Δt',.005,2,.005,gap,x=>gap=x,x=>x.toFixed(3));
-   range('角速度',.5,2,.1,1,x=>k=x);
-  }
   if(has('lerp')){
    const s=range('s',-1,2,.01,.5,x=>a=x);a=.5;
    row([0,.5,1,-.5].map(x=>[x+'',()=>{a=x;s.set(x)}]))
@@ -315,11 +374,6 @@ function createLab(section,initial){
     const f=u=>{const x=4*u-2;return [[1.8*cos(tau*u),sin(tau*u)],[x,x*x-1.7],[2*PI*x/2,sin(PI*x)],V(6*PI*u,1+.6*PI*u)][mode]};
     curve(f,progress,blue,5,440);dot(f(progress),orange);
     return
-   }
-   if(has('tangent')){
-    unit=166;axes();circle(O,1);let p=V(t*k),q=V(t*k+gap),d=mul(sub(q,p),1/gap);
-    line([p,O],ink);line([sub(p,d),add(p,d)],blue,3);dot(p,blue,'P');dot(q,blue,'Q');
-    if(step)arrow(p,add(p,mul(J(p),.54*k)),orange,'v');return
    }
    unit=has('ellipse')?150:264;axes();let f=u=>[a*cos(k*u),b*sin(has('ellipse')?u:h*u)];
    curve(f,tau,grey,2,540);curve(f,t,blue,5,540);
