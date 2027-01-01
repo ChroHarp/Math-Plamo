@@ -70,6 +70,22 @@ function squareCircleGeometry(){
  }
  return {A,B,pair,imageFrom}
 }
+// Off-axis pinhole projection. A shift of the lens keeps the z=0 plane
+// front-facing at the two viewpoints without changing the spatial curve.
+function squareCircleCamera([yaw,pitch,center,distance,scale,shift]){
+ const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(pitch),v=Math.sin(pitch);
+ const position=[c*shift-s*u*distance,-s*shift-c*u*distance,center+v*distance];
+ function cameraPoint([x,y,z]){
+  const across=c*x-s*y,along=s*x+c*y,dz=z-center;
+  return [across,along*v+dz*u,distance+along*u-dz*v]
+ }
+ function projectPoint(p){
+  const [right,up,depth]=cameraPoint(p);
+  const k=scale/Math.max(.06,depth);
+  return [k*(distance*right+shift*(depth-distance)),k*distance*up]
+ }
+ return {position,cameraPoint,projectPoint}
+}
 const preparedModels=new WeakMap();
 const keepModel=section=>['purple','conicIntro'].includes(section.dataset.key);
 function releaseModel(section){
@@ -118,7 +134,7 @@ function prepareModel(section){
  })().catch(fail);
  return job.ready;
 }
-function createLab(section,initial){
+function createLab(section,initial,rewind){
  const get=x=>section.querySelector(x),canvas=get('canvas'),ctx=canvas.getContext('2d'),bench=get('.bench');
  const {key,model}=section.dataset,has=(...keys)=>keys.includes(key);
  const {sin,cos,PI,sqrt,hypot,abs,atan2,min,max}=Math,tau=2*PI;
@@ -258,7 +274,11 @@ function createLab(section,initial){
   unit=245;ox=350;oy=400;
   const t=PI/6,p=V(t),home=PI/2;
   let angle=initial?t:home;
-  row([['重設 Q',()=>angle=home]]);
+  function moveQ(next){
+   if(step&&next!==t)rewind?.();
+   angle=next
+  }
+  row([['重設 Q',()=>moveQ(home)]]);
   canvas.classList.add('drag');canvas.dataset.ui='';
   canvas.setAttribute('aria-label','沿圓拖曳 Q 到 P，觀察切線向量與兩個相似三角形');
   function pointer(e){
@@ -274,10 +294,10 @@ function createLab(section,initial){
    const [x,y]=pointer(e);
    if(hypot(x,y)<20)return;
    const target=atan2(y,x);
-   angle=target<=t+.065?t:min(t+1.3,target);
+   moveQ(target<=t+.065?t:min(t+1.3,target));
    render()
   };
-  stepChange=n=>{angle=n?t:home};
+  stepChange=n=>{if(n)angle=t};
   function arcMark(center,start,end,r,color,double=false){
    for(const radius of double?[r,r+.025]:[r])
     curve(a=>add(center,V(a,radius)),end,color,3,32,start)
@@ -298,20 +318,24 @@ function createLab(section,initial){
    }else{
     // Draw the limiting direction at P. PQ itself is zero at coincidence.
     const [x,y]=p,F=[x,0],tip=add(p,mul([-y,x],.91)),K=[x,tip[1]];
-    line([O,F,p,O],ink,3,[],'#105bc311');
-    line([p,K,tip,p],ink,3,[],'#d64b0a0e');
-    line([O,F],blue,5);line([F,p],orange,5);
-    line([p,K],blue,5);line([K,tip],orange,5);
-    label('x',lerp(O,F,.5),0,37,blue);label('y',lerp(F,p,.5),-24,9,orange);
-    label('dx',lerp(K,tip,.5),0,-15,orange);label('dy',lerp(p,K,.5),34,8,blue);
-    for(const [vertex,s] of [[F,1],[K,-1]]){
-     line([add(vertex,[-.06,0]),add(vertex,[-.06,.06*s]),add(vertex,[0,.06*s])],ink,2)
+    if(step>=1){
+     line([O,F,p,O],ink,3,[],'#105bc311');
+     line([p,K,tip,p],ink,3,[],'#d64b0a0e');
+     line([O,F],blue,5);line([F,p],orange,5);
+     line([p,K],blue,5);line([K,tip],orange,5);
+     label('x',lerp(O,F,.5),0,37,blue);label('y',lerp(F,p,.5),-24,9,orange);
+     label('Δx',lerp(K,tip,.5),0,-15,orange);label('Δy',lerp(p,K,.5),34,8,blue);
     }
-    // OP and the tangent are perpendicular. Mark the two acute angle pairs.
-    arcMark(O,0,t,.24,green);arcMark(p,PI/2,PI/2+t,.24,green);
-    arcMark(p,PI+t,1.5*PI,.133,violet,true);arcMark(tip,t-PI/2,0,.133,violet,true);
-    const a=mul(p,-.082),b=mul([-y,x],.082);
-    line([add(p,a),add(add(p,a),b),add(p,b)],ink,2);
+    if(step>=2){
+     for(const [vertex,s] of [[F,1],[K,-1]]){
+      line([add(vertex,[-.06,0]),add(vertex,[-.06,.06*s]),add(vertex,[0,.06*s])],ink,2)
+     }
+     // OP and the tangent are perpendicular. Mark the two acute angle pairs.
+     arcMark(O,0,t,.24,green);arcMark(p,PI/2,PI/2+t,.24,green);
+     arcMark(p,PI+t,1.5*PI,.133,violet,true);arcMark(tip,t-PI/2,0,.133,violet,true);
+     const a=mul(p,-.082),b=mul([-y,x],.082);
+     line([add(p,a),add(add(p,a),b),add(p,b)],ink,2);
+    }
     arrow(p,tip,ink,'',6);
     circle(p,.074,orange,3)
    }
@@ -795,88 +819,171 @@ function createLab(section,initial){
  }
 
  if(has('squareCircle')){
-  const {A,B,pair,imageFrom}=squareCircleGeometry();
-  const points=samples(pair,320),rimA=points.map(p=>p.circle),rimB=points.map(p=>p.square);
+  const {A,B,pair}=squareCircleGeometry();
+  const points=samples(pair,320),rims=[points.map(p=>p.circle),points.map(p=>p.square)];
   const intersection=points.map(p=>p.point);
-  const loops=[rimA,rimB].map((rim,i)=>rim.map((p,k)=>lerp(i?B:A,p,.69+.09*sin(3*tau*k/320))));
-  let focus=0,probe=.1;
-  const changeEye=i=>{
-   focus=i;select(i);glide(yaw,pitch,i?1:0,i?(i===1?A:B)[0]:eyeX)
-  };
+  const loops=rims.map((rim,i)=>rim.map((p,k)=>lerp(i?B:A,p,.69+.09*sin(3*tau*k/320))));
+  const wide=[-.27,.64,1.18,13,148,0];
+  const eyePose=eye=>[0,PI/2,0,eye[2],248,eye[0]];
+  const poses=[eyePose(A),wide,eyePose(B),wide,[0,PI/2,0,10,156,0],[-.74,.44,0,9,286,0],wide];
+  // Rim opacities, cone growth, loop traces, intersection, separation, probe.
+  const stages=[
+   [1,0, 0,0, 0,0, 0,0,0],
+   [1,0, 1,0, 1,0, 0,0,0],
+   [0,1, 0,0, 0,0, 0,0,0],
+   [0,1, 0,1, 0,1, 0,0,0],
+   [1,1, 0,0, 0,0, 0,1,0],
+   [0,0, 0,0, 0,0, 1,0,0],
+   [1,1, 1,1, 0,0, 1,0,1]
+  ];
+  let pose=poses[initial].slice(),parts=stages[initial].slice(),focus=0,probe=.1;
+  let free=pose.slice(),previous=initial,manual=false;
+  const ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)};
+  function fly(target,ms,build=false,cross=false){
+   stopCamera();manual=false;
+   const start=performance.now(),from=pose.slice(),before=parts.slice(),goal=stages[step];
+   // Clear the demonstration loop before leaving its cone. Moving the eye
+   // through the base plane with that loop still visible sends it off screen.
+   const release=!goal[2]&&!goal[3]&&(before[4]>0||before[5]>0);
+   const turn=atan2(sin(target[0]-from[0]),cos(target[0]-from[0]));
+   const end=target.slice();end[0]=from[0]+turn;
+   function tick(now){
+    const t=min(1,max(0,(now-start)/ms));
+    const travel=ease(build?t/.49:release?(t-.28)/.72:t);
+    if(!manual)pose=lerp(from,end,travel);
+    // Travel between eyes on a shallow arc outside the model.
+    if(cross&&!manual){
+     const lift=sin(PI*travel);
+     pose[1]-=.42*lift;pose[3]+=3*lift;pose[4]-=51*lift
+    }
+    parts=before.map((value,i)=>{
+     let phase=ease(t);
+     if(release){
+      if(i===4||i===5)phase=ease(t/.26);
+      else if(i===2||i===3)phase=ease((t-.12)/.16);
+      else phase=travel
+     }else if(build){
+      if(i===2||i===3)phase=ease((t-.49)/.32);
+      else if(i===4||i===5)phase=ease((t-.79)/.21);
+      else phase=travel
+     }
+     return value+(goal[i]-value)*phase
+    });
+    if(t===1){if(!manual)pose=end.slice();parts=goal.slice()}
+    render();
+    cameraFrame=t<1?requestAnimationFrame(tick):0
+   }
+   if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+    pose=end;parts=goal.slice();render()
+   }else cameraFrame=requestAnimationFrame(tick)
+  }
+  function changeEye(i){
+   const cross=focus&&i&&focus!==i;
+   focus=i;
+   fly(i?eyePose(i===1?A:B):free,cross?1520:1250,false,cross)
+  }
   const select=choices(['自由視角','從 A 看','從 B 看'],changeEye);
   const controls=bench.firstElementChild;
   const track=node('div');track.className='trace-intersection';
   range('沿交線移動',0,1,.001,probe,n=>probe=n,n=>Math.round(360*n)+'°',track);
-  spin();
-  const rotate=canvas.onpointerdown;
-  canvas.onpointerdown=e=>{
-   if(bench.hidden)return;
-   if(eyeMix||focus){stopCamera();focus=eyeMix=0;select(0);render()}
-   rotate(e)
-  };
-  stepChange=()=>{
-   stopCamera();focus=eyeMix=0;select(0);
+  function syncControls(){
    bench.hidden=[0,2,4].includes(step);track.hidden=step!==6;
+   canvas.classList.toggle('drag',!bench.hidden);
    if(bench.hidden)delete canvas.dataset.ui;else canvas.dataset.ui='';
    if(controls){
     controls.children[1].hidden=step===3;
     controls.children[2].hidden=step===1
    }
-   view(step===5?-.74:-.27,step===5?.44:.64)
+  }
+  syncControls();
+  stepChange=n=>{
+   if(n===previous)return;
+   const build=(n===1||n===3)&&previous===n-1;
+   previous=n;focus=0;select(0);syncControls();
+   free=poses[n].slice();
+   fly(free,build?2100:1120,build)
   };
-  stepChange();
+  // Dragging from an eye starts from the actual current lens position.
+  let lastX,lastY,dragging=false;
+  canvas.onpointerdown=e=>{
+   if(bench.hidden)return;
+   canvas.setPointerCapture(e.pointerId);lastX=e.clientX;lastY=e.clientY;dragging=false
+  };
+  canvas.onpointermove=e=>{
+   if(bench.hidden||!canvas.hasPointerCapture(e.pointerId))return;
+   const dx=e.clientX-lastX,dy=e.clientY-lastY;
+   if(!dx&&!dy)return;
+   if(!dragging){manual=true;focus=0;select(0);dragging=true}
+   lastX=e.clientX;lastY=e.clientY;
+   const amount=1-Math.exp(-hypot(dx,dy)*.017);
+   const home=poses[step];
+   pose[0]+=dx*.009;
+   pose[1]=max(-PI/2,min(PI/2,pose[1]+dy*.009));
+   for(let i=2;i<6;i++)pose[i]+=(home[i]-pose[i])*amount;
+   free=pose.slice();render()
+  };
+  pauseScene=()=>{
+   if(dead)return;
+   pose=focus?eyePose(focus===1?A:B):free.slice();parts=stages[step].slice();render()
+  };
   draw=()=>{
-   if([0,2,4].includes(step)){
-    unit=step===4?156:252;oy=345;
-    for(const [i,rim] of [rimA,rimB].entries()){
-     if(step!==4&&step!==i*2)continue;
-     ox=step===4?203+394*i:400;
-     const c=i?orange:blue;
-     line(rim.map(([x,y])=>[x,y]),c,7,[],c+'0c');
-     if(step===4)text(i?'從 B 看':'從 A 看',ox,575,c,34)
+   // Project every rim, generator and curve with one camera, including at A/B.
+   ox=400;oy=350;unit=1;
+   const {cameraPoint,projectPoint:screen,position}=squareCircleCamera(pose);
+   const nearEye=min(hypot(...sub(position,A)),hypot(...sub(position,B)));
+   const detail=ease(nearEye/.88),spread=parts[7],mark=pair(tau*probe);
+   const inkPath=(path,c)=>{
+    line(path,'#fffdf7',12);line(path,c,7)
+   };
+   for(let i=0;i<2;i++){
+    const opacity=parts[i],growth=parts[2+i],eye=i?B:A,c=i?orange:blue;
+    if(opacity<.001)continue;
+    const offset=(i?1:-1)*1.26*spread;
+    const rim=rims[i].map(p=>[p[0]+offset,p[1],0]);
+    const contour=rim.map(screen);
+    if(growth>.001){
+     // Grow the surface along its actual generators, starting at the rim.
+     const ext=1+.16*parts[8],depth=cameraPoint(eye)[2];
+     const outer=rim.map(p=>screen(lerp(eye,p,ext)));
+     const cap=rim.map(p=>{
+      const z=cameraPoint(p)[2];
+      const clipped=depth<.12?min(growth,(z-.12)/(z-depth)):growth;
+      return screen(lerp(p,eye,clipped))
+     });
+     ctx.globalAlpha=opacity*detail*ease(depth/.9)*ease(growth/.25);
+     for(let j=0;j<320;j+=8){
+      line([cap[j],outer[j],outer[j+8],cap[j+8],cap[j]],c+'24',1,[],c+'0c')
+     }
+     if(i)for(let j=0;j<320;j+=80)line([cap[j],outer[j]],c,3);
+     if(growth<.999)line(cap,c,2);
+     if(ext>1)line(outer,c+'80',1.5);
+     ctx.globalAlpha*=ease((growth-.88)/.12);
+     if(depth>.12){
+      dot(screen(eye),c,i?'B':'A',10,0,-22);
+      if(parts[8]){ctx.globalAlpha*=parts[8];line([screen(eye),screen(lerp(eye,mark.point,1.13))],c,3,[10,6])}
+     }
     }
-    return
-   }
-   ox=400;oy=350;unit=290;
-   if(step!==5){
-    // Fit both apex labels and the extended rims even when the model is tilted.
-    const heights=[A,B].map(p=>(oy-project(p)[1])/unit);
-    const top=max(...heights,abs(sin(pitch))),bottom=min(...heights,-abs(sin(pitch)));
-    unit=min(169,520/(top-bottom+.53));
-    oy=364+unit*(top+bottom)/2
-   }
-   // Interpolate in homogeneous coordinates. Both eyes see the same spatial loop.
-   function flat(p){
-    const mix=eyeMix*(A[2]-p[2])/A[2],w=1-eyeMix+mix;
-    const [x,y]=imageFrom([eyeX],p),[sx,sy]=project(p);
-    return [((sx-ox)*(1-eyeMix)+mix*248*x)/(unit*w),
-      ((oy-sy)*(1-eyeMix)+mix*(oy-350+248*y))/(unit*w)]
-   }
-   const showA=step===1||step===6,showB=step===3||step===6;
-   function cone(eye,rim,c,name){
-    const ext=step===6?1.16:1;
-    const edge=rim.map(p=>lerp(eye,p,ext));
-    for(let i=0;i<320;i+=8){
-     line([eye,edge[i],edge[i+8],eye],c+'24',1,[],c+'0c')
+    const facing=ease(hypot(...sub(position,eye))/.88);
+    ctx.globalAlpha=opacity*(detail+(1-detail)*(1-.9*facing));
+    line(contour,c,4+3*(1-growth),[],growth<.01?c+'0c':'');
+    if(spread>.72){
+     ctx.globalAlpha=ease((spread-.72)/.28);const [x,y]=project(screen([offset,-1.46,0]));
+     text(i?'從 B 看':'從 A 看',x,y,c,34)
     }
-    if(eye===B)for(let i=0;i<320;i+=80)line([eye,edge[i]],c,3);
-    line(rim,c,4);if(ext>1)line(edge,c+'80',1.5);
-    dot(eye,c,name,10,0,-22)
    }
-   ctx.globalAlpha=1-eyeMix;
-   if(showA)cone(A,rimA,blue,'A');
-   if(showB)cone(B,rimB,orange,'B');
-   const mark=pair(tau*probe);
-   if(step===6){
-    for(const [eye,c] of [[A,blue],[B,orange]])
-     line([eye,lerp(eye,mark.point,1.13)],c,3,[10,6])
+   for(let i=0;i<2;i++){
+    const trace=parts[4+i];
+    if(trace>.001){
+     const growing=stages[step][4+i];
+     ctx.globalAlpha=growing?ease(trace*5):trace;
+     inkPath((growing?loops[i].slice(0,1+Math.ceil(trace*320)):loops[i]).map(screen),ink)
+    }
    }
-   ctx.globalAlpha=1;
-   const shape=step===1?loops[0]:step===3?loops[1]:intersection;
-   const outline=shape.map(flat);
-   line(outline,'#fffdf7',12);line(outline,step<5?ink:green,7);
-   if(step===6)dot(flat(mark.point),ink,'',11);
-   if(eyeMix>.95)text(eyeX<0?'從 A 看':'從 B 看',400,55,eyeX<0?blue:orange,33)
+   if(parts[6]){
+    ctx.globalAlpha=parts[6];inkPath(intersection.map(screen),green);
+    if(parts[8]){ctx.globalAlpha=parts[8];dot(screen(mark.point),ink,'',11)}
+   }
+   ctx.globalAlpha=1
   }
  }
  if(has('helix','dna','frame','tube','saddle','factor','ruled','cones','ray','view')){

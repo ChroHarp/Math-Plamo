@@ -95,13 +95,13 @@ async function testModels(){
  };
  // 12A uses a pointer in scaled slide coordinates. Only Q moves, even after reveals.
  {
-  const labels=new Map(),calls=[];
+  const labels=new Map(),calls=[],strokes=[];
   const tangent=slides.find(s=>s.dataset.key==='tangent');
   assert(!/Δt|J\s|角速度/.test(tangent.innerHTML));
   const canvas=item('canvas');
   canvas.getContext=()=>new Proxy(ctx,{get:(o,k)=>k==='fillText'?(name,x,y)=>{
    labels.set(name,[x,y]);calls.push(name)
-  }:o[k]});
+  }:o[k],set:(o,k,v)=>{if(k==='strokeStyle')strokes.push(v);return true}});
   canvas.getBoundingClientRect=()=>({left:75,top:20,width:400,height:355});
   canvas.setPointerCapture=id=>canvas.captured=id;
   canvas.hasPointerCapture=id=>id===canvas.captured;
@@ -113,27 +113,34 @@ async function testModels(){
   assert.deepEqual(buttons.map(b=>b.textContent),['重設 Q']);
   canvas.onpointerdown(event(350,400));assert(!canvas.captured);
   canvas.onpointerdown(event(350,155));assert.equal(canvas.captured,7);
-  const moveTo=t=>{labels.clear();canvas.onpointermove(event(350+245*Math.cos(t),400-245*Math.sin(t)))};
-  moveTo(.71);assert(labels.has('Q')&&!labels.has('dx'));
+  const moveTo=t=>{labels.clear();strokes.length=0;canvas.onpointermove(event(350+245*Math.cos(t),400-245*Math.sin(t)))};
+  moveTo(.71);assert(labels.has('Q')&&!labels.has('Δx'));
   for(let step=0;step<=2;step++){
    motion.step(step);
    moveTo(Math.PI/6);
-   for(const name of ['x','y','dx','dy'])assert(labels.has(name));
+   for(const name of ['x','y','Δx','Δy'])assert.equal(labels.has(name),step>=1);
+   for(const color of ['#007961','#6e35c9'])assert.equal(strokes.includes(color),step>=2);
    assert(!labels.has('Q')&&!labels.has('M'));assert.deepEqual(fixed,labels.get('P'));
-   moveTo(.9);assert(labels.has('Q')&&!labels.has('dy'));
+   moveTo(.9);assert(labels.has('Q')&&!labels.has('Δy'));
    const [x,y]=labels.get('Q');close(Math.hypot(x-359,y-372),245)
   }
   buttons[0].onclick();close(labels.get('Q')[0],359);
-  assert(!calls.includes('v'));motion.dispose();assert.equal(canvas.onpointermove,null);
+  assert(!calls.some(s=>['v','dx','dy'].includes(s)));motion.dispose();assert.equal(canvas.onpointermove,null);
  }
  // 24A: the same closed spatial path projects onto both complete outlines.
  {
   const {A,B,pair,imageFrom}=squareCircleGeometry();
   const page=slides.find(s=>s.dataset.key==='squareCircle');
   assert.equal((page.innerHTML.match(/data-step=/g)||[]).length,6);
+  const cameras=[A,B].map(eye=>{
+   const camera=squareCircleCamera([0,Math.PI/2,0,eye[2],248,eye[0]]);
+   eye.forEach((x,k)=>close(camera.position[k],x));
+   return camera
+  });
   for(let j=0;j<=1440;j++){
    const t=j*Math.PI/720,{point,circle,square}=pair(t);
    const a=imageFrom(A,point),b=imageFrom(B,point);
+   cameras.forEach((camera,i)=>camera.projectPoint(point).forEach((v,k)=>close(v/248,(i?b:a)[k])));
    for(let k=0;k<2;k++){close(a[k],circle[k]);close(b[k],square[k])}
    close(Math.hypot(...a),1);close(Math.abs(b[0])+Math.abs(b[1]),1);close(a[1],b[1]);
    if(j%360===0)close(Math.hypot(a[0]-b[0],a[1]-b[1]),0)

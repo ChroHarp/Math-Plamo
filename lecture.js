@@ -69,9 +69,9 @@ lab(11,'twist','Twisted DNA','<strong>沿圓移動座標框架</strong>R = (cos 
 const frac=(n,d)=>`<span class="fraction"><span>${n}</span><span>${d}</span></span>`;
 lab(12,'tangent','來一點點微積分...',
  '<span class="approach">沿著圓拖曳 <em>Q</em>，讓它和 <b>P</b> 重合。<br>弦愈來愈短，方向呢？</span>'+
- '<span class="contact">沿著圓逆時針走，<br>在 <b>P</b> 點會往哪個方向前進？<br>看看兩組相等的角。</span>'+
- '|兩個直角三角形相似。<br><em>dx</em> 向左，<b>dy</b> 向上。'+
- '|'+frac('<em>−dx</em>','<em>y</em>')+' = '+frac('<b>dy</b>','<b>x</b>')+'<br>切線方向為 (−y, x)。')
+ '<span class="contact">沿著圓逆時針走，<br>在 <b>P</b> 點會往哪個方向前進？</span>'+
+ '|把切線向量分成兩個方向。<br><em>Δx 向左</em>，<b>Δy 向上</b>。'+
+ '|兩組角相等，兩個三角形相似。<br>'+frac('<em>−Δx</em>','<em>y</em>')+' = '+frac('<b>Δy</b>','<b>x</b>')+'<br>切線方向為 (−y, x)。')
 lab(13,'frame','沿著路走，哪邊是上方？','<b>T</b>　前進的方向|<em>N</em>　轉彎的方向|B = T × N|讓圓環跟著這組座標走。')
 lab(14,'tube','一個參數還是兩個？','t　沿著路走|u　沿著圓環走|X = C(t) + r (N cos u + B sin u)','sweep','cdamygqr','各種曲面')
 lab(15,'wizard','Wizard’s hat','How to make it ?',"Wizard's hat",'zdxrbpgn','巫師帽')
@@ -233,7 +233,7 @@ function enter(s,n,fresh){
     if(t%6===0)s.querySelector('.cycle').src='assets/'+files[Math.floor(t/6)%files.length]};
    tick();clock=setInterval(tick,1000)
   }
-  if(s.dataset.key)active=createLab(s,n);
+  if(s.dataset.key)active=createLab(s,n,()=>show(index,0));
  }else active?.step(n);
 }
 return {enter,pause:()=>active?.pause()}
