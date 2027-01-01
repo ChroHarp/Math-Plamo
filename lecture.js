@@ -208,6 +208,7 @@ document.querySelectorAll('.equations,.draft div:not(.spec-top)').forEach(typese
 let clock,active,player;
 function enter(s,n,fresh){
  zoom.hidden=true;
+ if(s.dataset.key==='squareCircle')s.querySelector('h2').textContent=n===6?'雙向錯視的作法-找出錐面的交集':s.dataset.name;
  if(fresh){
   if(player){player.remove();player=null}
   if(s.matches('.illusion-video')){
