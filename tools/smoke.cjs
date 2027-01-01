@@ -64,11 +64,19 @@ const orderCode=fs.readFileSync('deck.js','utf8');
 const sequence=[...ids],sections=sequence.map(id=>({id,after(){}}));
 vm.runInNewContext(orderCode.slice(orderCode.indexOf('function placeAfter'),orderCode.indexOf('let index=')),{slides:sections,ids:sequence});
 assert.deepEqual(sequence,sections.map(s=>s.id));
-assert.equal(new Set(sequence).size,95);
-for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a 08b 09a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','21a 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a']){
+assert.equal(new Set(sequence).size,98);
+for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a 08b 09a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','21a 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a','18g 18j','33a 33b 34a','48a 48b 49a']){
  assert(sequence.join(' ').includes(group),group);
 }
 assert(slides.find(s=>s.className==='kit model-photo').innerHTML.includes('assets/effect.jpg'));
+for(const [name,path] of [['你也可以設計自己的變身立體','illusion-printed.webp'],['虛式「茈」實拍','purple-printed.webp'],['7 尖線實拍','seven-cusp-string.webp']]){
+ assert(slides.find(s=>s.dataset.name===name).innerHTML.includes('assets/'+path))
+}
+const phaseChart=slides.find(s=>s.className==='kit phase-count').innerHTML;
+assert.equal((phaseChart.match(/class="petal"/g)||[]).length,10);
+assert.equal((phaseChart.match(/class="cusp"/g)||[]).length,10);
+assert.equal((phaseChart.match(/data-step=/g)||[]).length,3);
+for(const name of ['phase-count-1.png','phase-count-2.png'])assert(phaseChart.includes('assets/'+name));
 for(const [,file] of index.matchAll(/(?:src|href|data-gif)="([^"]+)"/g))if(!file.startsWith('http'))assert(fs.statSync(file).size>0);
 for(let i=6;i<=52;i++)assert(slides.some(s=>+s.dataset.page===i))
 console.log({slides:slides.length+(index.match(/<section /g)||[]).length,steps:steps+(index.match(/<section |data-step=/g)||[]).length,count,controls,draws})
@@ -148,6 +156,53 @@ async function testModels(){
   const {lab,nodes}=fixture('squareCircle');
   for(const n of [0,1,2,3,4,5,6,5,4,3,2,1,0]){
    lab.step(n);assert.equal(nodes['.bench'].hidden,[0,2,4].includes(n))
+  }
+  lab.dispose()
+ }
+ // 26A/C: project every point on both heart-circle branches from one spatial camera.
+ {
+  const {A,B,pair}=heartCircleGeometry();
+  const cameras=[A,B].map(eye=>squareCircleCamera([0,Math.PI/2,0,eye[2],248,eye[0]]));
+  for(let j=0;j<=1440;j++)for(const sign of [1,-1]){
+   const {circle,heart,point}=pair(j*Math.PI/720,sign);
+   cameras.forEach((camera,i)=>{
+    camera.projectPoint(point).forEach((v,k)=>close(v/248,(i?heart:circle)[k]));
+    close(camera.position[0],i?B[0]:A[0])
+   });
+   close(Math.hypot(circle[0],circle[1]),1)
+  }
+  for(const key of ['cones','view']){
+   const {lab}=fixture(key);
+   for(const name of ['從 A 看','從 B 看','自由視角','第三視角']){
+    buttons.find(b=>b.textContent===name).onclick();frame(performance.now()+2000)
+   }
+   assert(buttons.some(b=>/錐面/.test(b.textContent)));
+   if(key==='view')for(const name of ['右半圓 s₁','左半圓 s₂','完整交線'])buttons.find(b=>b.textContent===name).onclick();
+   lab.pause();lab.dispose()
+  }
+ }
+ // The 150 rotating Fourier terms exclude the constant translation.
+ {
+  const {lab}=fixture('trace');
+  const data=fourierPortrait();
+  assert(data.terms.filter(p=>p[1]!==0).length>=150);
+  for(const n of [5,20,100,150])buttons.find(b=>b.textContent===n+' 圓').onclick();
+  lab.dispose()
+ }
+ // Changing the family sample count changes the lines (and the marked rim points).
+ for(const key of ['partial','rational']){
+  const original=slides.find(s=>s.dataset.key===key),canvas=item('canvas');
+  let chords=0;
+  canvas.getContext=()=>new Proxy(ctx,{get:(o,k)=>o[k],set:(o,k,v)=>{
+   if(k==='strokeStyle'&&v==='#37629757')chords++;return true
+  }});
+  const scene={...item('section'),dataset:original.dataset};
+  const nodes={canvas};scene.querySelector=k=>nodes[k]??=item(k);
+  buttons=[];const lab=createLab(scene,0);
+  const range=buttons.find(b=>b.type==='range'&&b.min===6&&b.max===200);
+  assert(range);
+  for(const n of [6,36,200,6]){
+   chords=0;range.value=n;range.oninput();assert.equal(chords,n)
   }
   lab.dispose()
  }

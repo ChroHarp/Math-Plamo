@@ -94,6 +94,7 @@ page(18,'虛式「茈」商品對比','purple-compare',`<div class="purple-produ
 lab(18,'purple','虛式「茈」','正面與側面','Hollow-Purple-v3')
 page(18,'我的特效零件','model-photo','<img src="assets/effect.jpg" alt="裝上自製特效零件的模型實景">')
 page(18,'自製噴射零件','jet-photo','<h2>自製噴射零件</h2><img src="assets/p9-jet.jpg" alt="四枚帶有白色尾流的自製噴射零件">')
+picture(18,'虛式「茈」實拍','purple-printed.webp')
 const chipCredit='<a class="source" data-ui target="_blank" rel="noopener" href="https://www.scimonth.com.tw/archives/5620">中山大學應用數學系 陳志偉系主任　《科學月刊》第 627 期 ↗</a>';
 // Project a roof z = uv. Each straight batten holds one parameter fixed.
 function saddleRoof(){
@@ -142,7 +143,7 @@ lab(24,'squareCircle','雙重錯視的作法',
  '|同一條曲線，<br>怎麼讓它從 <b>A 看像圓</b>，<br>從 <em>B 看又像正方形</em>？'+
  '|<strong>化圓為方</strong>換個角度，看看這條空間曲線。'+
  '|這條曲線同時在<b>圓錐面</b>和<em>角錐面</em>上。<br>從 A、B 各看一次，驗證你的猜想。')
-picture(25,'鏡中的杯口','mirror-objects.jpeg','方形的杯口，在鏡子裡變成了什麼？')
+page(25,'你也可以設計自己的變身立體','printed-illusion','<h2>你也可以設計自己的變身立體</h2><img src="assets/illusion-printed.webp" alt="自製變身立體作品與鏡中的不同輪廓">')
 lab(26,'cones','一邊是愛心，一邊是圓','<em>B 看愛心</em>　(f(t), g(t))<br>16 f(t) = −13 cos t + 5 cos 2t<br>　　　　 + 2 cos 3t + cos 4t<br>g(t) = sin³ t|<b>A 看圓</b>　(cos s, sin s)|兩眼等高，交點的 z 相同<br>⇒ 兩條視線用同一個 p。|交線上的點，從兩邊看各在哪裡？')
 movie(26,'錯視窗','window-web','p31.jpeg')
 lab(26,'view','同一個 y，配到圓上的哪一點？','A = (−a, 0, na)，B = (a, 0, na)<br>p g(t) = p sin s　⇒　sin s = g(t)|s₁ = arcsin g(t)<br>s₂ = π − arcsin g(t)|令兩條視線的 x 相等<br>(1 − p)a + p f(t) = (p − 1)a + p cos s|p = 2a / (2a + cos s − f(t))')
@@ -153,16 +154,34 @@ lab(29,'cusp','尖點在哪兒？瓣點呢？','把筆尖離原點最遠、最�
 lab(30,'sign','倒著轉，尖點還在裡面嗎？','同樣的兩個圓，換個方向轉。|k &gt; 1　<b>外面是瓣圓</b>，<em>裡面是尖圓</em>。|k &lt; −1　<em>外面是尖圓</em>，<b>裡面是瓣圓</b>。|看兩支速度，哪裡會剛好抵消？')
 lab(31,'period','好了，畫完了。','k = '+frac('5','3')+'　再轉一圈試試看。|圓心繞 3 圈，筆尖相對圓心轉 5 圈。|k = '+frac('p','q')+'　約成最簡分數，q &gt; 0。|要等到 t = 2πq，兩支箭頭才一起歸位。')
 lab(32,'relative','一共幾個尖點？幾個瓣點？','兩支速度箭頭各轉 q 圈、p 圈。|兩支箭頭相差 <b>p − q</b> 圈。|每差一圈，同向一次、反向一次。|尖點和瓣點各有 <b>∣p − q∣</b> 個。')
-lab(33,'inverse','能算出它們的位置嗎？','k = p/q，轉角差 Δ = (k − 1)t。|<b>瓣點</b>　Δ = 2dπ<br>t = '+frac('2πqd','p − q')+'|<em>尖點</em>　Δ = (2d + 1)π<br>t = '+frac('(2d + 1)πq','p − q')+'|d 為整數，只取 0 ≤ t &lt; 2πq。')
-lab(34,'irr','這張等它畫完再下課。','先試 7/5，再換成 √2。|經過同一點，兩支箭頭都歸位了嗎？|若 T = 2πm，kT = 2πn，<br>就會有 k = n/m。')
+lab(33,'inverse','能算出它們的位置嗎？','α = t，β = kt，k = p/q<br>角差 Δ = β − α = (k − 1)t。|<b>瓣點</b>　β = α + 2dπ<br>t = '+frac('2πqd','p − q')+'|<em>尖點</em>　β = α + (2d + 1)π<br>t = '+frac('(2d + 1)πq','p − q')+'|d 為整數，0 ≤ t &lt; 2πq。')
+// P14's original graph images: mark the phase-line intersections in image coordinates.
+function phasePlot(i,count,k,markStep){
+ const [w,h,x0,y0,x1,y1]=i===1?[555,346,29,318,535,14]:[580,347,35,20,560,335];
+ const marks=Array.from({length:2*count},(_,j)=>{
+  const u=(j+1)/(2*count),x=(x0+(x1-x0)*u)/w*100,y=(y0+(y1-y0)*u)/h*100;
+  return `<i class="${j%2?'petal':'cusp'}" style="left:${x}%;top:${y}%"></i>`
+ }).join('');
+ return `<div class="phase-chart"><img src="assets/phase-count-${i}.png" alt="原研究相位關係圖，斜率 ${k}/5">
+ <div data-step="${markStep}"><div class="phase-marks">${marks}</div><div class="phase-result"><b>${count} 個瓣點</b>　<em>${count} 個尖點</em>　∣${k} − 5∣ = ${count}</div></div></div>`
+}
+page(33,'用交點數出尖點與瓣點','phase-count',`<h2>用交點數出尖點與瓣點</h2>
+ <div class="phase-legend"><span class="green">直線 β = kα</span><span><i class="phase-blue"></i>瓣點　β = α + 2dπ</span><span><i class="phase-pink"></i>尖點　β = α + (2d + 1)π</span></div>
+ <div class="phase-pair">
+  <figure><figcaption>k = ${frac('3','5')}</figcaption>${phasePlot(1,2,'3',1)}</figure>
+  <figure><figcaption>k = ${frac('−3','5')}</figcaption>${phasePlot(2,8,'−3',2)}</figure>
+ </div>
+ <div class="phase-rule"><span>橫軸 α = t，縱軸 β = kt。取 0 &lt; t ≤ 10π（起點與終點只算一次）。</span><strong data-step="3">k = p/q（最簡，k ≠ 0, ±1）時，尖點、瓣點各 ∣p − q∣ 個。</strong></div>
+ <small>圖源：第 64 屆科展《奧秘包絡線》P14（β 為帶號半徑模型的參數角）</small>`)
+lab(34,'irr','這張等它畫完再下課。','先試 7/5，再換成 √2。|沿用剛才的圖，兩支箭頭同時歸位，<br>要回到 (2πm, 2πn)。|若 T = 2πm，kT = 2πn，<br>則 k = n/m。√2 沒有這樣的週期。')
 function curveQuiz(variant,title,img,prompt,answer,credit){
  page(35,title,'curve-quiz '+variant,`<h2>${prompt}</h2><div class="quiz-crop"><img src="assets/${img}" alt="${title}的原簡報截圖"></div><div class="quiz-reveal" data-step="1"><strong>${answer}</strong>${credit}</div>`)
 }
 curveQuiz('bat','Batman Curve','p63.png','這一長串，畫出來是什麼？','Batman Curve','<a data-ui target="_blank" rel="noopener" href="https://mathworld.wolfram.com/BatmanCurve.html">Wolfram MathWorld ↗</a>')
 curveQuiz('iron','Iron Man Curve','p64.png','那……換一套盔甲呢？','Iron Man Curve','<span>Desmos　原簡報截圖</span>')
-lab(35,'three','每次都要重想方程式嗎？','三支箭頭，首尾相接。|r e(nt + φ)|長度 r、頻率 n、相位 φ')
+lab(35,'three','如果圓上有圓上有圓...','三支箭頭，首尾相接。|r e(nt + φ)|長度 r、頻率 n、相位 φ')
 lab(36,'portrait','行星、衛星、還有衛星的衛星','先看 5 項，再試 20、100 項。|剛才用的方法，以他命名。|傅立葉畫傅立葉')
-lab(37,'trace','只留下畫筆的軌跡','c<sub>0</sub> + Σ r<sub>n</sub> e(nt + φ<sub>n</sub>)|有限項逼近一條封閉路徑。|再加一些小圓，哪裡變得更像？')
+lab(37,'trace','再疊上一些圓，還能更像','c<sub>0</sub> + Σ r<sub>n</sub> e(nt + φ<sub>n</sub>)|增加旋轉圓的數量，逼近原本的輪廓。')
 page(38,'杯中的秘密-當你把杯子朝向燈光','cup cup-start','<h2>杯中的秘密-<br>當你把杯子朝向燈光</h2><img class="cup-light" src="assets/s17.jpg" alt="杯中的亮紋">')
 page(38,'哪一道光是彎的？','cup cup-end','<h2>有沒有人看到哪一道光是彎的？</h2><img class="cup-light" src="assets/s17.jpg" alt="旋轉後的杯中亮紋"><img class="cup-rays" src="assets/s18.webp" alt="杯緣反射線與心臟線">')
 lab(39,'reflect','反射後落在哪裡？','光源 L = e(0)，碰壁點 A = e(t)|半徑 OA 是法線。|等角、等弦、等弧。|下一點 B = e(2t)')
@@ -175,6 +194,7 @@ lab(45,'partial','連到 2.5 倍，要釘半根釘子嗎？','k = '+frac('5','2'
 lab(46,'rational','兩端各走幾格，就能繞完？','先試 <b>2i</b> 連到 <em>5i</em>。|一般來說，k = p/q &gt; 0。<br><b>Q = R e(qt)</b>，<em>P = R e(pt)</em>|QX ∶ XP = q ∶ p|t 走一圈，兩端正好各轉 q、p 圈。')
 lab(47,'negative','三尖線，怎麼畫不出來？','k = −2，從第 i 點連到第 −2i 點。|理論上有 ∣−2 − 1∣ = 3 個尖點，<br>為什麼畫不出來？|套用前面的分點公式，發現⋯⋯<br>X = Q + '+frac('1','1 + k')+' (P − Q)|= Q − (P − Q) = <b>2Q − P</b>|從 P 走到 Q，再往前走一樣遠！')
 lab(48,'clip','線要繞在哪裡？','總不能把釘子釘在圓外吧？|內擺線最遠也只到<em>尖圓</em>。|把直線延長，找出它和尖圓的兩個交點。|釘在這兩點，中間繞一條線。|這時候，釘點已經不再等距了。<br>得靠程式算出每一根釘子的確切位置。')
+picture(48,'7 尖線實拍','seven-cusp-string.webp')
 picture(49,'課程發想','s4.jpeg','從購物網站開始⋯⋯','','<img class="price" src="assets/s5.png" alt="耳環定價">'+reveal('<div class="memePhoto"><img src="assets/choice.jpg" alt="二選一"></div><div class="choices"><p><b>A</b>在購物網站<br>買一副耳環</p><p><b>B</b>自己算出<br>每一條線</p></div>'))
 picture(49,'模板與線材','s22.webp s24.jpeg','這一次，自己繞。')
 picture(49,'學生作品','s6.jpeg research31.png','猜猜看，這是幾倍？')

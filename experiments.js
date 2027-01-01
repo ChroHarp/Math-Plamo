@@ -70,6 +70,17 @@ function squareCircleGeometry(){
  }
  return {A,B,pair,imageFrom}
 }
+function heartCircleGeometry(){
+ const a=2.4,h=2.65,A=[-a,0,h],B=[a,0,h];
+ const ring=t=>[Math.cos(t),Math.sin(t),0];
+ const heart=t=>[(-13*Math.cos(t)+5*Math.cos(2*t)+2*Math.cos(3*t)+Math.cos(4*t))/16,Math.sin(t)**3,0];
+ function pair(t,sign){
+  const H=heart(t),[f,g]=H,x=sign*Math.sqrt(Math.max(0,1-g*g));
+  const p=2*a/(2*a+x-f);
+  return {circle:[x,g,0],heart:H,point:[a+p*(f-a),p*g,h*(1-p)]}
+ }
+ return {A,B,ring,heart,pair}
+}
 // Off-axis pinhole projection. A shift of the lens keeps the z=0 plane
 // front-facing at the two viewpoints without changing the spatial curve.
 function squareCircleCamera([yaw,pitch,center,distance,scale,shift]){
@@ -986,7 +997,114 @@ function createLab(section,initial,rewind){
    ctx.globalAlpha=1
   }
  }
- if(has('helix','dna','frame','tube','saddle','factor','ruled','cones','ray','view')){
+ if(has('cones','view')){
+  const {A,B,ring,heart,pair}=heartCircleGeometry();
+  const isProof=has('view'),wide=[-.27,.64,-.1,13,101,0],curveWide=[-.74,.44,-.55,11,215,0];
+  const third=[-1.23,.20,-.35,13,91,0],curveThird=[-1.23,.20,-.6,11,210,0];
+  const eyePose=eye=>[0,PI/2,0,eye[2],248,eye[0]];
+  const rims=[samples(ring,320),samples(heart,320)];
+  const branches=[1,-1].map(sign=>samples(t=>pair(t,sign),480));
+  // Extend both cones as far as their farthest intersection.
+  const extent=max(1.31,...branches.flatMap(ps=>ps.map(p=>1-p.point[2]/A[2])))+.025;
+  let hidden=isProof||initial>=3,previous=initial,manual=false;
+  let free=(hidden?curveWide:wide).slice(),pose=isProof?eyePose(B):free.slice(),focus=isProof?2:0,mode=0;
+  const ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)};
+  function fly(target,cross=false){
+   stopCamera();manual=false;
+   const start=performance.now(),from=pose.slice(),end=target.slice(),ms=cross?1520:1250;
+   end[0]=from[0]+atan2(sin(end[0]-from[0]),cos(end[0]-from[0]));
+   function tick(now){
+    const t=min(1,max(0,(now-start)/ms)),s=ease(t);
+    if(!manual){
+     pose=lerp(from,end,s);
+     if(cross){
+      const lift=sin(PI*s);
+      pose[1]-=.42*lift;pose[3]+=3*lift;pose[4]-=51*lift
+     }
+    }
+    if(t===1&&!manual)pose=end.slice();
+    render();cameraFrame=t<1?requestAnimationFrame(tick):0
+   }
+   if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+    pose=end;render()
+   }else cameraFrame=requestAnimationFrame(tick)
+  }
+  const select=choices(['自由視角','從 A 看','從 B 看'],i=>{
+   const cross=focus&&i&&focus!==i;
+   focus=i;fly(i?eyePose(i===1?A:B):free,cross)
+  },focus);
+  const eyeA=bench.firstElementChild?.children[1];
+  if(eyeA)eyeA.hidden=!isProof&&!initial;
+  const [,toggle]=row([['第三視角',()=>{focus=0;select(0);free=(hidden?curveThird:third).slice();fly(free)}],
+                       [hidden?'顯示錐面':'隱藏錐面',()=>setHidden(!hidden)]]);
+  function setHidden(value){
+   if(hidden===value)return;
+   hidden=value;toggle.textContent=hidden?'顯示錐面':'隱藏錐面';
+   free=(hidden?curveWide:wide).slice();
+   if(!focus)fly(free)
+  }
+  if(isProof)choices(['完整交線','右半圓 s₁','左半圓 s₂'],i=>mode=i);
+  stepChange=n=>{
+   if(!isProof&&n!==previous){
+    if(eyeA)eyeA.hidden=!n;
+    if(!n&&focus===1){focus=0;select(0);fly(free)}
+    setHidden(n>=3)
+   }
+   previous=n
+  };
+  canvas.classList.add('drag');canvas.dataset.ui='';
+  let lastX,lastY,dragging=false;
+  canvas.onpointerdown=e=>{
+   canvas.setPointerCapture(e.pointerId);lastX=e.clientX;lastY=e.clientY;dragging=false
+  };
+  canvas.onpointermove=e=>{
+   if(!canvas.hasPointerCapture(e.pointerId))return;
+   const dx=e.clientX-lastX,dy=e.clientY-lastY;
+   if(!dx&&!dy)return;
+   if(!dragging){manual=true;stopCamera();focus=0;select(0);dragging=true}
+   lastX=e.clientX;lastY=e.clientY;
+   const amount=1-Math.exp(-hypot(dx,dy)*.017);
+   pose[0]+=dx*.009;pose[1]=max(-PI/2,min(PI/2,pose[1]+dy*.009));
+   const home=hidden?curveWide:wide;
+   for(let i=2;i<6;i++)pose[i]+=(home[i]-pose[i])*amount;
+   free=pose.slice();render()
+  };
+  pauseScene=()=>{if(!dead){pose=focus?eyePose(focus===1?A:B):free.slice();render()}};
+  draw=()=>{
+   ox=400;oy=350;unit=1;
+   const {cameraPoint,projectPoint:screen,position}=squareCircleCamera(pose);
+   const near=min(hypot(...sub(position,A)),hypot(...sub(position,B)));
+   const detail=ease(near/.88),both=isProof||step>=1;
+   if(!hidden){
+    for(let i=0;i<2;i++){
+     if(i===0&&!both)continue;
+     const eye=i?B:A,c=i?orange:blue,rim=rims[i],depth=cameraPoint(eye)[2];
+     const alpha=detail*ease(depth/.9);
+     const cap=rim.map(p=>{
+      const r=cameraPoint(p)[2];
+      return screen(lerp(p,eye,depth<.12?min(1,max(0,(r-.12)/(r-depth))):1))
+     });
+     const outer=rim.map(p=>screen(lerp(eye,p,extent)));
+     ctx.globalAlpha=alpha;
+     for(let j=0;j<320;j+=8)
+      line([cap[j],outer[j],outer[j+8],cap[j+8],cap[j]],c+'24',1,[],c+'0c');
+     line(outer,c+'60',1.5);
+     if(depth>.12)dot(screen(eye),c,i?'B':'A',10,0,-22);
+     const facing=ease(hypot(...sub(position,eye))/.88);
+     ctx.globalAlpha=detail+(1-detail)*(1-.9*facing);
+     line(rim.map(screen),c,4)
+    }
+   }
+   if(isProof||step>=2||hidden){
+    ctx.globalAlpha=1;
+    const paths=branches.filter((_,i)=>!mode||mode===i+1).map(ps=>ps.map(p=>screen(p.point)));
+    for(const path of paths)line(path,'#fffdf7',12);
+    for(const path of paths)line(path,green,7);
+   }
+   ctx.globalAlpha=1
+  }
+ }
+ if(has('helix','dna','frame','tube','saddle','factor','ruled','ray')){
   spin();let rise=.16,u=.4,v=-.5,mode=0,eye=0,hide=false,h=6,r=.9,angle=.6;
   unit=161;
   if(has('saddle','ruled'))view(-.33,.50);
@@ -997,16 +1115,11 @@ function createLab(section,initial,rewind){
    range('u',-2,2,.02,u,x=>u=x);range('v',-2,2,.02,v,x=>v=x);
    row([['隱藏面',b=>{hide=!hide;b.textContent=hide?'顯示面':'隱藏面'}],['畫完',()=>seek(1)]])
   }
-  if(has('cones','view','ray')){
-   const setEye=choices(['自由視角','眼 A','眼 B'],i=>{
+  if(has('ray')){
+   choices(['自由視角','眼 A','眼 B'],i=>{
     eye=i;glide(yaw,pitch,i?1:0,i?i===1?-2.4:2.4:eyeX)
    });
-   if(!has('ray'))row([['轉到第三視角',()=>{eye=0;setEye(0);hide=true;glide(-1.23,.14)}],['切換投影面',()=>hide=!hide]]);
-   if(has('ray'))range('p',.72,1.17,.01,r,x=>r=x);
-   if(has('view')){
-    hide=true;eye=2;eyeMix=1;eyeX=2.4;setEye(2);
-    choices(['完整交線','右半圓 s₁','左半圓 s₂'],i=>mode=i)
-   }
+   range('p',.72,1.17,.01,r,x=>r=x);
   }else if(has('saddle','factor'))row(camera);
   else timeline(has('ruled')?0:has('dna')?1:has('frame','tube')?.4:1,12,camera);
   function mesh(f,m=20,n=20,color=blue){
@@ -1014,17 +1127,8 @@ function createLab(section,initial,rewind){
    for(let j=0;j<=n;j++)curve(t=>f(t,j/n),1,color+'70',1.6,54)
   }
   draw=()=>{
-   if(has('cones','view','ray')){
-    const L=2.4,H=2.65,A=[-L,0,H],B=[L,0,H];
-    const X=s=>[cos(s),sin(s),0];
-    const Y=t=>[(-13*cos(t)+5*cos(2*t)+2*cos(3*t)+cos(4*t))/16,sin(t)**3,0];
-    // Each horizontal level intersects the circle in two points.
-    const P=(t,sign)=>{
-     const [f,g]=Y(t),x=sign*Math.sqrt(Math.max(0,1-g*g));
-     return lerp(B,[f,g,0],2*L/(2*L+x-f))
-    };
-    // Vary the camera centre and focal distance. Keep the same projected
-    // intersection throughout the transition, even when moving from A to B.
+   if(has('ray')){
+    const L=2.4,H=2.65,A=[-L,0,H],B=[L,0,H],c=[cos(.9),sin(.9),0];
     unit=111;oy=475;
     const flat=p=>{
      const [sx,sy]=project(p),d=H-p[2],w=(1-eyeMix)*H+eyeMix*d;
@@ -1039,27 +1143,11 @@ function createLab(section,initial,rewind){
      if(eye)text('眼 '+(eye===1?'A':'B'),400,36);
      ctx.globalAlpha=1
     }
-    const both=!has('ray')&&(step>=1||has('view'));
     ctx.globalAlpha=1-eyeMix;
-    if(!hide&&!(has('cones')&&step>=3)&&!has('ray')){
-     for(const [e,f,c] of [[B,Y,orange],[A,X,blue]].slice(0,both?2:1)){
-      curve(f,tau,c);for(let i=0;i<42;i++)line([e,lerp(e,f(i*tau/42),1.31)],c+'63',1.4);
-     }
-    }
     dot(A,blue,'A');dot(B,orange,'B');
-    if(has('ray')){
-     const c=X(.9);
-     line([A,lerp(A,c,1.6)],ink);
-     ctx.globalAlpha=1;
-     dot(flat(c),blue,'C',11,-24,28);dot(flat(lerp(A,c,r)),orange,'S',7,21,-17);
-    }else{
-     ctx.globalAlpha=step>=2||hide||has('view')?1:eyeMix;
-     if(ctx.globalAlpha>0){
-      if(mode!==2)curve(t=>flat(P(t,1)),tau,ink,5);
-      if(mode!==1)curve(t=>flat(P(t,-1)),tau,ink,5)
-     }
-     ctx.globalAlpha=1
-    }
+    line([A,lerp(A,c,1.6)],ink);
+    ctx.globalAlpha=1;
+    dot(flat(c),blue,'C',11,-24,28);dot(flat(lerp(A,c,r)),orange,'S',7,21,-17);
     return
    }
    if(has('ruled','saddle','factor')){
@@ -1298,9 +1386,10 @@ function createLab(section,initial,rewind){
  }
  if(has('portrait','trace','three')){
   const face=!has('three'),data=face?fourierPortrait():null;
-  let amount=has('trace')?100:5,overlay=false,arms=!has('trace'),r=.33,n=3,phi=0,cache='',path=[];
+  let amount=has('trace')?150:5,overlay=false,arms=!has('trace'),r=.33,n=3,phi=0,cache='',path=[];
   if(face){
-   choices(['5 項','20 項','100 項'],i=>{amount=[5,20,100][i];if(!raf)progress=1},has('trace')?2:0);
+   const counts=has('trace')?[5,20,100,150]:[5,20,100],suffix=has('trace')?' 圓':' 項';
+   choices(counts.map(n=>n+suffix),i=>{amount=counts[i];if(!raf)progress=1},has('trace')?3:0);
    row([['原線稿',()=>overlay=!overlay],['旋轉箭頭',()=>arms=!arms]])
   }else{
    range('r',0,.65,.01,r,x=>r=x);range('n',-8,8,1,n,x=>n=x);range('φ',-PI,PI,.01,phi,x=>phi=x)
@@ -1308,12 +1397,12 @@ function createLab(section,initial,rewind){
   timeline(1,face?18:8,[['完整',()=>seek(1)]]);
   draw=()=>{
    unit=face?297:188;
-   const terms=face?data.terms.slice(0,amount):[[1,1,0],[.27,-2,.8],[r,n,phi]];
+   const terms=has('trace')?[...data.terms.filter(p=>p[1]===0),...data.terms.filter(p=>p[1]!==0).slice(0,amount)]:face?data.terms.slice(0,amount):[[1,1,0],[.27,-2,.8],[r,n,phi]];
    function F(t,show=false){
     let a=O;
     for(const [radius,f,p] of terms){
      let b=add(a,V(t*f+p,radius));
-     if(show&&arms&&radius*unit>1){
+     if(show&&arms&&(has('trace')||radius*unit>1)){
       if(f)circle(a,radius,'#8095a76b',1.4);
       if(radius*unit>22)arrow(a,b,f<0?orange:blue,'',3);else line([a,b],blue,1.4)
      }
@@ -1325,7 +1414,7 @@ function createLab(section,initial,rewind){
    if(cache!==id){path=samples(x=>F(x),1350);cache=id}
    if(overlay||has('portrait')&&step===2)line(data.points,orange,2.5,[6,5]);
    line(path.slice(0,1+Math.floor(progress*1350)),ink,4);dot(F(progress*tau,true),orange);
-   if(face)text(amount+' 項',92,58,blue);
+   if(face)text(amount+(has('trace')?' 個圓':' 項'),92,58,blue);
   }
  }
  if(has('reflect','double')){
@@ -1368,7 +1457,7 @@ function createLab(section,initial,rewind){
  if(has('bead','division','tangentProof','partial','rational','negative','clip')){
   const external=has('negative','clip'),fractional=has('partial','rational');
   let p=external?-2:fractional?5:has('bead')?2:3,q=fractional?2:1,ratio=.5,family=true;
-  const nodes=180;
+  let nodes=fractional?36:180;
   const k=()=>p/q,R=()=>1+q/p,W=()=>1-q/p;
   const at=x=>[V(q*x,R()),V(p*x,R())];
   const cut=x=>lerp(...at(x),ratio);
@@ -1384,6 +1473,7 @@ function createLab(section,initial,rewind){
   }
   if(has('division','tangentProof'))choices(['2','3','4','5'],i=>{p=i+2;reset()},1);
   if(has('rational'))choices(['5/2','7/2','5/3'],i=>{p=[5,7,5][i];q=[2,2,3][i];reset()});
+  if(fractional)range('弦族數量',6,200,1,nodes,x=>nodes=max(6,min(200,Math.round(x))),x=>x+' 條');
   if(has('clip'))choices(['−2','−3','−5','−7/5'],i=>{p=[-2,-3,-5,-7][i];q=i===3?5:1;reset()});
   stepChange=reset;reset();
   timeline(.187,12,[['切換弦族',()=>family=!family],['完整',()=>seek(1)]]);
@@ -1424,9 +1514,9 @@ function createLab(section,initial,rewind){
    const drawTrace=has('bead')?step>=1||ratio!==.5:has('division')?step>=2:!has('negative')||extend;
    if(drawTrace)curve(cut,end(),green,4,600*q);
    if(has('partial','rational')){
-    for(let j=0;j<36;j++)dot(V(tau*j/36,R()),grey,'',3.5);
+    for(let j=0;j<nodes;j++)dot(V(tau*j/nodes,R()),grey,'',nodes>84?2:3.5);
     if(step>=1||has('rational')){
-     const pts=at(tau/36*(has('rational')?1:1/q));
+     const pts=at(tau/nodes*(has('rational')?1:1/q));
      line(pts,orange,3,[5,4])
     }
    }
