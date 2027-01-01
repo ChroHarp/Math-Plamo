@@ -94,7 +94,7 @@ page(18,'虛式「茈」商品對比','purple-compare',`<div class="purple-produ
 lab(18,'purple','虛式「茈」','正面與側面','Hollow-Purple-v3')
 page(18,'我的特效零件','model-photo','<img src="assets/effect.jpg" alt="裝上自製特效零件的模型實景">')
 page(18,'自製噴射零件','jet-photo','<h2>自製噴射零件</h2><img src="assets/p9-jet.jpg" alt="四枚帶有白色尾流的自製噴射零件">')
-picture(18,'虛式「茈」實拍','purple-printed.webp')
+page(18,'列印成品','printed-illusion','<h2>列印成品</h2><img src="assets/purple-printed.webp" alt="虛式「茈」的實體 3D 列印成品">')
 const chipCredit='<a class="source" data-ui target="_blank" rel="noopener" href="https://www.scimonth.com.tw/archives/5620">中山大學應用數學系 陳志偉系主任　《科學月刊》第 627 期 ↗</a>';
 // Project a roof z = uv. Each straight batten holds one parameter fixed.
 function saddleRoof(){
@@ -162,14 +162,15 @@ function phasePlot(i,count,k,markStep){
   const u=(j+1)/(2*count),x=(x0+(x1-x0)*u)/w*100,y=(y0+(y1-y0)*u)/h*100;
   return `<i class="${j%2?'petal':'cusp'}" style="left:${x}%;top:${y}%"></i>`
  }).join('');
- return `<div class="phase-chart"><img src="assets/phase-count-${i}.png" alt="原研究相位關係圖，斜率 ${k}/5">
- <div data-step="${markStep}"><div class="phase-marks">${marks}</div><div class="phase-result"><b>${count} 個瓣點</b>　<em>${count} 個尖點</em>　∣${k} − 5∣ = ${count}</div></div></div>`
+ return `<div class="phase-card"><div class="phase-label">k = ${frac(k,'5')}</div>
+ <div class="phase-chart"><img src="assets/phase-count-${i}.png" alt="原研究相位關係圖，斜率 ${k}/5"><div class="phase-marks" aria-hidden="true">${marks}</div></div>
+ <div class="phase-result" data-step="${markStep}"><b>${count} 個瓣點</b>　<em>${count} 個尖點</em>　∣${k} − 5∣ = ${count}</div></div>`
 }
 page(33,'用交點數出尖點與瓣點','phase-count',`<h2>用交點數出尖點與瓣點</h2>
  <div class="phase-legend"><span class="green">直線 β = kα</span><span><i class="phase-blue"></i>瓣點　β = α + 2dπ</span><span><i class="phase-pink"></i>尖點　β = α + (2d + 1)π</span></div>
  <div class="phase-pair">
-  <figure><figcaption>k = ${frac('3','5')}</figcaption>${phasePlot(1,2,'3',1)}</figure>
-  <figure><figcaption>k = ${frac('−3','5')}</figcaption>${phasePlot(2,8,'−3',2)}</figure>
+   ${phasePlot(1,2,'3',1)}
+   ${phasePlot(2,8,'−3',2)}
  </div>
  <div class="phase-rule"><span>橫軸 α = t，縱軸 β = kt。取 0 &lt; t ≤ 10π（起點與終點只算一次）。</span><strong data-step="3">k = p/q（最簡，k ≠ 0, ±1）時，尖點、瓣點各 ∣p − q∣ 個。</strong></div>
  <small>圖源：第 64 屆科展《奧秘包絡線》P14（β 為帶號半徑模型的參數角）</small>`)
@@ -194,7 +195,7 @@ lab(45,'partial','連到 2.5 倍，要釘半根釘子嗎？','k = '+frac('5','2'
 lab(46,'rational','兩端各走幾格，就能繞完？','先試 <b>2i</b> 連到 <em>5i</em>。|一般來說，k = p/q &gt; 0。<br><b>Q = R e(qt)</b>，<em>P = R e(pt)</em>|QX ∶ XP = q ∶ p|t 走一圈，兩端正好各轉 q、p 圈。')
 lab(47,'negative','三尖線，怎麼畫不出來？','k = −2，從第 i 點連到第 −2i 點。|理論上有 ∣−2 − 1∣ = 3 個尖點，<br>為什麼畫不出來？|套用前面的分點公式，發現⋯⋯<br>X = Q + '+frac('1','1 + k')+' (P − Q)|= Q − (P − Q) = <b>2Q − P</b>|從 P 走到 Q，再往前走一樣遠！')
 lab(48,'clip','線要繞在哪裡？','總不能把釘子釘在圓外吧？|內擺線最遠也只到<em>尖圓</em>。|把直線延長，找出它和尖圓的兩個交點。|釘在這兩點，中間繞一條線。|這時候，釘點已經不再等距了。<br>得靠程式算出每一根釘子的確切位置。')
-picture(48,'7 尖線實拍','seven-cusp-string.webp')
+page(48,'七尖線纏繞','printed-illusion','<h2>七尖線纏繞</h2><img src="assets/seven-cusp-string.webp" alt="七尖線的釘板纏線成品">')
 picture(49,'課程發想','s4.jpeg','從購物網站開始⋯⋯','','<img class="price" src="assets/s5.png" alt="耳環定價">'+reveal('<div class="memePhoto"><img src="assets/choice.jpg" alt="二選一"></div><div class="choices"><p><b>A</b>在購物網站<br>買一副耳環</p><p><b>B</b>自己算出<br>每一條線</p></div>'))
 picture(49,'模板與線材','s22.webp s24.jpeg','這一次，自己繞。')
 picture(49,'學生作品','s6.jpeg research31.png','猜猜看，這是幾倍？')

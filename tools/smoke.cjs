@@ -69,13 +69,16 @@ for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a 08b 09a','11a
  assert(sequence.join(' ').includes(group),group);
 }
 assert(slides.find(s=>s.className==='kit model-photo').innerHTML.includes('assets/effect.jpg'));
-for(const [name,path] of [['你也可以設計自己的變身立體','illusion-printed.webp'],['虛式「茈」實拍','purple-printed.webp'],['7 尖線實拍','seven-cusp-string.webp']]){
- assert(slides.find(s=>s.dataset.name===name).innerHTML.includes('assets/'+path))
+for(const [name,path] of [['你也可以設計自己的變身立體','illusion-printed.webp'],['列印成品','purple-printed.webp'],['七尖線纏繞','seven-cusp-string.webp']]){
+ const html=slides.find(s=>s.dataset.name===name).innerHTML;
+ assert(html.includes('assets/'+path));assert(html.includes('<h2>'+name+'</h2>'))
 }
 const phaseChart=slides.find(s=>s.className==='kit phase-count').innerHTML;
 assert.equal((phaseChart.match(/class="petal"/g)||[]).length,10);
 assert.equal((phaseChart.match(/class="cusp"/g)||[]).length,10);
 assert.equal((phaseChart.match(/data-step=/g)||[]).length,3);
+assert.equal((phaseChart.match(/class="phase-card"/g)||[]).length,2);
+assert.equal((phaseChart.match(/<\/div><\/div>\s*<div class="phase-result" data-step=/g)||[]).length,2);
 for(const name of ['phase-count-1.png','phase-count-2.png'])assert(phaseChart.includes('assets/'+name));
 for(const [,file] of index.matchAll(/(?:src|href|data-gif)="([^"]+)"/g))if(!file.startsWith('http'))assert(fs.statSync(file).size>0);
 for(let i=6;i<=52;i++)assert(slides.some(s=>+s.dataset.page===i))
