@@ -182,9 +182,10 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 .experiment[data-key="inverse"] .equations{top:158px;font-size:33px}
 .experiment[data-key="inverse"] .equations>div{margin-bottom:8px}
 .experiment[data-key="tangentProof"] .equations{font-size:34px}
-[data-key="tangent"] .equations{font-size:36px;top:163px}
-[data-key="tangent"] .equations>div{margin-bottom:24px}
-[data-key="tangent"] .fraction{font-size:1em;margin-top:8px}
+[data-key="tangent"] .equations{font-size:39px;top:183px}
+[data-key="tangent"] .equations>div{margin-bottom:30px}
+[data-key="tangent"] .fraction{font-size:1.1em;margin-bottom:14px}
+[data-key="tangent"].touching .approach,[data-key="tangent"]:not(.touching) :is(.contact,[data-step]){display:none}
 [data-key="tangent"] canvas:active{cursor:grabbing}
 .source{position:absolute;left:75px;bottom:30px;color:#35526b;font-size:22px}
 .source:hover,.quiz-reveal a:hover{text-decoration:underline}
@@ -236,9 +237,19 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 .quiz-reveal strong{font-size:63px;color:var(--blue)}
 .quiz-reveal a,.quiz-reveal span{font-size:24px;color:#3d5368}
 @media(prefers-reduced-motion:reduce){.model-photo.active img,.cup-end.active img,.quiz-reveal.seen{animation:none}.quiz-crop,.quiz-crop img{transition:none}}
-.arc-examples{display:grid;grid-template-columns:1fr 1fr;gap:54px;margin:28px 0 32px;text-align:center;font-size:36px}
-.arc-examples img{display:block;width:100%;height:425px;object-fit:contain;background:white;margin-bottom:18px}
-.arc-pair>[data-step]{text-align:center;color:var(--blue);font-size:39px}
+[data-key="ray"] h2{font-size:49px;line-height:1.28;letter-spacing:-.02em}
+[data-key="ray"] .equations{top:260px;font-size:39px}
+[data-key="ray"] .figure{top:171px;transform:scale(.9);transform-origin:top center}
+[data-key="squareCircle"] .equations{top:280px;font-size:42px}
+[data-key="squareCircle"] .equations>div{line-height:1.6}
+[data-key="squareCircle"] .equations>div:not(:first-child,.seen),
+[data-key="squareCircle"] .equations>div:has(~.seen){display:none}
+[data-key="squareCircle"] .equations strong{display:block;font:900 62px var(--type);color:#007961;margin-bottom:24px}
+[data-key="squareCircle"] .equations [data-step]:last-child{color:var(--ink);font-size:36px}
+[data-key="squareCircle"] .bench{bottom:127px}
+[data-key="squareCircle"] .bench[hidden],[data-key="squareCircle"] .bench div[hidden]{display:none}
+.trace-intersection label{width:100%}
+[data-key="squareCircle"]:has(.bench[hidden]) canvas{cursor:default}
 [data-key="cones"] .equations,[data-key="view"] .equations{font-size:33px;line-height:1.28}
 [data-key="view"] h2{font-size:56px}
 .bench .ratio-inputs{align-items:center;gap:24px;font:italic 32px var(--math)}

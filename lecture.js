@@ -48,7 +48,8 @@ function lab(p,key,title,lines,model='',link='',label='教材'){
  if(['match','bead','division','tangentProof','partial','rational','negative','clip'].includes(key))model='bead';
  if(model==='rotor'||key==='irr'){link='hcwhgap4';label='圓擺線'}
  if(model==='bead'||key==='next'){link='msmudz3s';label='弦族包絡線'}
- let s=page(p,title,'experiment',`<h2>${title}</h2><div class="equations">${lines.split('|').map((x,i)=>i?reveal(x,i):'<div>'+x+'</div>').join('')}</div>
+ const heading=key==='ray'?title.replace('，而大腦','，<br>而大腦'):title;
+ let s=page(p,title,'experiment',`<h2>${heading}</h2><div class="equations">${lines.split('|').map((x,i)=>i?reveal(x,i):'<div>'+x+'</div>').join('')}</div>
  <div class="bench" data-ui></div><div class="figure"><canvas width="1" height="1" aria-label="${title}"></canvas><div class="gg"></div></div>
  <div class="resources" data-ui>${model?`<button class="open">${model==='bead'?'GeoGebra 基礎模型':'GeoGebra'}</button><a href="models/${model}.ggb" download>下載 .ggb</a>`:''}${link?qr(link,label):''}</div>`);
  s.dataset.key=key;s.dataset.model=model;
@@ -67,10 +68,10 @@ lab(11,'dna','第二股螺旋在哪裡？','<b>e(t)</b>|<em>e(t + π)</em>|同�
 lab(11,'twist','Twisted DNA','<strong>沿圓移動座標框架</strong>R = (cos t, sin t, 0)<br>C = 4R，Z = (0, 0, 1)<br><b>P = C + R cos(nt) + Z sin(nt)</b>|<strong>沿新曲線移動座標框架</strong>u = P − C<br>w = P′ / ‖P′‖<br><b>f = u × w</b>|<strong>把兩條帶子連起來</strong><b>P = C + R cos(nt) + Z sin(nt)</b><br><em>Q = C − R cos(nt) − Z sin(nt)</em><br>連接同一個 t 的 P 和 Q。','Twist DNA-4pi')
 const frac=(n,d)=>`<span class="fraction"><span>${n}</span><span>${d}</span></span>`;
 lab(12,'tangent','來一點點微積分...',
- '沿著圓把 <em>Q</em> 拉近 <b>P</b>。<br>箭頭愈來愈短，方向呢？'+
- '|取弦的中點 M，則 OM ⊥ PQ。<br>兩個直角三角形，哪幾邊對應？'+
- '|由相似形可得<br>'+frac('<em>−Δx</em>','<em>y<sub>M</sub></em>')+' = '+frac('<b>Δy</b>','<b>x<sub>M</sub></b>')+' = '+frac('PQ','OM')+
- '|當 Q 趨近 P，M 也趨近 P(x, y)。<br>逆時針的瞬時方向為 (−y, x)。')
+ '<span class="approach">沿著圓拖曳 <em>Q</em>，讓它和 <b>P</b> 重合。<br>弦愈來愈短，方向呢？</span>'+
+ '<span class="contact">沿著圓逆時針走，<br>在 <b>P</b> 點會往哪個方向前進？<br>看看兩組相等的角。</span>'+
+ '|兩個直角三角形相似。<br><em>dx</em> 向左，<b>dy</b> 向上。'+
+ '|'+frac('<em>−dx</em>','<em>y</em>')+' = '+frac('<b>dy</b>','<b>x</b>')+'<br>切線方向為 (−y, x)。')
 lab(13,'frame','沿著路走，哪邊是上方？','<b>T</b>　前進的方向|<em>N</em>　轉彎的方向|B = T × N|讓圓環跟著這組座標走。')
 lab(14,'tube','一個參數還是兩個？','t　沿著路走|u　沿著圓環走|X = C(t) + r (N cos u + B sin u)','sweep','cdamygqr','各種曲面')
 lab(15,'wizard','Wizard’s hat','How to make it ?',"Wizard's hat",'zdxrbpgn','巫師帽')
@@ -131,11 +132,16 @@ movie(22,'五角形與星形','star-web','p27.jpeg')
 picture(22,'變身立體','p29.jpeg','這到底是甚麼幻術！？')
 picture(23,'不可能的窗戶','p31.jpeg','不可能的窗戶')
 lab(23,'ladder','不存在的梯子','','梯子','bp7wxgrv','梯子')
-lab(23,'ray','從窗戶到雙向錯視','從 A 看，移動 S，投影會變嗎？<br>S = (1 − p)A + p C|換到 B 看，能指定另一個形狀嗎？|線段對線段　→　線段對曲線|曲線對曲線也做得到嗎？')
-page(24,'三角形能變成整個圓嗎？','arc-pair',`<h2>三角形能變成整個圓嗎？</h2>
- <div class="arc-examples"><div><img src="assets/arc-gap.png" alt="內接三角形與缺口圓弧">為什麼左邊缺了一段？</div>
- ${reveal('<img src="assets/arc-full.png" alt="三角形與圓的最高、最低點分別等高">把三角形轉一轉、拉一拉')}</div>
- ${reveal('在同一條水平線上配對，兩圖的 y 範圍都要從 −1 到 1。',2)}`)
+lab(23,'ray','錯視的成因：在同一條線上的點都可以被看成同一點，而大腦會用過去經驗來解釋視覺',
+ '從 <b>A</b> 看，沿著視線移動 <em>S</em>。<br>能分辨出 S 和 C 的遠近嗎？|換到 <em>B</em> 看，兩點還會重疊嗎？|如果看到的輪廓一樣，<br>你會把它想成什麼形狀？')
+lab(24,'squareCircle','雙重錯視的作法',
+ '<b>從 A 看，是一個圓。</b>'+
+ '|把 A 連到圓周上每一點。<br>沿著<b>圓錐面</b>繞一圈，<br>從 A 看，輪廓還是圓。'+
+ '|<em>從 B 看，是一個正方形。</em>'+
+ '|把 B 連到正方形的四條邊。<br>沿著<em>角錐面</em>繞一圈，<br>從 B 看，輪廓還是正方形。'+
+ '|同一條曲線，<br>怎麼讓它從 <b>A 看像圓</b>，<br>從 <em>B 看又像正方形</em>？'+
+ '|<strong>化圓為方</strong>換個角度，看看這條空間曲線。'+
+ '|這條曲線同時在<b>圓錐面</b>和<em>角錐面</em>上。<br>從 A、B 各看一次，驗證你的猜想。')
 picture(25,'鏡中的杯口','mirror-objects.jpeg','方形的杯口，在鏡子裡變成了什麼？')
 lab(26,'cones','一邊是愛心，一邊是圓','<em>B 看愛心</em>　(f(t), g(t))<br>16 f(t) = −13 cos t + 5 cos 2t<br>　　　　 + 2 cos 3t + cos 4t<br>g(t) = sin³ t|<b>A 看圓</b>　(cos s, sin s)|兩眼等高，交點的 z 相同<br>⇒ 兩條視線用同一個 p。|交線上的點，從兩邊看各在哪裡？')
 movie(26,'錯視窗','window-web','p31.jpeg')

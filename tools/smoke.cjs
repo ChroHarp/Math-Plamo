@@ -111,22 +111,38 @@ async function testModels(){
   buttons=[];
   const motion=createLab(scene,0),fixed=labels.get('P');
   assert.deepEqual(buttons.map(b=>b.textContent),['重設 Q']);
-  canvas.onpointerdown(event(400,350));assert(!canvas.captured);
-  canvas.onpointerdown(event(400,68));assert.equal(canvas.captured,7);
-  canvas.onpointermove(event(644,209));
-  assert(labels.has('局部放大'));assert(!labels.has('M'));
-  assert.deepEqual(fixed,labels.get('P'));assert(labels.get('Q')[0]>640);
-  for(let step=1;step<=3;step++){
-   motion.step(step);assert(labels.has('M'));
-   for(const angle of [.53,.7,1.2,1.8]){
-    canvas.onpointermove(event(400+282*Math.cos(angle),350-282*Math.sin(angle)));
-    const [x,y]=labels.get('Q');
-    close(Math.hypot(x-410,y-323),282);
-    assert.deepEqual(fixed,labels.get('P'))
-   }
+  canvas.onpointerdown(event(350,400));assert(!canvas.captured);
+  canvas.onpointerdown(event(350,155));assert.equal(canvas.captured,7);
+  const moveTo=t=>{labels.clear();canvas.onpointermove(event(350+245*Math.cos(t),400-245*Math.sin(t)))};
+  moveTo(.71);assert(labels.has('Q')&&!labels.has('dx'));
+  for(let step=0;step<=2;step++){
+   motion.step(step);
+   moveTo(Math.PI/6);
+   for(const name of ['x','y','dx','dy'])assert(labels.has(name));
+   assert(!labels.has('Q')&&!labels.has('M'));assert.deepEqual(fixed,labels.get('P'));
+   moveTo(.9);assert(labels.has('Q')&&!labels.has('dy'));
+   const [x,y]=labels.get('Q');close(Math.hypot(x-359,y-372),245)
   }
-  buttons[0].onclick();close(labels.get('Q')[0],410);
+  buttons[0].onclick();close(labels.get('Q')[0],359);
   assert(!calls.includes('v'));motion.dispose();assert.equal(canvas.onpointermove,null);
+ }
+ // 24A: the same closed spatial path projects onto both complete outlines.
+ {
+  const {A,B,pair,imageFrom}=squareCircleGeometry();
+  const page=slides.find(s=>s.dataset.key==='squareCircle');
+  assert.equal((page.innerHTML.match(/data-step=/g)||[]).length,6);
+  for(let j=0;j<=1440;j++){
+   const t=j*Math.PI/720,{point,circle,square}=pair(t);
+   const a=imageFrom(A,point),b=imageFrom(B,point);
+   for(let k=0;k<2;k++){close(a[k],circle[k]);close(b[k],square[k])}
+   close(Math.hypot(...a),1);close(Math.abs(b[0])+Math.abs(b[1]),1);close(a[1],b[1]);
+   if(j%360===0)close(Math.hypot(a[0]-b[0],a[1]-b[1]),0)
+  }
+  const {lab,nodes}=fixture('squareCircle');
+  for(const n of [0,1,2,3,4,5,6,5,4,3,2,1,0]){
+   lab.step(n);assert.equal(nodes['.bench'].hidden,[0,2,4].includes(n))
+  }
+  lab.dispose()
  }
  for(const [key,names,initial] of [['ellipse','ab',[1,1]],['lissa','kh',[1,2]]]){
   const test=fixture(key),inputs=buttons.filter(b=>b.oninput);

@@ -56,6 +56,20 @@ function coneSection(a,c,d){
  return {H,n,balls,generator}
 }
 // Keep the iframe in its final parent. Moving a loaded iframe reloads its document.
+// Corresponding circle and inscribed-square points lie at the same height y.
+// Rays from A and B meet at the same parameter p, even when p exceeds 1.
+function squareCircleGeometry(){
+ const a=1.85,h=2.65,A=[-a,0,h],B=[a,0,h];
+ function pair(t){
+  const x=Math.cos(t),y=Math.sin(t),u=Math.sign(x)*(1-Math.abs(y));
+  const p=2*a/(2*a+x-u);
+  return {circle:[x,y,0],square:[u,y,0],point:[a+p*(u-a),p*y,h*(1-p)]}
+ }
+ function imageFrom([eyeX],[x,y,z]){
+  return [(h*x-eyeX*z)/(h-z),h*y/(h-z)]
+ }
+ return {A,B,pair,imageFrom}
+}
 const preparedModels=new WeakMap();
 const keepModel=section=>['purple','conicIntro'].includes(section.dataset.key);
 function releaseModel(section){
@@ -241,66 +255,67 @@ function createLab(section,initial){
   }
  }
  if(has('tangent')){
-  // Approach from the counterclockwise side so Δx < 0 and Δy > 0 throughout.
-  unit=282;
+  unit=245;ox=350;oy=400;
   const t=PI/6,p=V(t),home=PI/2;
-  let angle=home;
+  let angle=initial?t:home;
   row([['重設 Q',()=>angle=home]]);
   canvas.classList.add('drag');canvas.dataset.ui='';
-  canvas.setAttribute('aria-label','單位圓，沿圓弧拖曳橘色的 Q 點靠近 P');
+  canvas.setAttribute('aria-label','沿圓拖曳 Q 到 P，觀察切線向量與兩個相似三角形');
   function pointer(e){
    const rect=canvas.getBoundingClientRect();
    return [(e.clientX-rect.left)*800/rect.width-ox,oy-(e.clientY-rect.top)*710/rect.height]
   }
   canvas.onpointerdown=e=>{
    const [x,y]=pointer(e),[qx,qy]=V(angle,unit);
-   if(hypot(x-qx,y-qy)<42)canvas.setPointerCapture(e.pointerId)
+   if(hypot(x-qx,y-qy)<44)canvas.setPointerCapture(e.pointerId)
   };
   canvas.onpointermove=e=>{
    if(!canvas.hasPointerCapture(e.pointerId))return;
    const [x,y]=pointer(e);
    if(hypot(x,y)<20)return;
-   angle=max(t+.035,min(t+1.3,atan2(y,x)));
+   const target=atan2(y,x);
+   angle=target<=t+.065?t:min(t+1.3,target);
    render()
   };
+  stepChange=n=>{angle=n?t:home};
+  function arcMark(center,start,end,r,color,double=false){
+   for(const radius of double?[r,r+.025]:[r])
+    curve(a=>add(center,V(a,radius)),end,color,3,32,start)
+  }
+  function label(name,at,dx,dy,color){
+   const [x,y]=project(at);text(name,x+dx,y+dy,color,33)
+  }
   draw=()=>{
-   const q=V(angle),m=lerp(p,q,.5),delta=sub(q,p),length=hypot(...delta);
-   const pixels=unit*length,dir=mul(delta,1/length);
-   axes();circle(O,1,ink,3);line([O,p],grey,2,[7,7]);
-   dot(O,ink,'O',5,-20,30);
-   if(step){
-    const foot=[m[0],0],corner=[p[0],q[1]];
-    line([O,foot,m,O],ink,2,[],'#105bc310');
-    line([O,foot],blue,5);line([foot,m],orange,5);
-    function component(label,x,y,c){
-     text(label,x,y,c,32);text('M',x+19,y+7,c,19)
+   const contact=angle===t,q=V(angle);
+   section.classList.toggle('touching',contact);
+   axes();circle(O,1,grey,3);
+   if(!contact){
+    line([O,p],ink,3);line([O,q],grey,2,[6,6]);
+    const length=hypot(...sub(q,p)),d=mul(sub(q,p),1/length);
+    const size=min(.103,length*.60),base=sub(q,mul(d,size)),wing=mul([d[1],-d[0]],size*.42);
+    line([p,q],ink,5);line([q,add(base,wing),sub(base,wing),q],ink,1,[],ink);
+    circle(q,.075,orange,2,'#d64b0a16');dot(q,orange,'Q',min(8,length*unit/5),9,-28)
+   }else{
+    // Draw the limiting direction at P. PQ itself is zero at coincidence.
+    const [x,y]=p,F=[x,0],tip=add(p,mul([-y,x],.91)),K=[x,tip[1]];
+    line([O,F,p,O],ink,3,[],'#105bc311');
+    line([p,K,tip,p],ink,3,[],'#d64b0a0e');
+    line([O,F],blue,5);line([F,p],orange,5);
+    line([p,K],blue,5);line([K,tip],orange,5);
+    label('x',lerp(O,F,.5),0,37,blue);label('y',lerp(F,p,.5),-24,9,orange);
+    label('dx',lerp(K,tip,.5),0,-15,orange);label('dy',lerp(p,K,.5),34,8,blue);
+    for(const [vertex,s] of [[F,1],[K,-1]]){
+     line([add(vertex,[-.06,0]),add(vertex,[-.06,.06*s]),add(vertex,[0,.06*s])],ink,2)
     }
-    component('x',ox+unit*m[0]/2-8,oy+32,blue);
-    component('y',ox+unit*m[0]+18,oy-unit*m[1]/2+9,orange);
-    line([p,corner],blue,3,[6,5]);line([corner,q],orange,3,[6,5]);
-    const r=min(.048,length*.19),a=sub(m,mul(m,r/hypot(...m))),b=mul(dir,r);
-    line([a,add(a,b),add(m,b)],ink,2);
+    // OP and the tangent are perpendicular. Mark the two acute angle pairs.
+    arcMark(O,0,t,.24,green);arcMark(p,PI/2,PI/2+t,.24,green);
+    arcMark(p,PI+t,1.5*PI,.133,violet,true);arcMark(tip,t-PI/2,0,.133,violet,true);
+    const a=mul(p,-.082),b=mul([-y,x],.082);
+    line([add(p,a),add(add(p,a),b),add(p,b)],ink,2);
+    arrow(p,tip,ink,'',6);
+    circle(p,.074,orange,3)
    }
-   // Keep a detail of the same chord readable when the endpoints nearly coincide.
-   if(step||pixels<85){
-    const left=[.11,-.34],right=sub(left,mul(dir,.52)),elbow=[right[0],left[1]];
-    if(step){
-     line([left,elbow,right,left],ink,3,[],'#105bc30d');
-     line([left,elbow],orange,5);line([elbow,right],blue,5);
-     text('−Δx',ox+unit*(left[0]+right[0])/2,oy+80,orange);
-     text('Δy',ox+unit*right[0]+31,oy-unit*(left[1]+right[1])/2+9,blue)
-    }else arrow(right,left,ink);
-    text('Q',ox+unit*left[0]-18,oy+105,orange);text('P',ox+unit*right[0]+8,oy-unit*right[1]+28,blue);
-    text(step?'分量示意':'局部放大',ox-117,oy+151,ink,26);
-   }
-   const size=min(1,pixels/48);
-   line([p,q],ink,2+4*size);
-   const base=sub(q,mul(dir,.071*size)),wing=mul(m,.032*size/hypot(...m));
-   line([q,add(base,wing),sub(base,wing),q],ink,1,[],ink);
-   if(step)dot(m,ink,'M',pixels>55?5:2,pixels<95?-42:0,pixels<95?3:-21);
-   dot(p,blue,'P',min(9,pixels*.25),23,20);
-   circle(q,.063,orange,2,'#d64b0a16');
-   dot(q,orange,'Q',min(9,pixels*.27),10,-27)
+   dot(O,ink,'O',5,-21,31);dot(p,blue,'P',9,29,6)
   }
  }
  if(has('ellipse','lissa','curves','lerp','race','speed')){
@@ -779,6 +794,91 @@ function createLab(section,initial){
   }
  }
 
+ if(has('squareCircle')){
+  const {A,B,pair,imageFrom}=squareCircleGeometry();
+  const points=samples(pair,320),rimA=points.map(p=>p.circle),rimB=points.map(p=>p.square);
+  const intersection=points.map(p=>p.point);
+  const loops=[rimA,rimB].map((rim,i)=>rim.map((p,k)=>lerp(i?B:A,p,.69+.09*sin(3*tau*k/320))));
+  let focus=0,probe=.1;
+  const changeEye=i=>{
+   focus=i;select(i);glide(yaw,pitch,i?1:0,i?(i===1?A:B)[0]:eyeX)
+  };
+  const select=choices(['自由視角','從 A 看','從 B 看'],changeEye);
+  const controls=bench.firstElementChild;
+  const track=node('div');track.className='trace-intersection';
+  range('沿交線移動',0,1,.001,probe,n=>probe=n,n=>Math.round(360*n)+'°',track);
+  spin();
+  const rotate=canvas.onpointerdown;
+  canvas.onpointerdown=e=>{
+   if(bench.hidden)return;
+   if(eyeMix||focus){stopCamera();focus=eyeMix=0;select(0);render()}
+   rotate(e)
+  };
+  stepChange=()=>{
+   stopCamera();focus=eyeMix=0;select(0);
+   bench.hidden=[0,2,4].includes(step);track.hidden=step!==6;
+   if(bench.hidden)delete canvas.dataset.ui;else canvas.dataset.ui='';
+   if(controls){
+    controls.children[1].hidden=step===3;
+    controls.children[2].hidden=step===1
+   }
+   view(step===5?-.74:-.27,step===5?.44:.64)
+  };
+  stepChange();
+  draw=()=>{
+   if([0,2,4].includes(step)){
+    unit=step===4?156:252;oy=345;
+    for(const [i,rim] of [rimA,rimB].entries()){
+     if(step!==4&&step!==i*2)continue;
+     ox=step===4?203+394*i:400;
+     const c=i?orange:blue;
+     line(rim.map(([x,y])=>[x,y]),c,7,[],c+'0c');
+     if(step===4)text(i?'從 B 看':'從 A 看',ox,575,c,34)
+    }
+    return
+   }
+   ox=400;oy=350;unit=290;
+   if(step!==5){
+    // Fit both apex labels and the extended rims even when the model is tilted.
+    const heights=[A,B].map(p=>(oy-project(p)[1])/unit);
+    const top=max(...heights,abs(sin(pitch))),bottom=min(...heights,-abs(sin(pitch)));
+    unit=min(169,520/(top-bottom+.53));
+    oy=364+unit*(top+bottom)/2
+   }
+   // Interpolate in homogeneous coordinates. Both eyes see the same spatial loop.
+   function flat(p){
+    const mix=eyeMix*(A[2]-p[2])/A[2],w=1-eyeMix+mix;
+    const [x,y]=imageFrom([eyeX],p),[sx,sy]=project(p);
+    return [((sx-ox)*(1-eyeMix)+mix*248*x)/(unit*w),
+      ((oy-sy)*(1-eyeMix)+mix*(oy-350+248*y))/(unit*w)]
+   }
+   const showA=step===1||step===6,showB=step===3||step===6;
+   function cone(eye,rim,c,name){
+    const ext=step===6?1.16:1;
+    const edge=rim.map(p=>lerp(eye,p,ext));
+    for(let i=0;i<320;i+=8){
+     line([eye,edge[i],edge[i+8],eye],c+'24',1,[],c+'0c')
+    }
+    if(eye===B)for(let i=0;i<320;i+=80)line([eye,edge[i]],c,3);
+    line(rim,c,4);if(ext>1)line(edge,c+'80',1.5);
+    dot(eye,c,name,10,0,-22)
+   }
+   ctx.globalAlpha=1-eyeMix;
+   if(showA)cone(A,rimA,blue,'A');
+   if(showB)cone(B,rimB,orange,'B');
+   const mark=pair(tau*probe);
+   if(step===6){
+    for(const [eye,c] of [[A,blue],[B,orange]])
+     line([eye,lerp(eye,mark.point,1.13)],c,3,[10,6])
+   }
+   ctx.globalAlpha=1;
+   const shape=step===1?loops[0]:step===3?loops[1]:intersection;
+   const outline=shape.map(flat);
+   line(outline,'#fffdf7',12);line(outline,step<5?ink:green,7);
+   if(step===6)dot(flat(mark.point),ink,'',11);
+   if(eyeMix>.95)text(eyeX<0?'從 A 看':'從 B 看',400,55,eyeX<0?blue:orange,33)
+  }
+ }
  if(has('helix','dna','frame','tube','saddle','factor','ruled','cones','ray','view')){
   spin();let rise=.16,u=.4,v=-.5,mode=0,eye=0,hide=false,h=6,r=.9,angle=.6;
   unit=161;
@@ -844,7 +944,7 @@ function createLab(section,initial){
      const c=X(.9);
      line([A,lerp(A,c,1.6)],ink);
      ctx.globalAlpha=1;
-     dot(flat(c),blue,'C');dot(flat(lerp(A,c,r)),orange,'S');
+     dot(flat(c),blue,'C',11,-24,28);dot(flat(lerp(A,c,r)),orange,'S',7,21,-17);
     }else{
      ctx.globalAlpha=step>=2||hide||has('view')?1:eyeMix;
      if(ctx.globalAlpha>0){
