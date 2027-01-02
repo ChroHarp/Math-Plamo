@@ -1,33 +1,14 @@
 "use strict";
-const $=id=>document.getElementById(id), deck=$("deck"), slides=[...deck.querySelectorAll("section")];
+const $=id=>document.getElementById(id), deck=$("deck");
 const nav=deck.querySelector("nav"), menu=$("menu");
 const steps=s=>s.querySelectorAll("[data-step]").length;
-const code=s=>String(s.dataset.page).padStart(2,"0");
-const ids=slides.map((s,i)=>code(s)+String.fromCharCode(97+slides.slice(0,i).filter(v=>code(v)===code(s)).length));
-// Keep original fragment IDs and speaker references when changing playback order.
-function placeAfter(anchor,...moving){
-  let previous=anchor;
-  for(const id of moving){
-    const from=ids.indexOf(id);
-    if(from<0||!ids.includes(previous))throw Error('Unknown slide '+id+' or '+previous);
-    const [slide]=slides.splice(from,1);
-    ids.splice(from,1);
-    const at=ids.indexOf(previous)+1;
-    slides[at-1].after(slide);
-    slides.splice(at,0,slide);
-    ids.splice(at,0,id);
-    previous=id;
-  }
-}
-placeAfter('02a','03b');
-placeAfter('03c','18h');
-placeAfter('07a','06c');
-placeAfter('21b','12a','13a','14a','11b');
-placeAfter('18b','18a','18i');
-placeAfter('18g','18j');
-placeAfter('16a','15a');
-placeAfter('23a','26b');
-placeAfter('26c','25a');
+const pagePlan=buildPagePlan([...deck.querySelectorAll("section")]);
+const {slides,ids,legacyIds}=pagePlan;
+(deck.querySelector("#scan")||nav).before(...slides);
+slides.forEach((s,i)=>{
+  s.dataset.slideId=ids[i];
+  s.dataset.legacyId=legacyIds[i];
+});
 let index=0,step=0,timer;
 // 05A preserves the original wrapping and inline emphasis while revealing text.
 const typed={slide:deck.querySelector("[data-typewriter]"),chars:[],count:0,frame:0};
@@ -80,22 +61,32 @@ resize();window.addEventListener("resize",resize);
 slides.forEach((s,i)=>{
   const link=document.createElement("button");
   link.innerHTML="<b>"+ids[i].toUpperCase()+"</b>"+s.dataset.name;
-  link.onclick=()=>show(i);$("links").append(link);
+  link.dataset.slideId=ids[i];link.onclick=()=>show(i);$("links").append(link);
 });
 const loading=$("loading");
 const warmButton=$("warmModels");
+const warmKeys=["conicIntro","purple"];
+const warmLabels=warmKeys.map(key=>ids[slides.findIndex(s=>s.dataset.key===key)].toUpperCase());
+const warmNames=warmLabels.join("、");
+$("preloadLabels").textContent=warmNames;
+warmButton.textContent="載入 "+warmNames;
+deck.querySelectorAll("[data-jump]").forEach(b=>{
+  const target=ids.indexOf(b.dataset.jump);
+  if(target<0)throw Error("Unknown destination: "+b.dataset.jump);
+  b.onclick=()=>{location.hash=pageHash(ids[target])};
+});
 warmButton.onclick=async(onReady)=>{
   if(warmButton.disabled)return;
   warmButton.disabled=true;
-  warmButton.textContent="正在載入 04A、18G";
+  warmButton.textContent="正在載入 "+warmNames;
   const failed=[];
-  await Promise.all(["conicIntro","purple"].map(async key=>{
+  await Promise.all(warmKeys.map(async key=>{
     const i=slides.findIndex(s=>s.dataset.key===key),label=ids[i].toUpperCase();
     if(!await prepareModel(slides[i]))failed.push(label);
     if(typeof onReady==="function")onReady(label);
   }));
   warmButton.disabled=!failed.length;
-  warmButton.textContent=failed.length?"重新載入 "+failed.join("、"):"04A、18G 已就緒";
+  warmButton.textContent=failed.length?"重新載入 "+failed.join("、"):warmNames+" 已就緒";
 };
 async function boot(){
   deck.inert=true;
@@ -107,7 +98,7 @@ async function boot(){
   $("modelChoice").hidden=true;
   $("loadProgress").hidden=false;
   const bar=loading.querySelector("progress"),status=loading.querySelector('[role="status"]');
-  const skip=$("skipModels"),pending=new Set(preload?["04A","18G"]:[]);
+  const skip=$("skipModels"),pending=new Set(preload?warmLabels:[]);
   bar.max=1+pending.size;
   const done=label=>{
     pending.delete(label);
@@ -140,7 +131,7 @@ function show(i,n=0){
     s.querySelectorAll("[data-step]").forEach(el=>el.classList.toggle("seen",j===i&&+el.dataset.step<=step));
   });
   $("folio").textContent=ids[i].toUpperCase()+(steps(slides[i])?" · "+(step+1)+"/"+(steps(slides[i])+1):"");
-  history.replaceState(null,"","#"+ids[i]+(step?"-"+step:""));
+  history.replaceState(null,"",pageHash(ids[i],step));
 
   if(entering&&slides[i].matches(".bio"))window.renderWordCloud?.();
   if(entering&&slides[i]===typed.slide)startTyping();
@@ -153,9 +144,8 @@ function show(i,n=0){
   if(slides[i].matches(".blank")) initApplet("blank");
 }
 function readHash(){
-  let [id,k]=location.hash.slice(1).toLowerCase().split("-");
-  if(id==="19b"||id==="19c")id="20a";
-  show(Math.max(0,ids.indexOf(id)),Number(k)||0);
+  const target=resolvePageHash(pagePlan,location.hash);
+  show(target.index,target.step);
 }
 function advance(){
   if(slides[index]===typed.slide&&typed.frame){finishTyping();return}
@@ -170,7 +160,7 @@ function toggleMenu(){
   if(!menu.hidden)$("links").children[index].scrollIntoView({block:"center"});
 }
 function toggleCue(){
-  const panel=$("cue"),note=slideCues[ids[index]]||cues[slides[index].dataset.page];
+  const panel=$("cue"),note=slideCues[legacyIds[index]]||cues[slides[index].dataset.page];
   panel.querySelector("b").textContent=ids[index].toUpperCase()+"　"+note.t+" 分";
   panel.querySelector("p").textContent=note.n;
   panel.hidden=!panel.hidden;
@@ -205,7 +195,7 @@ document.addEventListener("keydown",event=>{
   else if(key==="home")show(0);
   else if(key==="end")show(slides.length-1);
   else if(key==="f")full();
-  else if(/^[1-6]$/.test(key))show(slides.findIndex(s=>s.dataset.page===key));
+  else if(/^[1-6]$/.test(key))show(ids.findIndex(id=>parseInt(id,10)===+key));
   else return;
   event.preventDefault();
 });
@@ -350,5 +340,5 @@ async function initApplet(name,retry=false){
 $("openBlank").onclick=()=>initApplet("blank",true);
 $("openCircle").onclick=()=>initApplet("circle",true);
 clearSketch();at(45);
-if(!location.hash||/^#01a(?:-|$)/i.test(location.hash))boot();
+if(!location.hash||/^#p?01a(?:-|$)/i.test(location.hash))boot();
 else{loading.remove();readHash()}

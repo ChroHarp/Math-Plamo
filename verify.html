@@ -1,11 +1,11 @@
-<!doctype html><meta charset=utf-8><pre id="log">Testing</pre><iframe width=1600 height=900 src="index.html"></iframe><script>
+<!doctype html><meta charset=utf-8><pre id="log">Testing</pre><iframe width=1600 height=900 src="index.html#p01b"></iframe><script>
 const frame=document.querySelector('iframe'), log=document.getElementById('log');
 frame.onload=async()=>{
 const w=frame.contentWindow,d=w.document,slides=[...d.querySelectorAll('section')];let steps=0,issues=[],actions=0;
 w.addEventListener('error',e=>issues.push(e.message));
 for(const [i,s] of slides.entries()){
 try{
-const id=s.dataset.page+' '+s.dataset.name;
+const id=s.dataset.slideId.toUpperCase()+' '+s.dataset.name;
 for(let n=0;n<=s.querySelectorAll('[data-step]').length;n++){
 w.show(i,n);steps++;
 if(!s.matches('.active'))issues.push('missing '+id);

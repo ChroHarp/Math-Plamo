@@ -54,20 +54,43 @@ for(const [i,name] of ['beam','star-web','window-web'].entries()){
  assert(moov>0&&mdat>0&&data.includes('avc1'),path);
  if(name.endsWith('-web'))assert(moov<mdat,'Expected fast start: '+path);
 }
-const ids=new Set(),used={};
-const pages=[...Array.from(index.matchAll(/<section data-page="(\d+)"/g),m=>+m[1]),...slides.map(s=>s.dataset.page)];
-for(let p of pages){
- ids.add(String(p).padStart(2,'0')+String.fromCharCode(97+(used[p]||0)));used[p]=(used[p]||0)+1
+// Page renumbering must preserve the exact lecture order and note bindings.
+const {pageGroups,buildPagePlan,pageHash,resolvePageHash}=require('../page-order.js');
+const staticSlides=[...index.matchAll(/<section data-page="(\d+)" data-name="([^"]+)"/g)].map(([,page,name])=>({dataset:{page,name}}));
+const plan=buildPagePlan([...staticSlides,...slides]);
+const {ids,legacyIds}=plan;
+const expected='01a 01b 02a 03b 02b 03a 03c 18h 04a 04b 05a 05b 05c 05d 06a 06b 07a 06c 08a 08b 09a 10a 11a 15b 16a 15a 17a 17b 17c 17d 17e 18b 18a 18i 18c 18d 18e 18f 18g 18j 19a 20a 21a 21b 12a 13a 14a 11b 22a 22b 22c 23a 26b 23b 23c 24a 26a 26c 25a 27a 28a 28b 29a 29b 30a 31a 32a 33a 33b 34a 35a 35b 35c 36a 37a 38a 38b 39a 40a 41a 42a 43a 44a 44b 44c 45a 46a 47a 48a 48b 49a 49b 49c 49d 49e 50a 50b 51a 51b 51c 51d 52a';
+assert.equal(legacyIds.join(' '),expected,'Lecture order changed');
+assert.equal(pageGroups.length,52);assert.equal(ids.length,102);
+assert.equal(new Set(ids).size,102);assert.deepEqual(ids,[...ids].sort());
+const notes=vm.runInThisContext('({cues,slideCues})');
+for(const [i,id] of ids.entries()){
+ const old=legacyIds[i],slide=plan.slides[i];
+ if(i>=ids.indexOf('27a'))assert.equal(id,old,'Post-break numbering changed');
+ assert.deepEqual(resolvePageHash(plan,pageHash(id,3)),{index:i,step:3});
+ assert.deepEqual(resolvePageHash(plan,'#'+old+'-2'),{index:i,step:2});
+ const cue=notes.slideCues[old]||notes.cues[slide.dataset.page];
+ assert(cue&&cue.t&&cue.n,'Missing speaker note: '+id);
 }
-for(const s of slides)for(const [,id] of s.innerHTML.matchAll(/data-jump="([^"]+)"/g))assert(ids.has(id),id);
-const orderCode=fs.readFileSync('deck.js','utf8');
-const sequence=[...ids],sections=sequence.map(id=>({id,after(){}}));
-vm.runInNewContext(orderCode.slice(orderCode.indexOf('function placeAfter'),orderCode.indexOf('let index=')),{slides:sections,ids:sequence});
-assert.deepEqual(sequence,sections.map(s=>s.id));
-assert.equal(new Set(sequence).size,102);
-for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a 08b 09a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','29a 29b 30a','24a 26a 26c 25a 27a','43a 44a 44b 44c 45a','21a 21b 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a','18g 18j','33a 33b 34a','48a 48b 49a']){
- assert(sequence.join(' ').includes(group),group);
+for(const old of ['19b','19c'])assert.equal(resolvePageHash(plan,'#'+old).index,ids.indexOf('20a'));
+assert.equal(ids[legacyIds.indexOf('18g')],'18b');
+assert.equal(ids[legacyIds.indexOf('23b')],'23f');
+assert.equal(ids[legacyIds.indexOf('26c')],'25b');
+assert.equal(ids[legacyIds.indexOf('25a')],'26a');
+const jumpNames={'21a':'直尺能貼平這片洋芋片嗎？','26a':'你也可以設計自己的變身立體','51d':'保持熱情','28b':'如果半徑不一樣呢？','42a':'切點在弦的哪裡？','49d':'筆尖一定要在輪子邊上嗎？','50a':'三個待驗證的問題'};
+for(const s of slides)for(const [,id] of s.innerHTML.matchAll(/data-jump="([^"]+)"/g)){
+ assert(ids.includes(id),id);
+ assert.equal(plan.slides[ids.indexOf(id)].dataset.name,jumpNames[id],id);
 }
+const indexRows=['# 數學普拉模 — 最新頁碼索引','',
+ '52 個主題、102 張畫面。依實際播放順序編號，中場休息（27A）之後維持原編號。','',
+ '新版網址使用 `index.html#p18b`（例如 18B），逐步揭曉可加 `-2`。舊版網址如 `index.html#18g` 仍會到達原本的畫面。','',
+ '| 新編號 | 畫面名稱 | 舊編號 |','| --- | --- | --- |'];
+for(const [i,id] of ids.entries())indexRows.push('| '+id.toUpperCase()+' | '+plan.slides[i].dataset.name.replace(/\|/g,'／')+' | '+legacyIds[i].toUpperCase()+' |');
+const pageIndex=indexRows.join('\n')+'\n';
+if(process.argv.includes('--write-page-index'))fs.writeFileSync('PAGE-INDEX.md',pageIndex);
+else assert.equal(fs.readFileSync('PAGE-INDEX.md','utf8').replace(/\r\n/g,'\n'),pageIndex,'Update page index: node tools/smoke.cjs --write-page-index');
+console.log('All 102 page codes, legacy links, jump targets and speaker-note bindings passed.');
 assert(slides.find(s=>s.className==='kit model-photo').innerHTML.includes('assets/effect.jpg'));
 for(const [name,path] of [['你也可以設計自己的變身立體','illusion-printed.webp'],['列印成品','purple-printed.webp'],['七尖線纏繞','seven-cusp-string.webp']]){
  const html=slides.find(s=>s.dataset.name===name).innerHTML;
@@ -104,7 +127,7 @@ async function testModels(){
   section.querySelector=k=>nodes[k]??=item(k);
   return {lab:createLab(section,0),nodes,model:section.dataset.model}
  };
- // 12A uses a pointer in scaled slide coordinates. Only Q moves, even after reveals.
+ // 22A uses a pointer in scaled slide coordinates. Only Q moves, even after reveals.
  {
   const labels=new Map(),calls=[],strokes=[];
   const tangent=slides.find(s=>s.dataset.key==='tangent');
@@ -492,7 +515,7 @@ async function testModels(){
  assert.equal(offlineLadder.nodes['.open'].disabled,false);
  assert(offlineLadder.nodes['.equations'].textContent.includes('無法載入'));
  offlineLadder.lab.dispose();
- console.log('23B native ladder auto-load, reset and offline cleanup passed (mock API).');
+ console.log('23F native ladder auto-load, reset and offline cleanup passed (mock API).');
  const deckCode=fs.readFileSync('deck.js','utf8');
  {
   const nodes={},apps={blank:{},circle:{}},views=[];
@@ -509,7 +532,7 @@ async function testModels(){
    {apps,$,deploy,setTimeout,clearTimeout,G1_BASE64:'mock'});
   await run('blank');$('clear').onclick();await run('circle');
   assert.deepEqual(views,[['AG',true],'AG',true,'reset','AG',true,['G',false],'G',false]);
-  console.log('04B algebra and input on load/reset, 06A graphics only (mock API), 12A Q drag passed.')
+  console.log('04B algebra and input on load/reset, 06A graphics only (mock API), 22A Q drag passed.')
  }
  let loads=0,finish=[],layer;
  assert.deepEqual(Buffer.from(bundles['Hollow-Purple-v3'],'base64'),fs.readFileSync('models/Hollow-Purple-v3.ggb'));
@@ -520,7 +543,8 @@ async function testModels(){
  });
  const warmButton={};
  vm.runInNewContext(deckCode.slice(deckCode.indexOf('const warmButton='),deckCode.indexOf('function show(')),{
-  slides:targets,ids:['04a','18g'],prepareModel,$:()=>warmButton,window:{requestIdleCallback:fn=>fn()}
+  slides:targets,ids:['04a','18b'],prepareModel,$:()=>warmButton,
+  deck:{querySelectorAll:()=>[]},window:{requestIdleCallback:fn=>fn()}
  });
  global.deploy=async()=>class{
   constructor(opts){this.opts=opts;loads++}
@@ -531,7 +555,7 @@ async function testModels(){
  const ready=warmButton.onclick();await tick();assert.equal(loads,2);
  const early=createLab(targets[1],0);early.dispose();finish[1]();await tick();
  assert.equal(loads,2);finish[0]();await ready;
- assert.equal(warmButton.textContent,'04A、18G 已就緒');
+ assert.equal(warmButton.textContent,'04A、18B 已就緒');
  for(let i=0;i<10;i++){
   for(const target of targets){
    buttons=[];

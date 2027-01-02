@@ -140,7 +140,7 @@ page(26,'兩個錐面在哪裡相交？','cone-proof',`<h2>兩個錐面在哪裡
  <p data-step="1">令 y 相等，sin s = g(t) = sin<sup>3</sup> t，因此 s<sub>1</sub> = arcsin g(t)，s<sub>2</sub> = π − s<sub>1</sub>。</p>
  <p data-step="2">令 x 相等，−a(1 − p) + p cos s = a(1 − p) + p f(t)。</p>
  <p data-step="3">解得　p = ${frac('2a','2a + cos s − f(t)')}　。將兩組 (s, p) 分別代回圓錐面，就得到兩支交線。</p>`)
-page(27,'中場休息','rest',`<h2>中場休息</h2><div class="clock">10:00</div><p>歡迎同學到前面來參觀模型！</p><div data-ui><button data-jump="21a">馬鞍面 ↗</button>　<button data-jump="25a">變身立體 ↗</button></div>${qr()}<img class="cycle" alt="作品輪播" src="assets/p29.jpeg">`)
+page(27,'中場休息','rest',`<h2>中場休息</h2><div class="clock">10:00</div><p>歡迎同學到前面來參觀模型！</p><div data-ui><button data-jump="21a">馬鞍面 ↗</button>　<button data-jump="26a">變身立體 ↗</button></div>${qr()}<img class="cycle" alt="作品輪播" src="assets/p29.jpeg">`)
 lab(28,'coin','外面那枚硬幣轉了幾圈？','兩枚半徑都是 r，沿外側滾一圈，不打滑。|圓心走的圓，半徑是 <b>2r</b>。|自轉圈數　'+frac('2π · 2r','2πr')+' = <em>2</em>|在硬幣邊上點一點，它走哪條路？|公轉一圈，自轉 k 圈。這裡 <b>k = 2</b>。')
 lab(28,'sum','如果半徑不一樣呢？','圓心走的圓，半徑算作 1。|動圓半徑 a，繞一圈自轉幾圈？|k = '+frac('2π','2πa')+' = '+frac('1','a')+'，　a = '+frac('1','k')+'|C<sub>k</sub>(t) = <b>e(t)</b> + <em>'+frac('1','k')+' e(kt)</em>')
 lab(29,'cusp','尖點在哪兒？瓣點呢？','把筆尖離原點最遠、最近的地方找出來。|兩支位置向量<b>同向</b>，到最外圈。<br>兩支位置向量<em>反向</em>，到最內圈。|看它接下來怎麼走。<br><b>平滑通過：瓣點（Vertex）</b><br><em>停下再折回：尖點（Cusp）</em>')
@@ -242,7 +242,6 @@ picture(51,'網路資源．關於鋼普拉','p109.png','網路資源　關於鋼
 for(const [i,f,t] of [[6,110,'I Am Iron man'],[7,112,'']])picture(51,t||'原音效','p'+f+'.webp',t,'',`<audio data-ui controls preload="none" src="assets/end${i}.mp3"></audio>`)
 page(51,'保持熱情','finale','<div>保持熱情，<br>持續前進，<br><strong>享受學習。</strong></div><img src="assets/math-robot.webp" alt="數學機器人">')
 page(52,'你想改哪一條規則？','qa',`<h2>你想改哪一條規則？</h2><div data-ui><button data-jump="28b">兩支箭頭</button><button data-jump="42a">弦上的切點</button><button data-jump="49d">旋輪線</button><button data-jump="50a">下一題</button></div><article>${qr()}${qr('gm7dxw56','雙向錯視')}${qr('zeGMQDWr','圓錐截痕')}${qr('hy69dxfn','分點圓')}</article>`)
-document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.jump});
 const zoom=document.createElement('aside');
 zoom.id='scan';zoom.hidden=true;zoom.dataset.ui='';
 before.before(zoom);
