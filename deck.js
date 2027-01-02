@@ -27,6 +27,7 @@ placeAfter('18b','18a','18i');
 placeAfter('18g','18j');
 placeAfter('16a','15a');
 placeAfter('23a','26b');
+placeAfter('26c','25a');
 let index=0,step=0,timer;
 // 05A preserves the original wrapping and inline emphasis while revealing text.
 const typed={slide:deck.querySelector("[data-typewriter]"),chars:[],count:0,frame:0};

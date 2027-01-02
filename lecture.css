@@ -181,7 +181,6 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 .experiment:is([data-page="28"],[data-page="29"],[data-page="30"],[data-page="31"],[data-page="32"],[data-page="33"],[data-page="42"],[data-page="43"],[data-page="44"],[data-page="45"],[data-page="46"],[data-page="47"],[data-page="48"]) .equations{font-size:36px;top:175px}
 .experiment[data-key="inverse"] .equations{top:158px;font-size:33px}
 .experiment[data-key="inverse"] .equations>div{margin-bottom:8px}
-.experiment[data-key="tangentProof"] .equations{font-size:34px}
 [data-key="tangent"] .equations{font-size:39px;top:183px}
 [data-key="tangent"] .equations>div{margin-bottom:30px}
 [data-key="tangent"] .fraction{font-size:1.1em;margin-bottom:14px}
@@ -302,9 +301,6 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 [data-key="inverse"] .equations .inverse-card b,[data-key="inverse"] .equations .inverse-card em{font:700 28px var(--type)}
 [data-key="inverse"] .equations small{font:500 28px var(--math)}
 [data-key="inverse"] .bench{gap:8px}
-[data-key="tangentProof"] .equations{top:160px;font-size:31px;line-height:1.24}
-[data-key="tangentProof"] .equations>div{margin-bottom:10px;line-height:1.27}
-[data-key="tangentProof"] .bench{gap:8px}
 
 .arena figure{position:absolute;left:74px;top:180px;width:918px;text-align:center}
 .arena img{display:block;width:100%;height:auto}
@@ -327,9 +323,15 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 .cone-pair>div+div{border-color:var(--orange)}
 .cone-pair strong,.cone-proof p:last-child{color:var(--blue)}
 .cone-pair>div+div strong{color:var(--orange)}
-[data-key="tangentProof"] .equations>div{margin-bottom:23px}
-[data-key="tangentProof"] .fraction{font-size:1em}
 
 .cone-proof .heart-def{font-size:30px;color:#495b70}
 
 .spiro figcaption{border:0;color:#435773}
+
+.cone-proof{font-family:KaTeXMain,var(--type);font-weight:400}
+.cone-proof sub,.cone-proof sup{font: .72em KaTeXMain;line-height:0}
+[data-key^="velocity"] h2{font-size:59px}
+[data-key^="velocity"] .equations{top:155px;font-size:34px;line-height:1.28;width:720px}
+[data-key^="velocity"] .equations>div{margin-bottom:14px}
+[data-key^="velocity"] .sum-ink{color:#6e35c9}
+[data-key^="velocity"] .bench{bottom:72px;gap:10px;grid-template-rows:54px 36px 53px}

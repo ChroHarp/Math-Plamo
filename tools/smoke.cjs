@@ -64,8 +64,8 @@ const orderCode=fs.readFileSync('deck.js','utf8');
 const sequence=[...ids],sections=sequence.map(id=>({id,after(){}}));
 vm.runInNewContext(orderCode.slice(orderCode.indexOf('function placeAfter'),orderCode.indexOf('let index=')),{slides:sections,ids:sequence});
 assert.deepEqual(sequence,sections.map(s=>s.id));
-assert.equal(new Set(sequence).size,100);
-for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a 08b 09a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','29a 29b 30a','21a 21b 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a','18g 18j','33a 33b 34a','48a 48b 49a']){
+assert.equal(new Set(sequence).size,102);
+for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a 08b 09a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','29a 29b 30a','24a 26a 26c 25a 27a','43a 44a 44b 44c 45a','21a 21b 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a','18g 18j','33a 33b 34a','48a 48b 49a']){
  assert(sequence.join(' ').includes(group),group);
 }
 assert(slides.find(s=>s.className==='kit model-photo').innerHTML.includes('assets/effect.jpg'));
@@ -178,8 +178,8 @@ async function testModels(){
   const nodes={canvas},scene={...item('section'),dataset:section.dataset};
   scene.querySelector=k=>nodes[k]??=item(k);buttons=[];
   const lab=createLab(scene,step),event=(clientX,clientY)=>({clientX,clientY,pointerId:2});
-  for(const [x,key,name] of [[450,'circle','從 A 看'],[10,'square','從 B 看']]){
-   canvas.onpointerdown(event(x===450?210:450,40));canvas.onpointermove(event(x,240));
+  for(const [x,key,name] of [[300,'circle','從 A 看'],[130,'square','從 B 看']]){
+   canvas.onpointerdown(event(x===300?210:300,40));canvas.onpointermove(event(x,140));
    const dragged=trace;assert.equal(dragged.length,321);
    buttons.find(b=>b.textContent===name).onclick();frame(performance.now()+2000);
    dragged.forEach(([u,v],i)=>{
@@ -188,6 +188,27 @@ async function testModels(){
    })
   }
   lab.dispose()
+ }
+ // 44A–C: carry a chosen angle and k across the animation and back.
+ {
+  for(const key of ['velocitySum','velocityTurn','velocityTangent']){
+   const {lab}=fixture(key),angle=buttons.find(b=>b.type==='range');
+   if(key==='velocitySum'){
+    buttons.find(b=>b.textContent==='k = 4').onclick();angle.value=105;angle.oninput()
+   }
+   close(+angle.value,105);assert.equal(proofState.k,4);
+   for(let i=1;i<=(key==='velocitySum'?3:4);i++){
+    lab.step(i);const start=performance.now();
+    frame(start+600);frame(start+7500)
+   }
+   for(const k of [2,3,4,5])for(const phase of [35,80,105,145]){
+    const t=phase*Math.PI/180/(k-1),R=1+1/k;
+    const dx=R*(Math.cos(k*t)-Math.cos(t)),dy=R*(Math.sin(k*t)-Math.sin(t));
+    const vx=-Math.sin(t)-Math.sin(k*t),vy=Math.cos(t)+Math.cos(k*t);
+    close(dx*vy-dy*vx,0)
+   }
+   lab.step(0);lab.dispose()
+  }
  }
  // 26A/C: project every point on both heart-circle branches from one spatial camera.
  {

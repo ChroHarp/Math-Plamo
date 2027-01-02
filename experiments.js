@@ -59,7 +59,7 @@ function coneSection(a,c,d){
 // Corresponding circle and inscribed-square points lie at the same height y.
 // Rays from A and B meet at the same parameter p, even when p exceeds 1.
 function squareCircleGeometry(){
- const a=4,h=4,A=[a,0,h],B=[-a,0,h];
+ const a=2,h=2.65,A=[a,0,h],B=[-a,0,h];
  function pair(t){
   const x=Math.cos(t),y=Math.sin(t),u=Math.sign(x)*(1-Math.abs(y));
   const p=2*a/(2*a+u-x);
@@ -145,6 +145,8 @@ function prepareModel(section){
  })().catch(fail);
  return job.ready;
 }
+// Keep one configuration across the three parts of the geometric proof.
+const proofState={k:3,phase:80};
 function createLab(section,initial,rewind){
  const get=x=>section.querySelector(x),canvas=get('canvas'),ctx=canvas.getContext('2d'),bench=get('.bench');
  const {key,model}=section.dataset,has=(...keys)=>keys.includes(key);
@@ -842,7 +844,7 @@ function createLab(section,initial,rewind){
   const points=samples(pair,320),rims=[points.map(p=>p.circle),points.map(p=>p.square)];
   const intersection=points.map(p=>p.point);
   const loops=rims.map((rim,i)=>rim.map((p,k)=>lerp(i?B:A,p,.69+.09*sin(3*tau*k/320))));
-  const wide=[0,.64,1.65,15,88,0];
+  const wide=[0,.64,1.08,13,146,0];
   const eyePose=eye=>[0,PI/2,0,eye[2],248,eye[0]];
   const poses=[eyePose(A),wide,eyePose(B),wide,[0,PI/2,0,10,156,0],[0,.44,0,9,252,0],wide];
   // Rim opacities, cone growth, loop traces, intersection, separation, probe.
@@ -923,7 +925,7 @@ function createLab(section,initial,rewind){
    fly(free,build?2100:1120,build)
   };
   // The two coordinates move the camera, never the vertices. At full elevation
-  // the sensor is parallel to z=0 and lateral travel reaches both GGB eyes.
+  // the sensor is parallel to z=0 and lateral travel reaches both projection centers.
   let lastX,lastY,dragging=false;
   canvas.onpointerdown=e=>{
    if(bench.hidden)return;
@@ -936,8 +938,8 @@ function createLab(section,initial,rewind){
    if(!dragging){manual=true;stopCamera();parts=stages[step].slice();dragging=true}
    lastX=e.clientX;lastY=e.clientY;
    const width=canvas.getBoundingClientRect().width||800;
-   const x=max(B[0],min(A[0],pose[5]+dx*3*A[0]/width));
-   const tilt=max(-PI/2,min(PI/2,pose[1]+dy*4/width));
+   const x=max(B[0],min(A[0],pose[5]+dx*12/width));
+   const tilt=max(-PI/2,min(PI/2,pose[1]+dy*6/width));
    const home=poses[step],mix=ease((tilt-home[1])/(PI/2-home[1]));
    pose=[0,tilt,home[2]*(1-mix),home[3]*(1-mix)+A[2]*mix,home[4]*(1-mix)+248*mix,x];
    focus=tilt===PI/2&&abs(x)===A[0]?(x>0?1:2):0;
@@ -1458,10 +1460,116 @@ function createLab(section,initial,rewind){
    }
   }
  }
+ if(has('velocitySum','velocityTurn','velocityTangent')){
+  const first=has('velocitySum'),last=has('velocityTangent');
+  let from=initial,to=initial,stage=initial;
+  const sweep=()=>last&&step===4;
+  // The two radii subtend phase = (k-1)t. Stay away from degenerate
+  // chords and zero velocity during the construction.
+  choices(['k = 2','k = 3','k = 4','k = 5'],i=>proofState.k=i+2,proofState.k-2);
+  range('兩半徑夾角',35,145,1,proofState.phase,x=>proofState.phase=x,x=>x+'°');
+  function transition(start,end){
+   stopCamera();from=start;to=end;
+   const begin=performance.now(),duration=sweep()?7200:1200;
+   function tick(now){
+    if(dead)return;
+    const f=min(1,max(0,(now-begin)/duration));
+    stage=from+(to-from)*(sweep()?f:f*f*(3-2*f));
+    render();cameraFrame=f<1?requestAnimationFrame(tick):0
+   }
+   if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)stage=end;
+   else{stage=start;cameraFrame=requestAnimationFrame(tick)}
+  }
+  const replay=row([['重播這一步',()=>transition(step-1,step)]])[0];
+  replay.hidden=!step;
+  stepChange=n=>{
+   replay.hidden=!n;
+   if(n>to)transition(stage,n);
+   else{stopCamera();to=stage=n}
+  };
+  pauseScene=()=>{stage=step};
+  const ramp=x=>max(0,min(1,x));
+  draw=()=>{
+   const {k,phase}=proofState,R=1+1/k,t0=phase*PI/180/(k-1);
+   const trail=last?ramp(stage-3):0,t=t0+tau*trail;
+   const F=a=>add(V(a),V(k*a,1/k)),X=F(t),U=V(t),Q=V(t,R),P=V(k*t,R),M=mul(add(P,Q),.5);
+   const angle=first?0:last?1-ramp(stage-1):ramp(stage-2);
+   const enlarge=first?0:last?1-ramp(stage-1):ramp(stage-3);
+   const moved=first?0:last?1-ramp(stage-2):ramp(stage);
+   const at=lerp(X,O,moved),v=a=>V(a+(1-angle)*PI/2,1+enlarge/k);
+   const u=v(t),w=v(k*t),S=add(at,add(u,w));
+   const A=add(at,u),B=add(at,w);
+   // Lock the scale through the rotation and enlargement so the viewer
+   // can see unit vectors grow to the actual radius R.
+   oy=330;
+   const chordFactor=2*cos(phase*PI/360);
+   const base=F(t0),sum=add(J(V(t0)),J(V(k*t0)));
+   unit=min(215/R,301/max(R*chordFactor,hypot(...add(base,sum)),hypot(...add(base,J(V(t0)))),hypot(...add(base,J(V(k*t0))))));
+   function label(p,name,color,dist=28){
+    const [x,y]=project(p),r=hypot(x-ox,y-oy)||1;
+    dot(p,color,'',7);text(name,x+dist*(x-ox)/r,y+dist*(y-oy)/r+9,color,27)
+   }
+   function tangent(){
+    // Construct this line from the velocity alone, independently of the chord.
+    const d=mul(sum,1/hypot(...sum));
+    const extent=sqrt((290/unit)**2-(X[0]*d[1]-X[1]*d[0])**2);
+    const along=X[0]*d[0]+X[1]*d[1];
+    line([sub(X,mul(d,extent+along)),add(X,mul(d,extent-along))],violet,4,[11,7])
+   }
+   if(trail>0){
+    for(let i=0;i<180*trail;i++){
+     const a=t0+i*tau/180;line([V(a,R),V(k*a,R)],'#105bc35e',1.7)
+    }
+   }
+   curve(F,tau,green+'a0',3,480);
+   if(first){
+    line(samples(a=>V(a)),grey,2,[7,7]);circle(U,1/k,grey,2);
+    arrow(O,U,blue,'',4);arrow(U,X,orange,'',4);
+    if(stage>0){
+     const start=lerp(U,X,ramp(stage-1));
+     const scale=ramp(stage);
+     arrow(start,add(start,mul(u,scale)),blue,'',5);
+     arrow(X,add(X,mul(w,scale)),orange,'',5);
+     if(stage>1){
+      ctx.globalAlpha=ramp(stage-1);line([A,S,B],grey,2,[6,5]);arrow(X,S,violet,'',6);ctx.globalAlpha=1
+     }
+     if(stage>2){ctx.globalAlpha=ramp(stage-2);tangent();ctx.globalAlpha=1}
+    }
+   }else{
+    circle(O,R,grey,2);line([Q,P],ink,4);
+    if(!last||stage<3){
+     line([O,Q],blue+'77',3,[8,6]);line([O,P],orange+'77',3,[8,6]);
+     if(!last){
+      line([A,S,B],grey,2,[6,5]);arrow(at,A,blue,'',5);arrow(at,B,orange,'',5)
+     }
+     if(last&&stage>=1&&stage<3){
+      const a=mul(M,.085*R/hypot(...M)),b=mul(sub(P,Q),.085*R/hypot(...sub(P,Q)));
+      line([O,M],grey,3);line([sub(M,a),add(sub(M,a),b),add(M,b)],ink,2.5)
+     }
+     if(last&&stage<=1)line([O,M],violet,5);
+     else if(last&&stage<2)arrow(O,mul(S,.5+.5*ramp(stage-1)),violet,'',6);
+     else arrow(at,S,violet,'',6);
+     if(last||stage>3){
+      const offset=add(mul(M,24/hypot(...M)),mul(sub(P,Q),28/hypot(...sub(P,Q))));
+      dot(M,violet,'M',7,offset[0],8-offset[1])
+     }
+    }
+    if(last&&stage>=3&&trail===0)tangent();
+    label(Q,'Q',blue);label(P,'P',orange)
+   }
+   dot(O,grey,'O',5,-18,24);label(X,'X',green,-31);
+   if(first&&stage>=1){
+    text('公轉速度',156,684,blue,27);text('自轉速度',391,684,orange,27);
+    if(stage>=2)text('合速度',631,684,violet,27)
+   }
+   if(!first&&!last&&stage>=4)text('平行四邊形的兩條對角線互相平分',400,684,violet,27);
+   if(last&&step===4)text('弦族與包絡線',400,684,green,27)
+  }
+ }
  // Use the report's convention Q = R e(qt), P = R e(pt), QX:XP = q:p.
- if(has('bead','division','tangentProof','partial','rational','negative','clip')){
+ if(has('bead','division','partial','rational','negative','clip')){
   const external=has('negative','clip'),fractional=has('partial','rational');
-  let p=external?-2:fractional?5:has('bead')?2:3,q=fractional?2:1,ratio=.5,family=!has('tangentProof');
+  let p=external?-2:fractional?5:has('bead')?2:3,q=fractional?2:1,ratio=.5,family=true;
   let nodes=fractional?36:180;
   const k=()=>p/q,R=()=>1+q/p,W=()=>1-q/p;
   const at=x=>[V(q*x,R()),V(p*x,R())];
@@ -1476,17 +1584,17 @@ function createLab(section,initial,rewind){
    handle=range('QX / QP',0,1,.001,.5,x=>ratio=x,x=>abs(x-1/3)<1e-6?'1/3':x.toFixed(3));
    row([['中點',()=>{ratio=.5;handle.set(ratio)}],['三等分點',()=>{ratio=1/3;handle.set(ratio)}]])
   }
-  if(has('division','tangentProof'))choices(['2','3','4','5'],i=>{p=i+2;reset()},1);
+  if(has('division'))choices(['2','3','4','5'],i=>{p=i+2;reset()},1);
   if(has('rational'))choices(['5/2','7/2','5/3'],i=>{p=[5,7,5][i];q=[2,2,3][i];reset()});
   if(fractional)range('弦族數量',6,200,1,nodes,x=>nodes=max(6,min(200,Math.round(x))),x=>x+' 條');
   if(has('clip'))choices(['−2','−3','−5','−7/5'],i=>{p=[-2,-3,-5,-7][i];q=i===3?5:1;reset()});
   stepChange=reset;reset();
-  timeline(has('tangentProof')?.12:.187,12,[['切換弦族',()=>family=!family],['完整',()=>seek(1)]]);
+  timeline(.187,12,[['切換弦族',()=>family=!family],['完整',()=>seek(1)]]);
   draw=()=>{
    const t=progress*end(),[Q,P]=at(t),X=cut(t);
    const clipped=has('clip')&&step>=2,finished=clipped&&step>=3;
    const extend=has('clip')||has('negative')&&step>=4;
-   unit=external?276/W():(has('tangentProof')?242:268)/R();oy=328;
+   unit=external?276/W():268/R();oy=328;
    // Parametrizing the line by its normal also works at coincident endpoints.
    function ends(u,r){
     const m=(p+q)*u/2,D=R()*cos((p-q)*u/2);
@@ -1501,7 +1609,7 @@ function createLab(section,initial,rewind){
    if(has('clip')&&step>=1)circle(O,W(),orange,2.4);
    // Use fewer, equally spaced parameter samples so individual nails stay visible.
    const size=finished?60:nodes;
-   if(family&&(!has('tangentProof')||step>=3)){
+   if(family){
     for(let i=0;i<size;i++){
      const u=end()*i/size;
      line(segment(u),finished?'#1454b8ac':'#37629757',finished?1.9:1.6)
@@ -1544,11 +1652,6 @@ function createLab(section,initial,rewind){
     if(has('bead','division')){
      line([Q,X],blue,5);line([X,P],orange,5)
     }
-    if(has('tangentProof')&&step>=2&&!sharp&&!coincident){
-     const velocity=[-sin(t)-sin(p*t),cos(t)+cos(p*t)];
-     const tangent=mul(velocity,.85*R()/hypot(...velocity));
-     line([sub(X,tangent),add(X,tangent)],orange,4,[12,8])
-    }
     if(!coincident){
      const [x,y]=project(X),a=(p+q)*t/2;
      dot(X,green,'',10);text('X',x-26*cos(a),y+26*sin(a)+9,green,26)
@@ -1558,13 +1661,6 @@ function createLab(section,initial,rewind){
    if(has('division')&&step>=1||has('rational')&&step>=2)caption+='　　 QX ∶ XP = '+q+' ∶ '+p;
    if(has('partial','rational'))caption=has('partial')?'1 → 2.5　　 2 → 5　　 3 → 7.5':q+' → '+p+'　　 '+2*q+' → '+2*p+'　　 '+3*q+' → '+3*p;
    if(has('bead'))caption=step===0&&ratio===.5?'Q → P':abs(ratio-1/3)<1e-6?'QX ∶ XP = 1 ∶ 2':ratio===.5?'QX ∶ XP = 1 ∶ 1':'QX / QP = '+ratio.toFixed(3);
-   if(has('tangentProof')){
-    const slope=(dy,dx)=>abs(dx)<1e-8?'鉛直':(abs(dy/dx)<.0005?0:dy/dx).toFixed(3);
-    const chord=slope(P[1]-Q[1],P[0]-Q[0]);
-    const tangent=slope(cos(t)+cos(p*t),-sin(t)-sin(p*t));
-    caption=coincident?'Q、P 重合，請移動進度。':sharp?'尖點的速度為零，需另取極限。':
-     step===0?'X 同時在曲線與弦上':'弦斜率　'+chord+(step>=2?'　　 切線斜率　'+tangent:'')
-   }
    text(caption,400,684,ink,27)
   }
  }

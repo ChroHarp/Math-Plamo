@@ -5,8 +5,8 @@ function typesetVariables(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
  while(walker.nextNode())nodes.push(walker.currentNode);
  for(const n of nodes){
-  if(/[A-Za-z]{4,}/.test(n.data.replace(/atan2/g,""))||n.parentElement.closest('strong,output,.var,.spec-top,i,button,a'))continue;
-  const parts=n.data.split(/(atan2|cos|sin|mod|[a-zA-Zα-ω]|²|′)/g);
+  if(/[A-Za-z]{4,}/.test(n.data.replace(/atan2|arcsin/g,""))||n.parentElement.closest('strong,output,.var,.spec-top,i,button,a'))continue;
+  const parts=n.data.split(/(atan2|arcsin|cos|sin|mod|[a-zA-Zα-ω]|²|′)/g);
   if(parts.length===1)continue;
   const frag=document.createDocumentFragment();
   for(const part of parts)if(part){
@@ -45,7 +45,7 @@ function lab(p,key,title,lines,model='',link='',label='教材'){
  if(['ellipse','lissa'].includes(key))model='wave';
  if(['factor','ruled'].includes(key))model='ruled';
  if(['sum','cusp','sign','period','relative','inverse','trochoid'].includes(key))model='rotor';
- if(['match','bead','division','tangentProof','partial','rational','negative','clip'].includes(key))model='bead';
+ if(['match','bead','division','partial','rational','negative','clip'].includes(key))model='bead';
  if(model==='rotor'||key==='irr'){link='hcwhgap4';label='圓擺線'}
  if(model==='bead'||key==='next'){link='msmudz3s';label='弦族包絡線'}
  const heading=key==='ray'?title.replace('，而大腦','，<br>而大腦'):title;
@@ -136,8 +136,8 @@ page(26,'兩個錐面在哪裡相交？','cone-proof',`<h2>兩個錐面在哪裡
  <div class="cone-pair">
  <div><strong>圓錐面</strong>　A + p [(cos s, sin s, 0) − A]<br>x = −a(1 − p) + p cos s<br>y = p sin s<br>z = na(1 − p)</div>
  <div><strong>愛心錐面</strong>　B + p [(f(t), g(t), 0) − B]<br>x = a(1 − p) + p f(t)<br>y = p g(t)<br>z = na(1 − p)</div></div>
- <div class="heart-def">16 f(t) = −13 cos t + 5 cos 2t + 2 cos 3t + cos 4t，　g(t) = sin³ t</div>
- <p data-step="1">令 y 相等，sin s = g(t) = sin³ t，因此 s₁ = arcsin g(t)，s₂ = π − s₁。</p>
+ <div class="heart-def">16 f(t) = −13 cos t + 5 cos 2t + 2 cos 3t + cos 4t，　g(t) = sin<sup>3</sup> t</div>
+ <p data-step="1">令 y 相等，sin s = g(t) = sin<sup>3</sup> t，因此 s<sub>1</sub> = arcsin g(t)，s<sub>2</sub> = π − s<sub>1</sub>。</p>
  <p data-step="2">令 x 相等，−a(1 − p) + p cos s = a(1 − p) + p f(t)。</p>
  <p data-step="3">解得　p = ${frac('2a','2a + cos s − f(t)')}　。將兩組 (s, p) 分別代回圓錐面，就得到兩支交線。</p>`)
 page(27,'中場休息','rest',`<h2>中場休息</h2><div class="clock">10:00</div><p>歡迎同學到前面來參觀模型！</p><div data-ui><button data-jump="21a">馬鞍面 ↗</button>　<button data-jump="25a">變身立體 ↗</button></div>${qr()}<img class="cycle" alt="作品輪播" src="assets/p29.jpeg">`)
@@ -209,11 +209,23 @@ lab(40,'double','新的規律','1 → 2 → 4 → 8 → ⋯⋯|一直乘以 2|16
 lab(41,'match','這不就是剛才的心臟線嗎？','圓周上，每個編號都連到它的兩倍。|如果改連三倍呢？|挑一條弦，它在哪裡碰到那條曲線？')
 lab(42,'bead','切點在弦的哪裡？','從 Q 連到兩倍角的 P。|先試試看，每條弦都取中點。|換成靠近 Q 的三等分點呢？|<b>QX</b> ∶ <em>XP</em> = 1 ∶ 2')
 lab(43,'division','連到三倍，就取四等分點？','在瓣圓上取 <b>Q = R e(t)</b>、<em>P = R e(kt)</em>。|R = 1 + '+frac('1','k')+'，　QX ∶ XP = 1 ∶ k|X = '+frac('kQ + P','k + 1')+'|= e(t) + '+frac('1','k')+' e(kt) = C<sub>k</sub>(t)')
-lab(44,'tangentProof','弦和曲線在 X 處的斜率相同嗎？',
- 'X = (cos t + '+frac('cos kt','k')+'，sin t + '+frac('sin kt','k')+')'+
- '|<b>弦 QP 的斜率</b>　'+frac('sin kt − sin t','cos kt − cos t')+
- '|<em>切線斜率</em>　'+frac('y′','x′')+' = '+frac('cos t + cos kt','−sin t − sin kt')+
- '|交叉相乘，sin² t − sin² kt = cos² kt − cos² t。<br>兩條線方向相同，弦 QP 在 X 處相切。')
+lab(44,'velocitySum','還記得尖點是怎麼產生的嗎？',
+ 'X(t) = <b>e(t)</b> + <em>'+frac('1','k')+' e(kt)</em>'+
+ '|速率 = 半徑 × 角速度<br><b>公轉　1 × 1 = 1</b><br><em>自轉　'+frac('1','k')+' × k = 1</em>'+
+ '|把兩支速度向量移到 X，<br>用平行四邊形求出<span class="sum-ink">合速度</span>。'+
+ '|合速度不為零時，方向沿著切線。')
+lab(44,'velocityTurn','把兩支速度向量轉回去，會指向哪裡？',
+ '兩支速度向量等長，<br>各自垂直於原來的旋轉半徑。'+
+ '|先把它們平移到圓心 O。'+
+ '|順時針轉 90°，<br><b>藍色指向 Q</b>，<em>橘色指向 P</em>。'+
+ '|再同時放大 R 倍，得到兩支半徑。'+
+ '|M 是弦 QP 的中點。<br><span class="sum-ink">兩支半徑的向量和指向 M。</span>')
+lab(44,'velocityTangent','為什麼弦 QP 就是切線？',
+ 'OQ = OP，M 是弦 QP 的中點。'+
+ '|等腰三角形的底邊中線垂直底邊。<br><b>OM ⊥ QP</b>'+
+ '|把 OM 的方向逆時針轉回 90°，<br><span class="sum-ink">合速度就和 QP 平行。</span>'+
+ '|X 在弦上，切線也通過 X。<br><b>弦 QP 在 X 處與曲線相切。</b>'+
+ '|讓 X 移動，留下每一條切線。')
 lab(45,'partial','連到 2.5 倍，要釘半根釘子嗎？','k = '+frac('5','2')+'　只讓起點走一圈。|第 1 號要連到第 2.5 號？|兩端都走整數格，行不行？')
 lab(46,'rational','兩端各走幾格，就能繞完？','先試 <b>2i</b> 連到 <em>5i</em>。|一般來說，k = p/q &gt; 0。<br><b>Q = R e(qt)</b>，<em>P = R e(pt)</em>|QX ∶ XP = q ∶ p|t 走一圈，兩端正好各轉 q、p 圈。')
 lab(47,'negative','三尖線，怎麼畫不出來？','k = −2，從第 i 點連到第 −2i 點。|理論上有 ∣−2 − 1∣ = 3 個尖點，<br>為什麼畫不出來？|套用前面的分點公式，發現⋯⋯<br>X = Q + '+frac('1','1 + k')+' (P − Q)|= Q − (P − Q) = <b>2Q − P</b>|從 P 走到 Q，再往前走一樣遠！')
@@ -248,7 +260,7 @@ zoom.onclick=()=>zoom.hidden=true;
 document.addEventListener('keydown',e=>{
  if(!zoom.hidden){e.stopImmediatePropagation();e.preventDefault();zoom.hidden=true}
 });
-document.querySelectorAll('.equations,.draft div:not(.spec-top)').forEach(typesetVariables);
+document.querySelectorAll('.equations,.cone-proof,.draft div:not(.spec-top)').forEach(typesetVariables);
 let clock,active,player;
 function enter(s,n,fresh){
  zoom.hidden=true;
