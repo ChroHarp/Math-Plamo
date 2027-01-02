@@ -48,7 +48,7 @@ function lab(p,key,title,lines,model='',link='',label='教材'){
  if(['match','bead','division','partial','rational','negative','clip'].includes(key))model='bead';
  if(model==='rotor'||key==='irr'){link='hcwhgap4';label='圓擺線'}
  if(model==='bead'||key==='next'){link='msmudz3s';label='弦族包絡線'}
- const heading=key==='ray'?title.replace('，而大腦','，<br>而大腦'):title;
+ const heading=key==='cones'?title.replace('友情','<s>友情</s>'):title;
  let s=page(p,title,'experiment',`<h2>${heading}</h2><div class="equations">${lines.split('|').map((x,i)=>i?reveal(x,i):'<div>'+x+'</div>').join('')}</div>
  <div class="bench" data-ui></div><div class="figure"><canvas width="1" height="1" aria-label="${title}"></canvas><div class="gg"></div></div>
  <div class="resources" data-ui>${model?`<button class="open">${model==='bead'?'GeoGebra 基礎模型':'GeoGebra'}</button><a href="models/${model}.ggb" download>下載 .ggb</a>`:''}${link?qr(link,label):''}</div>`);
@@ -118,8 +118,8 @@ movie(22,'五角形與星形','star-web','p27.jpeg')
 picture(22,'變身立體','mirror-objects.jpeg','這到底是甚麼幻術！？')
 picture(23,'不可能的窗戶','p31.jpeg','不可能的窗戶')
 lab(23,'ladder','不存在的梯子','','梯子','bp7wxgrv','梯子')
-lab(23,'ray','錯視的成因：在同一條線上的點都可以被看成同一點，而大腦會用過去經驗來解釋視覺',
- '從 <b>A</b> 看，沿著視線移動 <em>S</em>。<br>能分辨出 S 和 C 的遠近嗎？|換到 <em>B</em> 看，兩點還會重疊嗎？|如果看到的輪廓一樣，<br>你會把它想成什麼形狀？')
+lab(23,'ray','錯視的成因：細節不夠，腦補來湊',
+ '從 <b>A</b> 看，沿著視線移動 <em>S</em>。<br>能分辨出 S 和 C 的遠近嗎？|換到 <em>B</em> 看，兩點還會重疊嗎？|在同一條視線上的點，<br>都可以被看成同一點。<br>而大腦會用過去的經驗解釋看到的輪廓。')
 lab(24,'squareCircle','雙重錯視的作法',
  '<b>從 A 看，是一個圓。</b>'+
  '|把 A 連到圓周上每一點。<br>沿著<b>圓錐面</b>繞一圈，<br>從 A 看，輪廓還是圓。'+
@@ -129,7 +129,7 @@ lab(24,'squareCircle','雙重錯視的作法',
  '|<strong>化圓為方</strong>拖曳看看，能找出圓和正方形嗎？'+
  '|這條曲線同時在<b>圓錐面</b>和<em>角錐面</em>上。<br>從 A、B 各看一次，驗證你的猜想。')
 page(25,'你也可以設計自己的變身立體','printed-illusion','<h2>你也可以設計自己的變身立體</h2><img src="assets/illusion-printed.webp" alt="自製變身立體作品與鏡中的不同輪廓">')
-lab(26,'cones','一邊是愛心，一邊是圓','<em>B 看愛心</em>　(f(t), g(t))<br>16 f(t) = −13 cos t + 5 cos 2t<br>　　　　 + 2 cos 3t + cos 4t<br>g(t) = sin³ t|<b>A 看圓</b>　(cos s, sin s)|兩眼等高，交點的 z 相同<br>⇒ 兩條視線用同一個 p。|交線上的點，從兩邊看各在哪裡？')
+lab(26,'cones','一邊是友情，一邊是愛情','<em>B 看愛心</em>　(f(t), g(t))<br>16 f(t) = −13 cos t + 5 cos 2t<br>　　　　 + 2 cos 3t + cos 4t<br>g(t) = sin³ t|<b>A 看圓</b>　(cos s, sin s)|兩眼等高，交點的 z 相同<br>⇒ 兩條視線用同一個 p。|交線上的點，從兩邊看各在哪裡？')
 movie(26,'錯視窗','window-web','p31.jpeg')
 page(26,'兩個錐面在哪裡相交？','cone-proof',`<h2>兩個錐面在哪裡相交？</h2>
  <p>視點 A = (−a, 0, na)，B = (a, 0, na)。兩條視線相交時，z 相同，所以共用參數 p。</p>
@@ -233,11 +233,10 @@ lab(48,'clip','線要繞在哪裡？','總不能把釘子釘在圓外吧？|內�
 page(48,'七尖線纏繞','printed-illusion','<h2>七尖線纏繞</h2><img src="assets/seven-cusp-string.webp" alt="七尖線的釘板纏線成品">')
 picture(49,'課程發想','s4.jpeg','從購物網站開始⋯⋯','','<img class="price" src="assets/s5.png" alt="耳環定價">'+reveal('<div class="memePhoto"><img src="assets/choice.jpg" alt="二選一"></div><div class="choices"><p><b>A</b>在購物網站<br>買一副耳環</p><p><b>B</b>自己算出<br>每一條線</p></div>'))
 picture(49,'模板與線材','s22.webp s24.jpeg','這一次，自己繞。')
-picture(49,'學生作品','s6.jpeg research31.png','猜猜看，這是幾倍？')
+page(49,'String Art','string-art',`<h2>String Art</h2><div class="photos" style="--count:2"><img src="assets/s6.jpeg" alt="學生弦線作品"><img src="assets/research31.png" alt="學生弦線研究作品"></div><div class="caption">猜猜看，這是幾倍？</div>`)
 lab(49,'trochoid','筆尖一定要在輪子邊上嗎？','C(t) = <b>e(t)</b> + <em>a e(kt)</em><br>a = '+frac('1','k')+' 時，畫出熟悉的尖瓣線。|把轉速和筆尖距離分開調，<br>原來的尖點會變成什麼？|這一族曲線，叫作<b>旋輪線</b>。')
 picture(49,'奧秘包絡線','research27.png research32.png','第 64 屆科展　奧秘包絡線')
-picture(50,'三個待驗證的問題','research29.png research30.png research32.png','旋輪線　／　雙重包絡？　／　擺線上的弦')
-lab(50,'next','下一題誰要接手？','固定什麼？　改變什麼？|兩道邊界，還是取樣的錯覺？|你打算怎麼檢驗相切？')
+page(50,'三個待驗證的問題','research-questions',`<h2>三個待驗證的問題</h2><div class="question-grid">${[['research29.png','旋輪線'],['research30.png','雙重包絡？'],['research32.png','擺線上的弦']].map(([file,label],i)=>`<figure data-step="${i+1}"><img src="assets/${file}" alt="${label}"><figcaption>${label}</figcaption></figure>`).join('')}</div>`)
 picture(51,'網路資源．關於鋼普拉','p109.png','網路資源　關於鋼普拉','不要去，很可怕～','<button data-ui class="credit" data-jump="51d">略過音效 ›</button>')
 for(const [i,f,t] of [[6,110,'I Am Iron man'],[7,112,'']])picture(51,t||'原音效','p'+f+'.webp',t,'',`<audio data-ui controls preload="none" src="assets/end${i}.mp3"></audio>`)
 page(51,'保持熱情','finale','<div>保持熱情，<br>持續前進，<br><strong>享受學習。</strong></div><img src="assets/math-robot.webp" alt="數學機器人">')

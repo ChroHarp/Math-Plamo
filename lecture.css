@@ -134,6 +134,13 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 .caption{font-size:60px;display:flex;justify-content:center;align-items:baseline;gap:40px;margin-top:22px}
 .caption div{color:var(--blue)}
 .photo .caption [data-step]:not(.seen){display:none}
+.string-art .photos{height:580px;margin-top:20px}
+.string-art .photos img{height:580px}
+.string-art .caption{font-size:45px;margin-top:16px}
+.research-questions .question-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:35px}
+.research-questions figure{display:flex;flex-direction:column;align-items:center;gap:22px;min-width:0;margin:0}
+.research-questions figure img{width:100%;height:536px;object-fit:contain}
+.research-questions figcaption{font-size:42px;font-weight:800;text-align:center;color:var(--ink)}
 .credit,audio{position:absolute;bottom:24px;left:55px;font-size:22px;background:var(--paper);padding:6px}
 .photo .price{position:absolute;left:auto;right:60px;bottom:240px;width:400px;padding:0;border:0}
 .photo[data-page="49"]>[data-step]{position:absolute;inset:0;background:var(--paper)}
@@ -241,8 +248,9 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 .quiz-reveal strong{font-size:57px;color:var(--blue)}
 .quiz-reveal a{font-size:24px;color:#3d5368}
 @media(prefers-reduced-motion:reduce){.model-photo.active img,.cup-end.active img,.quiz-reveal.seen{animation:none}.quiz-formulas{transition:none}}
-[data-key="ray"] h2{font-size:49px;line-height:1.28;letter-spacing:-.02em}
-[data-key="ray"] .equations{top:260px;font-size:39px}
+[data-key="ray"] h2{font-size:60px;line-height:1.28;letter-spacing:-.02em}
+[data-key="ray"] .equations{top:175px;font-size:37px}
+[data-key="ray"] .equations>div{margin-bottom:16px}
 [data-key="ray"] .figure{top:171px;transform:scale(.9);transform-origin:top center}
 [data-key="squareCircle"] .equations{top:280px;font-size:42px}
 [data-key="squareCircle"] .equations>div{line-height:1.6}
@@ -255,6 +263,7 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 .trace-intersection label{width:100%}
 [data-key="squareCircle"]:has(.bench[hidden]) canvas{cursor:default}
 [data-key="cones"] .equations,[data-key="view"] .equations{font-size:33px;line-height:1.28}
+[data-key="cones"] h2 s{text-decoration-thickness:.085em;text-decoration-color:var(--orange)}
 [data-key="view"] h2{font-size:56px}
 .bench .ratio-inputs{align-items:center;gap:24px;font:italic 32px var(--math)}
 .ratio-inputs label{gap:10px}

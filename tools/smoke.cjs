@@ -59,10 +59,10 @@ const {pageGroups,buildPagePlan,pageHash,resolvePageHash}=require('../page-order
 const staticSlides=[...index.matchAll(/<section data-page="(\d+)" data-name="([^"]+)"/g)].map(([,page,name])=>({dataset:{page,name}}));
 const plan=buildPagePlan([...staticSlides,...slides]);
 const {ids,legacyIds}=plan;
-const expected='01a 01b 02a 03b 02b 03a 03c 18h 04a 04b 05a 05b 05c 05d 06a 06b 07a 06c 08a 08b 09a 10a 11a 15b 16a 15a 17a 17b 17c 17d 17e 18b 18a 18i 18c 18d 18e 18f 18g 18j 19a 20a 21a 21b 12a 13a 14a 11b 22a 22b 22c 23a 26b 23b 23c 24a 26a 26c 25a 27a 28a 28b 29a 29b 30a 31a 32a 33a 33b 34a 35a 35b 35c 36a 37a 38a 38b 39a 40a 41a 42a 43a 44a 44b 44c 45a 46a 47a 48a 48b 49a 49b 49c 49d 49e 50a 50b 51a 51b 51c 51d 52a';
+const expected='01a 01b 02a 03b 02b 03a 03c 18h 04a 04b 05a 05b 05c 05d 06a 06b 07a 06c 08a 08b 09a 10a 11a 15b 16a 15a 17a 17b 17c 17d 17e 18b 18a 18i 18c 18d 18e 18f 18g 18j 19a 20a 21a 21b 12a 13a 14a 11b 22a 22b 22c 23a 26b 23b 23c 24a 26a 26c 25a 27a 28a 28b 29a 29b 30a 31a 32a 33a 33b 34a 35a 35b 35c 36a 37a 38a 38b 39a 40a 41a 42a 43a 44a 44b 44c 45a 46a 47a 48a 48b 49a 49b 49c 49d 49e 50a 51a 51b 51c 51d 52a';
 assert.equal(legacyIds.join(' '),expected,'Lecture order changed');
-assert.equal(pageGroups.length,52);assert.equal(ids.length,102);
-assert.equal(new Set(ids).size,102);assert.deepEqual(ids,[...ids].sort());
+assert.equal(pageGroups.length,52);assert.equal(ids.length,101);
+assert.equal(new Set(ids).size,101);assert.deepEqual(ids,[...ids].sort());
 const notes=vm.runInThisContext('({cues,slideCues})');
 for(const [i,id] of ids.entries()){
  const old=legacyIds[i],slide=plan.slides[i];
@@ -73,6 +73,13 @@ for(const [i,id] of ids.entries()){
  assert(cue&&cue.t&&cue.n,'Missing speaker note: '+id);
 }
 for(const old of ['19b','19c'])assert.equal(resolvePageHash(plan,'#'+old).index,ids.indexOf('20a'));
+for(const removed of ['#50b','#p50b'])assert.deepEqual(resolvePageHash(plan,removed),{index:ids.indexOf('50a'),step:3});
+const slideAt=id=>plan.slides[ids.indexOf(id)];
+assert(slideAt('23g').innerHTML.includes('<h2>錯視的成因：細節不夠，腦補來湊</h2>'));
+assert(slideAt('23g').innerHTML.includes('都可以被看成同一點。'));
+assert(slideAt('25a').innerHTML.includes('<h2>一邊是<s>友情</s>，一邊是愛情</h2>'));
+assert(slideAt('49c').innerHTML.includes('<h2>String Art</h2>'));
+assert.deepEqual([...slideAt('50a').innerHTML.matchAll(/<figure data-step="(\d+)"/g)].map(m=>m[1]),['1','2','3']);
 assert.equal(ids[legacyIds.indexOf('18g')],'18b');
 assert.equal(ids[legacyIds.indexOf('23b')],'23f');
 assert.equal(ids[legacyIds.indexOf('26c')],'25b');
@@ -83,14 +90,14 @@ for(const s of slides)for(const [,id] of s.innerHTML.matchAll(/data-jump="([^"]+
  assert.equal(plan.slides[ids.indexOf(id)].dataset.name,jumpNames[id],id);
 }
 const indexRows=['# 數學普拉模 — 最新頁碼索引','',
- '52 個主題、102 張畫面。依實際播放順序編號，中場休息（27A）之後維持原編號。','',
+ '52 個主題、101 張畫面。依實際播放順序編號，50B 已移除並整合至 50A，其餘編號不變。','',
  '新版網址使用 `index.html#p18b`（例如 18B），逐步揭曉可加 `-2`。舊版網址如 `index.html#18g` 仍會到達原本的畫面。','',
  '| 新編號 | 畫面名稱 | 舊編號 |','| --- | --- | --- |'];
 for(const [i,id] of ids.entries())indexRows.push('| '+id.toUpperCase()+' | '+plan.slides[i].dataset.name.replace(/\|/g,'／')+' | '+legacyIds[i].toUpperCase()+' |');
 const pageIndex=indexRows.join('\n')+'\n';
 if(process.argv.includes('--write-page-index'))fs.writeFileSync('PAGE-INDEX.md',pageIndex);
 else assert.equal(fs.readFileSync('PAGE-INDEX.md','utf8').replace(/\r\n/g,'\n'),pageIndex,'Update page index: node tools/smoke.cjs --write-page-index');
-console.log('All 102 page codes, legacy links, jump targets and speaker-note bindings passed.');
+console.log('All 101 page codes, legacy links, jump targets and speaker-note bindings passed.');
 assert(slides.find(s=>s.className==='kit model-photo').innerHTML.includes('assets/effect.jpg'));
 for(const [name,path] of [['你也可以設計自己的變身立體','illusion-printed.webp'],['列印成品','purple-printed.webp'],['七尖線纏繞','seven-cusp-string.webp']]){
  const html=slides.find(s=>s.dataset.name===name).innerHTML;

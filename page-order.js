@@ -52,7 +52,7 @@ const pageGroups=[
  "47a",
  "48a 48b",
  "49a 49b 49c 49d 49e",
- "50a 50b",
+ "50a",
  "51a 51b 51c 51d",
  "52a"
 ];
@@ -88,6 +88,8 @@ function resolvePageHash(plan,hash){
  const m=/^#?(p?)(\d{2}[a-z])(?:-(\d+))?$/i.exec(hash);
  if(!m)return {index:0,step:0};
  let id=m[2].toLowerCase();
+ // The removed 50B used to follow the three research examples.
+ if(id==="50b")return {index:plan.ids.indexOf("50a"),step:3};
  if(!m[1]&&(id==="19b"||id==="19c"))id="20a";
  const index=(m[1]?plan.ids:plan.legacyIds).indexOf(id);
  return {index:Math.max(0,index),step:index<0?0:Number(m[3])||0};
