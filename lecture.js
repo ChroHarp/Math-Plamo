@@ -115,7 +115,7 @@ page(21,'把洋芋片放大呢？','arena',`<h2>把洋芋片放大呢？</h2>
 for(const s of document.querySelectorAll('[data-key="saddle"],[data-key="ruled"]'))s.insertAdjacentHTML('beforeend',chipCredit);
 page(22,'杉原厚吉的作品','illusion-video',`<div class="player" data-ui><img src="assets/p26.jpeg" alt="杉原厚吉的錯視作品"></div><a data-ui class="credit" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=oWfFco7K9v8">杉原厚吉教授　於 YouTube 開啟 ↗</a>`)
 movie(22,'五角形與星形','star-web','p27.jpeg')
-picture(22,'變身立體','p29.jpeg','這到底是甚麼幻術！？')
+picture(22,'變身立體','mirror-objects.jpeg','這到底是甚麼幻術！？')
 picture(23,'不可能的窗戶','p31.jpeg','不可能的窗戶')
 lab(23,'ladder','不存在的梯子','','梯子','bp7wxgrv','梯子')
 lab(23,'ray','錯視的成因：在同一條線上的點都可以被看成同一點，而大腦會用過去經驗來解釋視覺',
