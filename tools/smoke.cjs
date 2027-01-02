@@ -64,8 +64,8 @@ const orderCode=fs.readFileSync('deck.js','utf8');
 const sequence=[...ids],sections=sequence.map(id=>({id,after(){}}));
 vm.runInNewContext(orderCode.slice(orderCode.indexOf('function placeAfter'),orderCode.indexOf('let index=')),{slides:sections,ids:sequence});
 assert.deepEqual(sequence,sections.map(s=>s.id));
-assert.equal(new Set(sequence).size,98);
-for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a 08b 09a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','21a 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a','18g 18j','33a 33b 34a','48a 48b 49a']){
+assert.equal(new Set(sequence).size,100);
+for(const group of ['02a 03b 02b 03a 03c 18h 04a','06b 07a 06c 08a 08b 09a','11a 15b 16a 15a 17a','17e 18b 18a 18i 18c','29a 29b 30a','21a 21b 12a 13a 14a 11b 22a','23a 26b 23b 23c 24a','18g 18j','33a 33b 34a','48a 48b 49a']){
  assert(sequence.join(' ').includes(group),group);
 }
 assert(slides.find(s=>s.className==='kit model-photo').innerHTML.includes('assets/effect.jpg'));
@@ -162,6 +162,33 @@ async function testModels(){
   }
   lab.dispose()
  }
+ // Drag the actual canvas from the free view to both eyes. Compare every
+ // painted green point with the analytical outlines and with the preset buttons.
+ for(const step of [5,6]){
+  const section=slides.find(s=>s.dataset.key==='squareCircle'),canvas=item('canvas');
+  let path=[],trace=[],color;
+  canvas.getContext=()=>new Proxy(ctx,{get:(o,k)=>{
+   if(k==='beginPath')return ()=>path=[];
+   if(k==='moveTo'||k==='lineTo')return (x,y)=>path.push([x,y]);
+   if(k==='stroke')return ()=>{if(color==='#007961')trace=path};
+   return o[k]
+  },set:(o,k,v)=>{if(k==='strokeStyle')color=v;return true}});
+  canvas.getBoundingClientRect=()=>({width:480});
+  canvas.setPointerCapture=()=>{};canvas.hasPointerCapture=()=>true;
+  const nodes={canvas},scene={...item('section'),dataset:section.dataset};
+  scene.querySelector=k=>nodes[k]??=item(k);buttons=[];
+  const lab=createLab(scene,step),event=(clientX,clientY)=>({clientX,clientY,pointerId:2});
+  for(const [x,key,name] of [[450,'circle','從 A 看'],[10,'square','從 B 看']]){
+   canvas.onpointerdown(event(x===450?210:450,40));canvas.onpointermove(event(x,240));
+   const dragged=trace;assert.equal(dragged.length,321);
+   buttons.find(b=>b.textContent===name).onclick();frame(performance.now()+2000);
+   dragged.forEach(([u,v],i)=>{
+    const [a,b]=squareCircleGeometry().pair(i*Math.PI/160)[key];
+    close(u,400+248*a);close(v,350-248*b);close(u,trace[i][0]);close(v,trace[i][1])
+   })
+  }
+  lab.dispose()
+ }
  // 26A/C: project every point on both heart-circle branches from one spatial camera.
  {
   const {A,B,pair}=heartCircleGeometry();
@@ -174,13 +201,12 @@ async function testModels(){
    });
    close(Math.hypot(circle[0],circle[1]),1)
   }
-  for(const key of ['cones','view']){
+  for(const key of ['cones']){
    const {lab}=fixture(key);
    for(const name of ['從 A 看','從 B 看','自由視角','第三視角']){
     buttons.find(b=>b.textContent===name).onclick();frame(performance.now()+2000)
    }
    assert(buttons.some(b=>/錐面/.test(b.textContent)));
-   if(key==='view')for(const name of ['右半圓 s₁','左半圓 s₂','完整交線'])buttons.find(b=>b.textContent===name).onclick();
    lab.pause();lab.dispose()
   }
  }
@@ -404,6 +430,7 @@ async function testModels(){
   twist.lab.step(i);
   assert.equal(numbers.st,i+1);assert.equal(numbers.n,5.5);
   assert(seen[['a','b','l3'][i]]);
+  assert.equal(seen.a,i<2);assert.equal(seen.C,i<2);
   assert.equal(seen.h,i===2);assert.equal(seen.j,i===2);
   for(const [value,angle] of [[0,0],[.5,2*Math.PI],[1,4*Math.PI]]){
    progress.value=value;progress.oninput();assert.equal(numbers.kt,angle)

@@ -59,11 +59,11 @@ function coneSection(a,c,d){
 // Corresponding circle and inscribed-square points lie at the same height y.
 // Rays from A and B meet at the same parameter p, even when p exceeds 1.
 function squareCircleGeometry(){
- const a=1.85,h=2.65,A=[-a,0,h],B=[a,0,h];
+ const a=4,h=4,A=[a,0,h],B=[-a,0,h];
  function pair(t){
   const x=Math.cos(t),y=Math.sin(t),u=Math.sign(x)*(1-Math.abs(y));
-  const p=2*a/(2*a+x-u);
-  return {circle:[x,y,0],square:[u,y,0],point:[a+p*(u-a),p*y,h*(1-p)]}
+  const p=2*a/(2*a+u-x);
+  return {circle:[x,y,0],square:[u,y,0],point:[a+p*(x-a),p*y,h*(1-p)]}
  }
  function imageFrom([eyeX],[x,y,z]){
   return [(h*x-eyeX*z)/(h-z),h*y/(h-z)]
@@ -606,7 +606,8 @@ function createLab(section,initial,rewind){
   syncExtra=g=>{
    if(step===lastStage)return;
    lastStage=step;
-   const visible=[['a','l','m','p','A','C'],['b','u','w','f','A'],['h','j','l3']][step];
+   if(g.setLineStyle)g.setLineStyle('a',1);
+   const visible=[['a','l','m','p','A','C'],['a','b','u','w','f','A','C'],['h','j','l3']][step];
    for(const id of ['a','b','h','j','l3','u','w','f','A','C','l','m','p'])g.setVisible?.(id,visible.includes(id))
   };
   localMode=()=>{lastStage=-1};
@@ -646,23 +647,30 @@ function createLab(section,initial,rewind){
   }
   draw=()=>{
    const t=progress*domain,{p,u,velocity,side}=strand(t);
+   if(step<2)line(samples(center),grey,3,[10,8]);
    if(step===2){ribbons();dot(p,orange,'',6);return}
    const P=step?p:center(t);
    if(!step){
-    curve(center,tau,ink,4);
+
     line([center(t),p],grey,2,[6,5]);
     curve(x=>add(P,add(mul(radial(t),cos(x)),mul(Z,sin(x)))),tau,grey,1.8);
     curve(x=>strand(x).p,t,blue,3.6,960);dot(p,blue,'',7);
    }else{
     curve(x=>strand(x).p,domain,ink,4,1080);
+    arrow(center(t),p,green,'',5);
     for(const sign of [-1,1])curve(x=>{
      const q=strand(x);return add(q.p,mul(q.side,.045*sign))
     },t,blue,2,960);
     line([add(p,mul(side,-.045)),add(p,mul(side,.045))],pink,6)
    }
    const axes=step?[u,normal(velocity),normal(side)]:[radial(t),tangent(t),Z];
-   axes.forEach((v,i)=>arrow(P,add(P,mul(v,1.18)),[green,pink,blue][i],(step?['u','w','f']:['R','T','Z'])[i],4));
-   dot(P,ink,'',6)
+   axes.forEach((v,i)=>{
+    if(step&&i===0)return;
+    arrow(P,add(P,mul(v,1.18)),[green,pink,blue][i],(step?['u','w','f']:['R','T','Z'])[i],4)
+   });
+   if(step)text('u = P − C',400,684,green,30);
+   dot(center(t),grey,'C',7,-20,28);
+   dot(p,ink,'P',7,20,-15)
   }
  }
  if(has('wizard')){
@@ -834,9 +842,9 @@ function createLab(section,initial,rewind){
   const points=samples(pair,320),rims=[points.map(p=>p.circle),points.map(p=>p.square)];
   const intersection=points.map(p=>p.point);
   const loops=rims.map((rim,i)=>rim.map((p,k)=>lerp(i?B:A,p,.69+.09*sin(3*tau*k/320))));
-  const wide=[-.27,.64,1.18,13,148,0];
+  const wide=[0,.64,1.65,15,88,0];
   const eyePose=eye=>[0,PI/2,0,eye[2],248,eye[0]];
-  const poses=[eyePose(A),wide,eyePose(B),wide,[0,PI/2,0,10,156,0],[-.74,.44,0,9,286,0],wide];
+  const poses=[eyePose(A),wide,eyePose(B),wide,[0,PI/2,0,10,156,0],[0,.44,0,9,252,0],wide];
   // Rim opacities, cone growth, loop traces, intersection, separation, probe.
   const stages=[
    [1,0, 0,0, 0,0, 0,0,0],
@@ -914,7 +922,8 @@ function createLab(section,initial,rewind){
    free=poses[n].slice();
    fly(free,build?2100:1120,build)
   };
-  // Dragging from an eye starts from the actual current lens position.
+  // The two coordinates move the camera, never the vertices. At full elevation
+  // the sensor is parallel to z=0 and lateral travel reaches both GGB eyes.
   let lastX,lastY,dragging=false;
   canvas.onpointerdown=e=>{
    if(bench.hidden)return;
@@ -924,14 +933,15 @@ function createLab(section,initial,rewind){
    if(bench.hidden||!canvas.hasPointerCapture(e.pointerId))return;
    const dx=e.clientX-lastX,dy=e.clientY-lastY;
    if(!dx&&!dy)return;
-   if(!dragging){manual=true;focus=0;select(0);dragging=true}
+   if(!dragging){manual=true;stopCamera();parts=stages[step].slice();dragging=true}
    lastX=e.clientX;lastY=e.clientY;
-   const amount=1-Math.exp(-hypot(dx,dy)*.017);
-   const home=poses[step];
-   pose[0]+=dx*.009;
-   pose[1]=max(-PI/2,min(PI/2,pose[1]+dy*.009));
-   for(let i=2;i<6;i++)pose[i]+=(home[i]-pose[i])*amount;
-   free=pose.slice();render()
+   const width=canvas.getBoundingClientRect().width||800;
+   const x=max(B[0],min(A[0],pose[5]+dx*3*A[0]/width));
+   const tilt=max(-PI/2,min(PI/2,pose[1]+dy*4/width));
+   const home=poses[step],mix=ease((tilt-home[1])/(PI/2-home[1]));
+   pose=[0,tilt,home[2]*(1-mix),home[3]*(1-mix)+A[2]*mix,home[4]*(1-mix)+248*mix,x];
+   focus=tilt===PI/2&&abs(x)===A[0]?(x>0?1:2):0;
+   select(focus);if(!focus)free=pose.slice();render()
   };
   pauseScene=()=>{
    if(dead)return;
@@ -975,7 +985,7 @@ function createLab(section,initial,rewind){
      }
     }
     const facing=ease(hypot(...sub(position,eye))/.88);
-    ctx.globalAlpha=opacity*(detail+(1-detail)*(1-.9*facing));
+    ctx.globalAlpha=opacity*(detail+(1-detail)*(1-facing));
     line(contour,c,4+3*(1-growth),[],growth<.01?c+'0c':'');
     if(spread>.72){
      ctx.globalAlpha=ease((spread-.72)/.28);const [x,y]=project(screen([offset,-1.46,0]));
@@ -994,20 +1004,21 @@ function createLab(section,initial,rewind){
     ctx.globalAlpha=parts[6];inkPath(intersection.map(screen),green);
     if(parts[8]){ctx.globalAlpha=parts[8];dot(screen(mark.point),ink,'',11)}
    }
-   ctx.globalAlpha=1
+   ctx.globalAlpha=1;
+   if(step>=5)text(nearEye<1e-6?(position[0]>0?'A　圓':'B　正方形'):'往下拖到底，再向右看 A、向左看 B',400,691,ink,26)
   }
  }
- if(has('cones','view')){
+ if(has('cones')){
   const {A,B,ring,heart,pair}=heartCircleGeometry();
-  const isProof=has('view'),wide=[-.27,.64,-.1,13,101,0],curveWide=[-.74,.44,-.55,11,215,0];
+  const wide=[-.27,.64,-.1,13,101,0],curveWide=[-.74,.44,-.55,11,215,0];
   const third=[-1.23,.20,-.35,13,91,0],curveThird=[-1.23,.20,-.6,11,210,0];
   const eyePose=eye=>[0,PI/2,0,eye[2],248,eye[0]];
   const rims=[samples(ring,320),samples(heart,320)];
   const branches=[1,-1].map(sign=>samples(t=>pair(t,sign),480));
   // Extend both cones as far as their farthest intersection.
   const extent=max(1.31,...branches.flatMap(ps=>ps.map(p=>1-p.point[2]/A[2])))+.025;
-  let hidden=isProof||initial>=3,previous=initial,manual=false;
-  let free=(hidden?curveWide:wide).slice(),pose=isProof?eyePose(B):free.slice(),focus=isProof?2:0,mode=0;
+  let hidden=initial>=3,previous=initial,manual=false;
+  let free=(hidden?curveWide:wide).slice(),pose=free.slice(),focus=0;
   const ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)};
   function fly(target,cross=false){
    stopCamera();manual=false;
@@ -1034,7 +1045,7 @@ function createLab(section,initial,rewind){
    focus=i;fly(i?eyePose(i===1?A:B):free,cross)
   },focus);
   const eyeA=bench.firstElementChild?.children[1];
-  if(eyeA)eyeA.hidden=!isProof&&!initial;
+  if(eyeA)eyeA.hidden=!initial;
   const [,toggle]=row([['第三視角',()=>{focus=0;select(0);free=(hidden?curveThird:third).slice();fly(free)}],
                        [hidden?'顯示錐面':'隱藏錐面',()=>setHidden(!hidden)]]);
   function setHidden(value){
@@ -1043,9 +1054,8 @@ function createLab(section,initial,rewind){
    free=(hidden?curveWide:wide).slice();
    if(!focus)fly(free)
   }
-  if(isProof)choices(['完整交線','右半圓 s₁','左半圓 s₂'],i=>mode=i);
   stepChange=n=>{
-   if(!isProof&&n!==previous){
+   if(n!==previous){
     if(eyeA)eyeA.hidden=!n;
     if(!n&&focus===1){focus=0;select(0);fly(free)}
     setHidden(n>=3)
@@ -1074,7 +1084,7 @@ function createLab(section,initial,rewind){
    ox=400;oy=350;unit=1;
    const {cameraPoint,projectPoint:screen,position}=squareCircleCamera(pose);
    const near=min(hypot(...sub(position,A)),hypot(...sub(position,B)));
-   const detail=ease(near/.88),both=isProof||step>=1;
+   const detail=ease(near/.88),both=step>=1;
    if(!hidden){
     for(let i=0;i<2;i++){
      if(i===0&&!both)continue;
@@ -1095,9 +1105,9 @@ function createLab(section,initial,rewind){
      line(rim.map(screen),c,4)
     }
    }
-   if(isProof||step>=2||hidden){
+   if(step>=2||hidden){
     ctx.globalAlpha=1;
-    const paths=branches.filter((_,i)=>!mode||mode===i+1).map(ps=>ps.map(p=>screen(p.point)));
+    const paths=branches.map(ps=>ps.map(p=>screen(p.point)));
     for(const path of paths)line(path,'#fffdf7',12);
     for(const path of paths)line(path,green,7);
    }
@@ -1507,7 +1517,7 @@ function createLab(section,initial,rewind){
     return
    }
    const drawTrace=has('bead')?step>=1||ratio!==.5:has('division')?step>=2:!has('negative')||extend;
-   if(drawTrace)curve(cut,end(),has('tangentProof')&&step===2?green+'66':green,4,600*q);
+   if(drawTrace)curve(cut,end(),green,4,600*q);
    if(has('partial','rational')){
     for(let j=0;j<nodes;j++)dot(V(tau*j/nodes,R()),grey,'',nodes>84?2:3.5);
     if(step>=1||has('rational')){
@@ -1534,27 +1544,12 @@ function createLab(section,initial,rewind){
     if(has('bead','division')){
      line([Q,X],blue,5);line([X,P],orange,5)
     }
-    if(has('tangentProof')){
-     const M=mul(add(Q,P),.5),u=J(Q),v=J(P);
-     if(step===1&&!sharp&&!coincident){
-      // Both component velocities have the same length after differentiating C_k.
-      const U=add(X,mul(u,.30)),W=add(X,mul(v,.30)),S=add(U,mul(v,.30));
-      arrow(X,U,blue,'',4);arrow(X,W,orange,'',4);
-      line([U,S,W],grey,2,[6,5]);arrow(X,S,violet,'',5);
-     }
-     if(step===2&&!sharp&&!coincident){
-      line([O,Q],blue,4);line([O,P],orange,4);
-      arrow(O,M,violet,'',5);named(M,violet,'M');dot(O,grey,'O',5,-16,25);
-      const e1=mul(M,.08*R()/hypot(...M)),e2=mul(sub(P,Q),.08*R()/hypot(...sub(P,Q)));
-      line([sub(M,e1),add(sub(M,e1),e2),add(M,e2)],violet,2.7)
-     }
-     if(step>=3&&!sharp&&!coincident){
-      const tangent=mul(J(add(Q,P)),.85*R()/hypot(...add(Q,P)));
-      line([sub(X,tangent),add(X,tangent)],orange,4,[12,8]);
-      arrow(X,add(X,mul(tangent,.64)),orange,'',5)
-     }
+    if(has('tangentProof')&&step>=2&&!sharp&&!coincident){
+     const velocity=[-sin(t)-sin(p*t),cos(t)+cos(p*t)];
+     const tangent=mul(velocity,.85*R()/hypot(...velocity));
+     line([sub(X,tangent),add(X,tangent)],orange,4,[12,8])
     }
-    if(!coincident&&!(has('tangentProof')&&step===2)){
+    if(!coincident){
      const [x,y]=project(X),a=(p+q)*t/2;
      dot(X,green,'',10);text('X',x-26*cos(a),y+26*sin(a)+9,green,26)
     }
@@ -1563,14 +1558,13 @@ function createLab(section,initial,rewind){
    if(has('division')&&step>=1||has('rational')&&step>=2)caption+='　　 QX ∶ XP = '+q+' ∶ '+p;
    if(has('partial','rational'))caption=has('partial')?'1 → 2.5　　 2 → 5　　 3 → 7.5':q+' → '+p+'　　 '+2*q+' → '+2*p+'　　 '+3*q+' → '+3*p;
    if(has('bead'))caption=step===0&&ratio===.5?'Q → P':abs(ratio-1/3)<1e-6?'QX ∶ XP = 1 ∶ 2':ratio===.5?'QX ∶ XP = 1 ∶ 1':'QX / QP = '+ratio.toFixed(3);
-   if(has('tangentProof')&&step===1&&!coincident&&!sharp){
-    text('速度 u',196,684,blue,30);text('速度 v',371,684,orange,30);
-    text('合速度 u + v',592,684,violet,30);
-    return
+   if(has('tangentProof')){
+    const slope=(dy,dx)=>abs(dx)<1e-8?'鉛直':(abs(dy/dx)<.0005?0:dy/dx).toFixed(3);
+    const chord=slope(P[1]-Q[1],P[0]-Q[0]);
+    const tangent=slope(cos(t)+cos(p*t),-sin(t)-sin(p*t));
+    caption=coincident?'Q、P 重合，請移動進度。':sharp?'尖點的速度為零，需另取極限。':
+     step===0?'X 同時在曲線與弦上':'弦斜率　'+chord+(step>=2?'　　 切線斜率　'+tangent:'')
    }
-   if(has('tangentProof'))caption=coincident?'兩端重合，觀察鄰近弦。':sharp?'尖點速度為零，觀察鄰近切線。':[
-    'X 已經在曲線和弦上','','OM ⟂ QP','橘色切線與黑色弦方向一致'
-   ][Math.min(step,3)];
    text(caption,400,684,ink,27)
   }
  }

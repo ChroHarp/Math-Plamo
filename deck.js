@@ -22,7 +22,7 @@ function placeAfter(anchor,...moving){
 placeAfter('02a','03b');
 placeAfter('03c','18h');
 placeAfter('07a','06c');
-placeAfter('21a','12a','13a','14a','11b');
+placeAfter('21b','12a','13a','14a','11b');
 placeAfter('18b','18a','18i');
 placeAfter('18g','18j');
 placeAfter('16a','15a');

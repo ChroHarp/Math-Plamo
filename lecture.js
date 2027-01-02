@@ -65,7 +65,7 @@ lab(8,'numberLine','兩個點怎麼走？','<b>x = t / π</b><br><em>x = sin t</
 lab(9,'curves','其他常見的參數曲線','','spiral')
 lab(10,'helix','乍看是一個圓','x = cos t，y = sin t|z = ct|轉一圈，Δz = 2πc')
 lab(11,'dna','第二股螺旋在哪裡？','<b>e(t)</b>|<em>e(t + π)</em>|同一高度，相差半圈。')
-lab(11,'twist','Twisted DNA','<strong>沿圓移動座標框架</strong>R = (cos t, sin t, 0)<br>C = 4R，Z = (0, 0, 1)<br><b>P = C + R cos(nt) + Z sin(nt)</b>|<strong>沿新曲線移動座標框架</strong>u = P − C<br>w = P′ / ‖P′‖<br><b>f = u × w</b>|<strong>把兩條帶子連起來</strong><b>P = C + R cos(nt) + Z sin(nt)</b><br><em>Q = C − R cos(nt) − Z sin(nt)</em><br>連接同一個 t 的 P 和 Q。','Twist DNA-4pi')
+lab(11,'twist','Twisted DNA','<strong>沿圓移動座標框架</strong>R = (cos t, sin t, 0)<br>C = 4R，Z = (0, 0, 1)<br><b>P = C + R cos(nt) + Z sin(nt)</b>|<strong>沿新曲線移動座標框架</strong><b>u = P − C</b><br>w = P′ / ‖P′‖<br><b>f = u × w</b>|<strong>把兩條帶子連起來</strong><b>P = C + R cos(nt) + Z sin(nt)</b><br><em>Q = C − R cos(nt) − Z sin(nt)</em><br>連接同一個 t 的 P 和 Q。','Twist DNA-4pi')
 const frac=(n,d)=>`<span class="fraction"><span>${n}</span><span>${d}</span></span>`;
 lab(12,'tangent','來一點點微積分...',
  '<span class="approach">沿著圓拖曳 <em>Q</em>，讓它和 <b>P</b> 重合。<br>弦愈來愈短，方向呢？</span>'+
@@ -96,23 +96,7 @@ page(18,'我的特效零件','model-photo','<img src="assets/effect.jpg" alt="�
 page(18,'自製噴射零件','jet-photo','<h2>自製噴射零件</h2><img src="assets/p9-jet.jpg" alt="四枚帶有白色尾流的自製噴射零件">')
 page(18,'列印成品','printed-illusion','<h2>列印成品</h2><img src="assets/purple-printed.webp" alt="虛式「茈」的實體 3D 列印成品">')
 const chipCredit='<a class="source" data-ui target="_blank" rel="noopener" href="https://www.scimonth.com.tw/archives/5620">中山大學應用數學系 陳志偉系主任　《科學月刊》第 627 期 ↗</a>';
-// Project a roof z = uv. Each straight batten holds one parameter fixed.
-function saddleRoof(){
- const pt=(u,v,z=u*v)=>[400+224*u-142*v,290+48*u+78*v-110*z];
- const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
- const path=points=>`<polyline points="${points.join(' ')}"/>`;
- const floor=(u,v)=>pt(u,v,-2.25);
- const outline=f=>[...corners,corners[0]].map(([u,v])=>f(u,v));
- const marks=Array.from({length:23},(_,i)=>i/11-1);
- return `<svg viewBox="0 0 800 700" role="img" aria-label="四角支撐的馬鞍形屋頂，兩組直木條交錯搭成曲面" fill="none" stroke-linejoin="round">
-  <g stroke="#86929b" stroke-width="2" fill="#dfe3de">${path(outline(floor))}</g>
-  <g stroke="#fff" stroke-width="4">${path(outline((u,v)=>floor(.83*u,.78*v)))}${path([floor(0,-.78),floor(0,.78)])}</g>
-  <g stroke="#27394c" stroke-width="9">${corners.map(([u,v])=>path([floor(u,v),pt(u,v)])).join('')}</g>
-  <g stroke="var(--blue)" stroke-width="3">${marks.map(u=>path([pt(u,-1),pt(u,1)])).join('')}</g>
-  <g stroke="var(--orange)" stroke-width="3">${marks.map(v=>path([pt(-1,v),pt(1,v)])).join('')}</g>
-  <g stroke="var(--ink)" stroke-width="6">${path(outline(pt))}</g></svg>`
-}
-page(19,'從洋芋片到體育館','chip-story',`
+page(19,'洋芋片的形狀','chip-story',`
  <article>
   <div><h2>這個也要算？</h2><p>袋裝洋芋片靠充氣來緩衝。<br>品客卻一片緊貼著一片。</p><strong>怎麼疊才不容易碎？</strong></div>
   <figure><img src="assets/chip.jpeg" alt="兩端翹起的品客洋芋片"><figcaption><a data-ui href="https://commons.wikimedia.org/wiki/File:Pringles_Chip.jpg" target="_blank" rel="noopener">Quant · CC BY-SA 3.0 ↗</a></figcaption></figure>
@@ -121,12 +105,13 @@ page(19,'從洋芋片到體育館','chip-story',`
   <div><h2>連形狀一起設計</h2><p>每片都做成一樣的馬鞍形，<br>就能一片疊一片，裝進硬筒。</p><strong>一邊往上翹，一邊往下彎。</strong><p>從兩側擠壓時，另一個方向的<br>彎曲也能幫忙支撐。</p></div>
   <figure><svg class="patent" viewBox="108 245 793 810" role="img" aria-label="圓筒包裝專利圖，左圖剖面可見脆片逐層疊放"><image href="assets/patent.png" width="1114" height="1636"/></svg><figcaption>F. J. Baur 等人，美國專利 3,498,798（1970）</figcaption></figure>
  </article>
- <article data-step="2">
-  <div><h2>把洋芋片放大呢？</h2><p>體育館最怕柱子擋住視線。<br>馬鞍形屋頂沿一個方向像拱橋受壓，<br>沿另一個方向像纜索受拉，<br>能減少場內的支柱。</p><strong>屋頂明明是彎的，<br>為什麼能用直木條搭？</strong></div>
-  <figure>${saddleRoof()}<figcaption>馬鞍形屋頂示意圖</figcaption></figure>
- </article>${chipCredit}`)
+${chipCredit}`)
 lab(20,'saddle','洋芋片到底往哪邊彎？','<b>沿 x 軸切，開口朝上。<br>y = 0，z = x²</b>|<em>沿 y 軸切，開口朝下。<br>x = 0，z = −y²</em>|雙曲拋物面<br>z = x² − y²','saddle')
 lab(21,'ruled','直尺能貼平這片洋芋片嗎？','<b>穿過這一點，能放幾把直尺？</b>|<em>還有另一個方向！</em><br>每一點都有兩條直線通過。<br>沿著這兩組直線，就能排出屋頂的骨架。','ruled')
+page(21,'把洋芋片放大呢？','arena',`<h2>把洋芋片放大呢？</h2>
+ <figure><img src="assets/roof.jpg" alt="卡加利馬鞍體育館兩端上翹的屋頂"><figcaption><a data-ui target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Scotiabank_Saddledome_(Calgary,_AB).jpg">Quintin Soloviev</a>　<a data-ui target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption></figure>
+ <div><strong>加拿大卡加利<br>馬鞍體育館</strong><p>屋頂採用雙曲拋物面，<br>鋼纜吊起預鑄混凝土板。</p><p>跨度達 <b>122 公尺</b>，<br>觀眾看球時，視線不會<br>被場內的柱子擋住。</p>
+ <a data-ui target="_blank" rel="noopener" href="https://wsmtp.cpci.ca/en/about_us/project_month/january_2013/">加拿大預鑄預力混凝土協會 ↗</a></div>`)
 for(const s of document.querySelectorAll('[data-key="saddle"],[data-key="ruled"]'))s.insertAdjacentHTML('beforeend',chipCredit);
 page(22,'杉原厚吉的作品','illusion-video',`<div class="player" data-ui><img src="assets/p26.jpeg" alt="杉原厚吉的錯視作品"></div><a data-ui class="credit" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=oWfFco7K9v8">杉原厚吉教授　於 YouTube 開啟 ↗</a>`)
 movie(22,'五角形與星形','star-web','p27.jpeg')
@@ -141,16 +126,26 @@ lab(24,'squareCircle','雙重錯視的作法',
  '|<em>從 B 看，是一個正方形。</em>'+
  '|把 B 連到正方形的四條邊。<br>沿著<em>角錐面</em>繞一圈，<br>從 B 看，輪廓還是正方形。'+
  '|同一條曲線，<br>怎麼讓它從 <b>A 看像圓</b>，<br>從 <em>B 看又像正方形</em>？'+
- '|<strong>化圓為方</strong>換個角度，看看這條空間曲線。'+
+ '|<strong>化圓為方</strong>拖曳看看，能找出圓和正方形嗎？'+
  '|這條曲線同時在<b>圓錐面</b>和<em>角錐面</em>上。<br>從 A、B 各看一次，驗證你的猜想。')
 page(25,'你也可以設計自己的變身立體','printed-illusion','<h2>你也可以設計自己的變身立體</h2><img src="assets/illusion-printed.webp" alt="自製變身立體作品與鏡中的不同輪廓">')
 lab(26,'cones','一邊是愛心，一邊是圓','<em>B 看愛心</em>　(f(t), g(t))<br>16 f(t) = −13 cos t + 5 cos 2t<br>　　　　 + 2 cos 3t + cos 4t<br>g(t) = sin³ t|<b>A 看圓</b>　(cos s, sin s)|兩眼等高，交點的 z 相同<br>⇒ 兩條視線用同一個 p。|交線上的點，從兩邊看各在哪裡？')
 movie(26,'錯視窗','window-web','p31.jpeg')
-lab(26,'view','同一個 y，配到圓上的哪一點？','A = (−a, 0, na)，B = (a, 0, na)<br>p g(t) = p sin s　⇒　sin s = g(t)|s₁ = arcsin g(t)<br>s₂ = π − arcsin g(t)|令兩條視線的 x 相等<br>(1 − p)a + p f(t) = (p − 1)a + p cos s|p = 2a / (2a + cos s − f(t))')
-page(27,'中場休息','rest',`<h2>中場休息</h2><div class="clock">05:00</div><div data-ui><button data-jump="21a">馬鞍面 ↗</button>　<button data-jump="25a">變身立體 ↗</button></div>${qr()}<img class="cycle" alt="作品輪播" src="assets/p29.jpeg">`)
+page(26,'兩個錐面在哪裡相交？','cone-proof',`<h2>兩個錐面在哪裡相交？</h2>
+ <p>視點 A = (−a, 0, na)，B = (a, 0, na)。兩條視線相交時，z 相同，所以共用參數 p。</p>
+ <div class="cone-pair">
+ <div><strong>圓錐面</strong>　A + p [(cos s, sin s, 0) − A]<br>x = −a(1 − p) + p cos s<br>y = p sin s<br>z = na(1 − p)</div>
+ <div><strong>愛心錐面</strong>　B + p [(f(t), g(t), 0) − B]<br>x = a(1 − p) + p f(t)<br>y = p g(t)<br>z = na(1 − p)</div></div>
+ <div class="heart-def">16 f(t) = −13 cos t + 5 cos 2t + 2 cos 3t + cos 4t，　g(t) = sin³ t</div>
+ <p data-step="1">令 y 相等，sin s = g(t) = sin³ t，因此 s₁ = arcsin g(t)，s₂ = π − s₁。</p>
+ <p data-step="2">令 x 相等，−a(1 − p) + p cos s = a(1 − p) + p f(t)。</p>
+ <p data-step="3">解得　p = ${frac('2a','2a + cos s − f(t)')}　。將兩組 (s, p) 分別代回圓錐面，就得到兩支交線。</p>`)
+page(27,'中場休息','rest',`<h2>中場休息</h2><div class="clock">10:00</div><p>歡迎同學到前面來參觀模型！</p><div data-ui><button data-jump="21a">馬鞍面 ↗</button>　<button data-jump="25a">變身立體 ↗</button></div>${qr()}<img class="cycle" alt="作品輪播" src="assets/p29.jpeg">`)
 lab(28,'coin','外面那枚硬幣轉了幾圈？','兩枚半徑都是 r，沿外側滾一圈，不打滑。|圓心走的圓，半徑是 <b>2r</b>。|自轉圈數　'+frac('2π · 2r','2πr')+' = <em>2</em>|在硬幣邊上點一點，它走哪條路？|公轉一圈，自轉 k 圈。這裡 <b>k = 2</b>。')
 lab(28,'sum','如果半徑不一樣呢？','圓心走的圓，半徑算作 1。|動圓半徑 a，繞一圈自轉幾圈？|k = '+frac('2π','2πa')+' = '+frac('1','a')+'，　a = '+frac('1','k')+'|C<sub>k</sub>(t) = <b>e(t)</b> + <em>'+frac('1','k')+' e(kt)</em>')
 lab(29,'cusp','尖點在哪兒？瓣點呢？','把筆尖離原點最遠、最近的地方找出來。|兩支位置向量<b>同向</b>，到最外圈。<br>兩支位置向量<em>反向</em>，到最內圈。|看它接下來怎麼走。<br><b>平滑通過：瓣點（Vertex）</b><br><em>停下再折回：尖點（Cusp）</em>')
+page(29,'公轉前進，自轉後退？','spiro',`<h2>有沒有可能，公轉前進的時候，自轉是後退？</h2>
+ <figure data-step="1"><img src="assets/spiro.jpg" alt="萬花尺的小齒輪沿大齒圈內側滾動"><figcaption>萬花尺（AI 生成示意圖）</figcaption></figure>`)
 lab(30,'sign','倒著轉，尖點還在裡面嗎？','同樣的兩個圓，這次反向旋轉。|剛才 k &gt; 1，外面是瓣圓。|現在 k &lt; −1 呢？<br><em>外面是尖圓</em>，<b>裡面是瓣圓</b>。|看兩支速度，哪裡會剛好抵消？')
 lab(31,'period','好了，畫完了。','k = '+frac('5','3')+'　再轉一圈試試看。|圓心繞 3 圈，筆尖相對圓心轉 5 圈。|k = '+frac('p','q')+'　約成最簡分數，q &gt; 0。|要等到 t = 2πq，兩支箭頭才一起歸位。')
 lab(32,'relative','一共幾個尖點？幾個瓣點？','兩支速度箭頭各轉 q 圈、p 圈。|兩支箭頭相差 <b>p − q</b> 圈。|每差一圈，同向一次、反向一次。|尖點和瓣點各有 <b>∣p − q∣</b> 個。')
@@ -214,7 +209,11 @@ lab(40,'double','新的規律','1 → 2 → 4 → 8 → ⋯⋯|一直乘以 2|16
 lab(41,'match','這不就是剛才的心臟線嗎？','圓周上，每個編號都連到它的兩倍。|如果改連三倍呢？|挑一條弦，它在哪裡碰到那條曲線？')
 lab(42,'bead','切點在弦的哪裡？','從 Q 連到兩倍角的 P。|先試試看，每條弦都取中點。|換成靠近 Q 的三等分點呢？|<b>QX</b> ∶ <em>XP</em> = 1 ∶ 2')
 lab(43,'division','連到三倍，就取四等分點？','在瓣圓上取 <b>Q = R e(t)</b>、<em>P = R e(kt)</em>。|R = 1 + '+frac('1','k')+'，　QX ∶ XP = 1 ∶ k|X = '+frac('kQ + P','k + 1')+'|= e(t) + '+frac('1','k')+' e(kt) = C<sub>k</sub>(t)')
-lab(44,'tangentProof','通過同一點，就算相切了嗎？','剛才證明 X 在弦 QP 上。<br>還要確認兩者方向相同。|兩支速度向量 u、v 等長，<br>方向分別是 OQ、OP 逆時針轉 90°。<br>切線方向就是 <em>u + v</em>。|半徑向量的和指向弦的中點 M。<br>OM 垂直於弦 QP。|合速度方向就是 OM 逆時針轉 90°。<br>因此弦 QP 正好在 X 處與曲線相切。')
+lab(44,'tangentProof','弦和曲線在 X 處的斜率相同嗎？',
+ 'X = (cos t + '+frac('cos kt','k')+'，sin t + '+frac('sin kt','k')+')'+
+ '|<b>弦 QP 的斜率</b>　'+frac('sin kt − sin t','cos kt − cos t')+
+ '|<em>切線斜率</em>　'+frac('y′','x′')+' = '+frac('cos t + cos kt','−sin t − sin kt')+
+ '|交叉相乘，sin² t − sin² kt = cos² kt − cos² t。<br>兩條線方向相同，弦 QP 在 X 處相切。')
 lab(45,'partial','連到 2.5 倍，要釘半根釘子嗎？','k = '+frac('5','2')+'　只讓起點走一圈。|第 1 號要連到第 2.5 號？|兩端都走整數格，行不行？')
 lab(46,'rational','兩端各走幾格，就能繞完？','先試 <b>2i</b> 連到 <em>5i</em>。|一般來說，k = p/q &gt; 0。<br><b>Q = R e(qt)</b>，<em>P = R e(pt)</em>|QX ∶ XP = q ∶ p|t 走一圈，兩端正好各轉 q、p 圈。')
 lab(47,'negative','三尖線，怎麼畫不出來？','k = −2，從第 i 點連到第 −2i 點。|理論上有 ∣−2 − 1∣ = 3 個尖點，<br>為什麼畫不出來？|套用前面的分點公式，發現⋯⋯<br>X = Q + '+frac('1','1 + k')+' (P − Q)|= Q − (P − Q) = <b>2Q − P</b>|從 P 走到 Q，再往前走一樣遠！')
@@ -274,7 +273,7 @@ function enter(s,n,fresh){
   }
   if(s.matches('.rest')){
    const start=Date.now(),files=['p29.jpeg','p55.jpeg','stand.jpg','effect.jpg','s22.webp'];
-   const tick=()=>{let t=Math.floor((Date.now()-start)/1000),r=Math.max(0,300-t);
+   const tick=()=>{let t=Math.floor((Date.now()-start)/1000),r=Math.max(0,600-t);
     s.querySelector('.clock').textContent=[Math.floor(r/60),r%60].map(x=>String(x).padStart(2,'0')).join(':');
     if(t%6===0)s.querySelector('.cycle').src='assets/'+files[Math.floor(t/6)%files.length]};
    tick();clock=setInterval(tick,1000)

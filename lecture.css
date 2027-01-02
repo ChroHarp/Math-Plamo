@@ -305,3 +305,31 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 [data-key="tangentProof"] .equations{top:160px;font-size:31px;line-height:1.24}
 [data-key="tangentProof"] .equations>div{margin-bottom:10px;line-height:1.27}
 [data-key="tangentProof"] .bench{gap:8px}
+
+.arena figure{position:absolute;left:74px;top:180px;width:918px;text-align:center}
+.arena img{display:block;width:100%;height:auto}
+.arena>div{position:absolute;left:1040px;top:206px;font-size:36px;line-height:1.52}
+.arena strong{font-size:52px;line-height:1.26;color:var(--blue)}
+.arena p{margin:36px 0}
+.arena a,.spiro a{font:500 23px var(--type);color:#375574}
+.arena figcaption,.spiro figcaption{margin-top:12px;font-size:25px}
+.spiro h2{font-size:62px}
+.spiro figure{text-align:center;margin-top:32px}
+.spiro img{display:block;width:auto;max-width:100%;height:610px;object-fit:contain;margin:auto}
+.rest .clock{line-height:1.35}
+.rest p{font-size:36px;margin:0 0 32px}
+.rest .qr{margin-top:30px}
+.cone-proof{font:500 35px/1.48 var(--math),var(--type)}
+.cone-proof h2{font-family:var(--type)}
+.cone-proof p{margin-top:24px}
+.cone-pair{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:20px 0 8px;line-height:1.5}
+.cone-pair>div{border-top:4px solid var(--blue);padding-top:14px}
+.cone-pair>div+div{border-color:var(--orange)}
+.cone-pair strong,.cone-proof p:last-child{color:var(--blue)}
+.cone-pair>div+div strong{color:var(--orange)}
+[data-key="tangentProof"] .equations>div{margin-bottom:23px}
+[data-key="tangentProof"] .fraction{font-size:1em}
+
+.cone-proof .heart-def{font-size:30px;color:#495b70}
+
+.spiro figcaption{border:0;color:#435773}
