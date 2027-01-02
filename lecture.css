@@ -222,21 +222,26 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 .cup-start .cup-light{left:94px}
 .cup-start h2,.cup-end h2{font-size:65px}
 .cup-start h2{position:absolute;top:330px;left:817px;width:717px;line-height:1.36}
-.curve-quiz .quiz-crop{position:absolute;overflow:hidden;background:white;transition:width .7s,height .7s,left .7s,top .7s}
-.quiz-crop img{position:absolute;max-width:none;transition:width .82s ease,left .82s ease,top .82s ease}
-.bat .quiz-crop{left:84px;top:229px;width:1432px;height:479px}
-.bat .quiz-crop img{width:2010px;left:-109px;top:-378px}
-.bat:has(.seen) .quiz-crop{left:146px;top:200px;width:1308px;height:394px}
-.bat:has(.seen) img{width:3400px;left:-1024px;top:-150px}
-.iron .quiz-crop{left:470px;top:176px;width:660px;height:636px}
-.iron .quiz-crop img{width:2280px;left:-2px;top:-118px}
-.iron:has(.seen) .quiz-crop{left:276px;top:152px;width:1048px;height:530px}
-.iron:has(.seen) img{width:1100px;top:-59px;left:-4px}
-.quiz-reveal{position:absolute;left:90px;right:90px;bottom:88px;display:flex;align-items:center;justify-content:center;gap:46px}
-.quiz-reveal.seen{animation:appear .38s .64s backwards}
-.quiz-reveal strong{font-size:63px;color:var(--blue)}
-.quiz-reveal a,.quiz-reveal span{font-size:24px;color:#3d5368}
-@media(prefers-reduced-motion:reduce){.model-photo.active img,.cup-end.active img,.quiz-reveal.seen{animation:none}.quiz-crop,.quiz-crop img{transition:none}}
+.curve-quiz .quiz-formulas{position:absolute;inset:170px 88px 82px;display:flex;flex-direction:column;justify-content:center;transition:opacity .25s}
+.curve-quiz:has(.quiz-reveal.seen) .quiz-formulas{visibility:hidden;opacity:0}
+.quiz-math{font:400 36px/1.45 var(--math);color:var(--ink)}
+.quiz-math p{margin:8px 0}
+.quiz-math .indent{padding-left:65px}
+.quiz-math .quiz-gap{margin-top:28px}
+.quiz-domain{font:500 26px/1.45 var(--type);color:var(--blue)}
+.iron-equations{display:grid;grid-template-columns:1fr 1fr;gap:40px;font-size:37px}
+.iron-equations>div{border-left:3px solid var(--blue);padding-left:22px}
+.iron-equations p{margin:0 0 16px}
+.iron-equations small{display:block;font:400 25px/1.3 var(--math);color:#546473}
+.quiz-more{color:var(--blue);font-size:30px;margin-top:20px}
+.quiz-reveal{position:absolute;inset:155px 90px 69px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.quiz-reveal img{display:block;object-fit:contain;width:100%;height:530px}
+.iron .quiz-reveal img{height:540px}
+.quiz-name{display:flex;align-items:baseline;justify-content:center;gap:42px}
+.quiz-reveal.seen{animation:appear .5s ease-out}
+.quiz-reveal strong{font-size:57px;color:var(--blue)}
+.quiz-reveal a{font-size:24px;color:#3d5368}
+@media(prefers-reduced-motion:reduce){.model-photo.active img,.cup-end.active img,.quiz-reveal.seen{animation:none}.quiz-formulas{transition:none}}
 [data-key="ray"] h2{font-size:49px;line-height:1.28;letter-spacing:-.02em}
 [data-key="ray"] .equations{top:260px;font-size:39px}
 [data-key="ray"] .figure{top:171px;transform:scale(.9);transform-origin:top center}
@@ -288,3 +293,15 @@ section.preparing:not(.active){display:block;visibility:hidden;pointer-events:no
 [data-key="view"] .bench{gap:7px;bottom:86px}
 [data-key="view"] .bench button{padding:6px 12px}
 [data-key="trace"] .bench button{padding:7px 13px}
+
+/* 33A compares both phase conditions at the same vertical level. */
+.experiment[data-key="inverse"] .equations{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;row-gap:10px;width:690px;top:175px;font-size:33px}
+[data-key="inverse"] .equations>div:first-child,[data-key="inverse"] .equations>div:last-child{grid-column:1/-1}
+[data-key="inverse"] .equations .inverse-card{display:flex;min-height:218px;flex-direction:column;gap:16px;padding:14px 12px;border-top:4px solid var(--blue);background:#ffffff76;font-size:32px;margin:0}
+[data-key="inverse"] .equations .cusp-proof{border-color:var(--orange)}
+[data-key="inverse"] .equations .inverse-card b,[data-key="inverse"] .equations .inverse-card em{font:700 28px var(--type)}
+[data-key="inverse"] .equations small{font:500 28px var(--math)}
+[data-key="inverse"] .bench{gap:8px}
+[data-key="tangentProof"] .equations{top:160px;font-size:31px;line-height:1.24}
+[data-key="tangentProof"] .equations>div{margin-bottom:10px;line-height:1.27}
+[data-key="tangentProof"] .bench{gap:8px}

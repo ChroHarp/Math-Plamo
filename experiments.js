@@ -218,7 +218,7 @@ function createLab(section,initial,rewind){
   play=row([['▶ 播放',start],[has('numberLine')?'回起點':'歸零',()=>seek(0)],...extras])[0];
   play.className='play';play.onclick=start;
  }
- let direction=1;
+ let direction=1,playbackRate=1;
  function start(){
   if(raf)return pause();
   if(has('numberLine')){
@@ -228,7 +228,7 @@ function createLab(section,initial,rewind){
   const stop=has('period')?(Math.floor(progress*3+1e-6)+1)/3:1;
   play.textContent='Ⅱ 暫停';old=performance.now();
   function tick(now){
-   progress+=direction*max(0,min(100,now-old))/(1000*duration);old=now;
+   progress+=direction*max(0,min(100,now-old))/(1000*duration)*playbackRate;old=now;
    if(has('numberLine')){
     if(progress>=1||progress<=0){progress=progress>=1?1:0;direction=-direction}
    }else if(progress>=stop){progress=stop;pause();render();return}
@@ -1232,7 +1232,7 @@ function createLab(section,initial,rewind){
 
  if(has('coin','sum','cusp','sign','period','relative','inverse','irr')){
   const classify=has('cusp','sign'),counting=has('relative','inverse');
-  let p=has('period')||counting?5:has('irr')?7:classify?3:2;
+  let p=has('period')||counting?5:has('irr')?7:has('sign')?-2:classify?3:2;
   let q=has('period')||counting?3:has('irr')?5:1;
   let k=p/q,turns=q;
   const fraction=(m,n)=>String(m).replace('-','−')+(n===1?'':'/'+n);
@@ -1250,16 +1250,8 @@ function createLab(section,initial,rewind){
   };
   if(has('sum'))range('k',1.25,6,.25,2,x=>{const n=Number.isInteger(x)?1:Number.isInteger(2*x)?2:4;set(x*n,n)});
   if(classify){
-   const select=choices(['2','3','4','−2','−3','−4'],i=>set([2,3,4,-2,-3,-4][i]),1);
-   if(has('sign')){
-    let reversed=false;
-    stepChange=i=>{
-     if(reversed===(i>=2))return;
-     reversed=i>=2;
-     set((reversed?-1:1)*abs(p));select(abs(p)-2+(reversed?3:0))
-    };
-    stepChange(initial)
-   }
+   const rates=has('sign')?[-2,-3,-4,2,3,4]:[2,3,4];
+   choices(rates.map(n=>String(n).replace('-','−')),i=>set(rates[i]),has('sign')?0:1)
   }
   const gcd=(a,b)=>b?gcd(b,a%b):a;
   if(counting){
@@ -1299,20 +1291,23 @@ function createLab(section,initial,rewind){
    }
    if(fields)updateRatio()
   }
-  if(has('irr'))choices(['7/5','√2'],i=>{set(i?sqrt(2):7,i?1:5);progress=0});
+  if(has('irr')){
+   choices(['7/5','√2'],i=>{set(i?sqrt(2):7,i?1:5);progress=0});
+   playbackRate=4;
+   range('播放速度',1,24,1,playbackRate,x=>playbackRate=x,x=>x+'×')
+  }
   function locate(j){
    const n=abs(p-q);
    const mark=(j+2*n)%(2*n);seek(mark/(2*n))
   }
   if(classify||counting)row([['瓣點',()=>locate(0)],['尖點',()=>locate(1)],['下一個',()=>locate(Math.floor(progress*2*abs(p-q)+1e-7)+1)]]);
   if(has('coin')){
-   // Begin a fresh trace when the rim point first appears.
-   stepChange=i=>{
-    if(i===3&&!raf&&(progress===0||progress===1)&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)start()
-   }
+   let previous=initial;
+   // Reveal the question with the pen at its starting position; resume by clicking play.
+   stepChange=i=>{if(i>=3&&previous<3){pause();progress=0}previous=i}
   }
   const extras=has('period')?[1,2,3].map(i=>[i+' 圈',()=>seek(i/3)]):[['一半',()=>seek(.5)],['完整',()=>seek(1)]];
-  timeline(has('period')?1/3:classify||counting?1:has('sum')?.13:0,6*turns,extras,x=>(x*turns).toFixed(2)+' 圈');
+  timeline(has('period')?1/3:has('sign')?0:classify||counting?1:has('sum')?.13:0,6*turns,extras,x=>(x*turns).toFixed(2)+' 圈');
   draw=()=>{
    const t=progress*turns*tau,A=V(t),P=F(t),a=1/k;
    unit=has('coin')?190:270/(1+abs(a));oy=325;
@@ -1336,7 +1331,7 @@ function createLab(section,initial,rewind){
     if(step>=2)text('公轉 '+progress.toFixed(2)+' 圈　　 自轉 '+(2*progress).toFixed(2)+' 圈',400,682,blue);
     return
    }
-   const n=abs(p-q),showMarks=classify&&step>=1||counting&&step>=1;
+   const n=abs(p-q),showMarks=(has('sign')?step>=2:classify&&step>=1)||counting&&step>=1;
    if(has('sum'))circle(O,1-a,grey,3,'#81909c10');
    if(showMarks){
     circle(O,abs(1+a),blue+'96',2);circle(O,abs(1-a),orange+'96',2)
@@ -1344,7 +1339,7 @@ function createLab(section,initial,rewind){
    line(samples(x=>V(x)),grey,1.6,[6,7]);circle(A,abs(a),grey,1.7);
    const cycles=max(abs(p),q);
    const count=has('relative')?max(90,Math.ceil(progress*cycles*96)):max(90,Math.ceil(t*42));
-   if(classify||counting)curve(F,turns*tau,'#5767774a',3,has('relative')?96*cycles:320*q);
+   if((classify&&!has('sign')||counting)||has('sign')&&step>=2)curve(F,turns*tau,'#5767774a',3,has('relative')?96*cycles:320*q);
    curve(F,t,ink,4,count);
    if(showMarks)for(let j=0;j<2*n;j++)dot(F(j*PI/abs(k-1)),j%2?orange:blue,'',7);
    arrow(O,A,blue);arrow(A,P,orange);dot(P,green,'',10);
@@ -1456,7 +1451,7 @@ function createLab(section,initial,rewind){
  // Use the report's convention Q = R e(qt), P = R e(pt), QX:XP = q:p.
  if(has('bead','division','tangentProof','partial','rational','negative','clip')){
   const external=has('negative','clip'),fractional=has('partial','rational');
-  let p=external?-2:fractional?5:has('bead')?2:3,q=fractional?2:1,ratio=.5,family=true;
+  let p=external?-2:fractional?5:has('bead')?2:3,q=fractional?2:1,ratio=.5,family=!has('tangentProof');
   let nodes=fractional?36:180;
   const k=()=>p/q,R=()=>1+q/p,W=()=>1-q/p;
   const at=x=>[V(q*x,R()),V(p*x,R())];
@@ -1476,12 +1471,12 @@ function createLab(section,initial,rewind){
   if(fractional)range('弦族數量',6,200,1,nodes,x=>nodes=max(6,min(200,Math.round(x))),x=>x+' 條');
   if(has('clip'))choices(['−2','−3','−5','−7/5'],i=>{p=[-2,-3,-5,-7][i];q=i===3?5:1;reset()});
   stepChange=reset;reset();
-  timeline(.187,12,[['切換弦族',()=>family=!family],['完整',()=>seek(1)]]);
+  timeline(has('tangentProof')?.12:.187,12,[['切換弦族',()=>family=!family],['完整',()=>seek(1)]]);
   draw=()=>{
    const t=progress*end(),[Q,P]=at(t),X=cut(t);
    const clipped=has('clip')&&step>=2,finished=clipped&&step>=3;
    const extend=has('clip')||has('negative')&&step>=4;
-   unit=external?276/W():268/R();oy=328;
+   unit=external?276/W():(has('tangentProof')?242:268)/R();oy=328;
    // Parametrizing the line by its normal also works at coincident endpoints.
    function ends(u,r){
     const m=(p+q)*u/2,D=R()*cos((p-q)*u/2);
@@ -1512,7 +1507,7 @@ function createLab(section,initial,rewind){
     return
    }
    const drawTrace=has('bead')?step>=1||ratio!==.5:has('division')?step>=2:!has('negative')||extend;
-   if(drawTrace)curve(cut,end(),green,4,600*q);
+   if(drawTrace)curve(cut,end(),has('tangentProof')&&step===2?green+'66':green,4,600*q);
    if(has('partial','rational')){
     for(let j=0;j<nodes;j++)dot(V(tau*j/nodes,R()),grey,'',nodes>84?2:3.5);
     if(step>=1||has('rational')){
@@ -1540,19 +1535,26 @@ function createLab(section,initial,rewind){
      line([Q,X],blue,5);line([X,P],orange,5)
     }
     if(has('tangentProof')){
-     const M=mul(add(Q,P),.5);
-     line([Q,O,P],grey,2.6);
-     if(step>=1&&!sharp){
-      const tangent=mul(J(add(Q,P)),.6*R()/hypot(...add(Q,P)));
-      line([sub(X,tangent),add(X,tangent)],orange,5,[10,7])
+     const M=mul(add(Q,P),.5),u=J(Q),v=J(P);
+     if(step===1&&!sharp&&!coincident){
+      // Both component velocities have the same length after differentiating C_k.
+      const U=add(X,mul(u,.30)),W=add(X,mul(v,.30)),S=add(U,mul(v,.30));
+      arrow(X,U,blue,'',4);arrow(X,W,orange,'',4);
+      line([U,S,W],grey,2,[6,5]);arrow(X,S,violet,'',5);
      }
-     if(step>=2&&!sharp){
-      line([O,M],violet,3);dot(M,violet,'',5);
-      const e1=V((p+q)*t/2,.075*R()*Math.sign(cos((p-q)*t/2))),e2=J(e1);
-      if(!coincident)line([sub(M,e1),add(sub(M,e1),e2),add(M,e2)],violet,2)
+     if(step===2&&!sharp&&!coincident){
+      line([O,Q],blue,4);line([O,P],orange,4);
+      arrow(O,M,violet,'',5);named(M,violet,'M');dot(O,grey,'O',5,-16,25);
+      const e1=mul(M,.08*R()/hypot(...M)),e2=mul(sub(P,Q),.08*R()/hypot(...sub(P,Q)));
+      line([sub(M,e1),add(sub(M,e1),e2),add(M,e2)],violet,2.7)
+     }
+     if(step>=3&&!sharp&&!coincident){
+      const tangent=mul(J(add(Q,P)),.85*R()/hypot(...add(Q,P)));
+      line([sub(X,tangent),add(X,tangent)],orange,4,[12,8]);
+      arrow(X,add(X,mul(tangent,.64)),orange,'',5)
      }
     }
-    if(!coincident){
+    if(!coincident&&!(has('tangentProof')&&step===2)){
      const [x,y]=project(X),a=(p+q)*t/2;
      dot(X,green,'',10);text('X',x-26*cos(a),y+26*sin(a)+9,green,26)
     }
@@ -1561,11 +1563,14 @@ function createLab(section,initial,rewind){
    if(has('division')&&step>=1||has('rational')&&step>=2)caption+='　　 QX ∶ XP = '+q+' ∶ '+p;
    if(has('partial','rational'))caption=has('partial')?'1 → 2.5　　 2 → 5　　 3 → 7.5':q+' → '+p+'　　 '+2*q+' → '+2*p+'　　 '+3*q+' → '+3*p;
    if(has('bead'))caption=step===0&&ratio===.5?'Q → P':abs(ratio-1/3)<1e-6?'QX ∶ XP = 1 ∶ 2':ratio===.5?'QX ∶ XP = 1 ∶ 1':'QX / QP = '+ratio.toFixed(3);
-   if(has('tangentProof'))caption=coincident?'兩端重合，看鄰近弦的極限。':sharp?'尖點的速度為零，看鄰近的切線。':step>=2?'半徑的和垂直於弦。':'k = '+p;
-   if(has('tangentProof')&&step>=3&&!sharp&&!coincident){
-    const slope=([x,y])=>abs(x)<1e-8?'鉛直':(+(y/x).toFixed(3)).toString();
-    caption='弦的斜率 '+slope(sub(P,Q))+'　　 切線斜率 '+slope(J(add(Q,P)))
+   if(has('tangentProof')&&step===1&&!coincident&&!sharp){
+    text('速度 u',196,684,blue,30);text('速度 v',371,684,orange,30);
+    text('合速度 u + v',592,684,violet,30);
+    return
    }
+   if(has('tangentProof'))caption=coincident?'兩端重合，觀察鄰近弦。':sharp?'尖點速度為零，觀察鄰近切線。':[
+    'X 已經在曲線和弦上','','OM ⟂ QP','橘色切線與黑色弦方向一致'
+   ][Math.min(step,3)];
    text(caption,400,684,ink,27)
   }
  }

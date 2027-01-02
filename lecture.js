@@ -151,10 +151,10 @@ page(27,'中場休息','rest',`<h2>中場休息</h2><div class="clock">05:00</di
 lab(28,'coin','外面那枚硬幣轉了幾圈？','兩枚半徑都是 r，沿外側滾一圈，不打滑。|圓心走的圓，半徑是 <b>2r</b>。|自轉圈數　'+frac('2π · 2r','2πr')+' = <em>2</em>|在硬幣邊上點一點，它走哪條路？|公轉一圈，自轉 k 圈。這裡 <b>k = 2</b>。')
 lab(28,'sum','如果半徑不一樣呢？','圓心走的圓，半徑算作 1。|動圓半徑 a，繞一圈自轉幾圈？|k = '+frac('2π','2πa')+' = '+frac('1','a')+'，　a = '+frac('1','k')+'|C<sub>k</sub>(t) = <b>e(t)</b> + <em>'+frac('1','k')+' e(kt)</em>')
 lab(29,'cusp','尖點在哪兒？瓣點呢？','把筆尖離原點最遠、最近的地方找出來。|兩支位置向量<b>同向</b>，到最外圈。<br>兩支位置向量<em>反向</em>，到最內圈。|看它接下來怎麼走。<br><b>平滑通過：瓣點（Vertex）</b><br><em>停下再折回：尖點（Cusp）</em>')
-lab(30,'sign','倒著轉，尖點還在裡面嗎？','同樣的兩個圓，換個方向轉。|k &gt; 1　<b>外面是瓣圓</b>，<em>裡面是尖圓</em>。|k &lt; −1　<em>外面是尖圓</em>，<b>裡面是瓣圓</b>。|看兩支速度，哪裡會剛好抵消？')
+lab(30,'sign','倒著轉，尖點還在裡面嗎？','同樣的兩個圓，這次反向旋轉。|剛才 k &gt; 1，外面是瓣圓。|現在 k &lt; −1 呢？<br><em>外面是尖圓</em>，<b>裡面是瓣圓</b>。|看兩支速度，哪裡會剛好抵消？')
 lab(31,'period','好了，畫完了。','k = '+frac('5','3')+'　再轉一圈試試看。|圓心繞 3 圈，筆尖相對圓心轉 5 圈。|k = '+frac('p','q')+'　約成最簡分數，q &gt; 0。|要等到 t = 2πq，兩支箭頭才一起歸位。')
 lab(32,'relative','一共幾個尖點？幾個瓣點？','兩支速度箭頭各轉 q 圈、p 圈。|兩支箭頭相差 <b>p − q</b> 圈。|每差一圈，同向一次、反向一次。|尖點和瓣點各有 <b>∣p − q∣</b> 個。')
-lab(33,'inverse','能算出它們的位置嗎？','α = t，β = kt，k = p/q<br>角差 Δ = β − α = (k − 1)t。|<b>瓣點</b>　β = α + 2dπ<br>t = '+frac('2πqd','p − q')+'|<em>尖點</em>　β = α + (2d + 1)π<br>t = '+frac('(2d + 1)πq','p − q')+'|d 為整數，0 ≤ t &lt; 2πq。')
+lab(33,'inverse','能算出它們的位置嗎？','α = t，β = kt，k = p/q<br>Δ = β − α = (k − 1)t。|<div class="inverse-card petal-proof"><b>瓣點（同向）</b><span>Δ = 2dπ</span><span>t = '+frac('2πqd','p − q')+'</span></div>|<div class="inverse-card cusp-proof"><em>尖點（反向）</em><span>Δ = (2d + 1)π</span><span>t = '+frac('(2d + 1)πq','p − q')+'</span></div>|<small>d 為整數，0 ≤ t &lt; 2πq。</small>')
 // P14's original graph images: mark the phase-line intersections in image coordinates.
 function phasePlot(i,count,k,markStep){
  const [w,h,x0,y0,x1,y1]=i===1?[555,346,29,318,535,14]:[580,347,35,20,560,335];
@@ -175,22 +175,46 @@ page(33,'用交點數出尖點與瓣點','phase-count',`<h2>用交點數出尖�
  <div class="phase-rule"><span>橫軸 α = t，縱軸 β = kt。取 0 &lt; t ≤ 10π（起點與終點只算一次）。</span><strong data-step="3">k = p/q（最簡，k ≠ 0, ±1）時，尖點、瓣點各 ∣p − q∣ 個。</strong></div>
  <small>圖源：第 64 屆科展《奧秘包絡線》P14（β 為帶號半徑模型的參數角）</small>`)
 lab(34,'irr','這張等它畫完再下課。','先試 7/5，再換成 √2。|沿用剛才的圖，兩支箭頭同時歸位，<br>要回到 (2πm, 2πn)。|若 T = 2πm，kT = 2πn，<br>則 k = n/m。√2 沒有這樣的週期。')
-function curveQuiz(variant,title,img,prompt,answer,credit){
- page(35,title,'curve-quiz '+variant,`<h2>${prompt}</h2><div class="quiz-crop"><img src="assets/${img}" alt="${title}的原簡報截圖"></div><div class="quiz-reveal" data-step="1"><strong>${answer}</strong>${credit}</div>`)
+function curveQuiz(variant,title,prompt,formula,credit){
+ page(35,title,'curve-quiz '+variant,`<h2>${prompt}</h2>
+ <div class="quiz-formulas">${formula}</div>
+ <div class="quiz-reveal" data-step="1"><img src="assets/${variant==='bat'?'batman':'iron-man'}-curve.svg" alt="${title} 的方程式繪圖"><div class="quiz-name"><strong>${title}</strong>${credit}</div></div>`)
 }
-curveQuiz('bat','Batman Curve','p63.png','這一長串，畫出來是什麼？','Batman Curve','<a data-ui target="_blank" rel="noopener" href="https://mathworld.wolfram.com/BatmanCurve.html">Wolfram MathWorld ↗</a>')
-curveQuiz('iron','Iron Man Curve','p64.png','那……換一套盔甲呢？','Iron Man Curve','<span>Desmos　原簡報截圖</span>')
+curveQuiz('bat','Batman Curve','這一長串，畫出來是什麼？',`
+ <div class="quiz-math"><p>f(x) = (h − l)H(x + 1) + (r − h)H(x − 1)</p>
+ <p class="indent">+ (l − w)H(x + 3) + (w − r)H(x − 3) + w</p>
+ <p class="quiz-gap">w = 3√(1 − (x/7)²)</p>
+ <p>l = (x + 3)/2 − 3√10/7 · √(4 − (x + 1)²) + 6√10/7</p>
+ <p>h = [3(|x + 1/2| + |x − 1/2| + 6) − 11(|x + 3/4| + |x − 3/4|)]/2</p>
+ <p>r = (3 − x)/2 − 3√10/7 · √(4 − (x − 1)²) + 6√10/7</p>
+ <p class="quiz-gap">g(x) = |x/2| + √(1 − (||x| − 2| − 1)²) − ${frac('(3√33 − 7)x²','112')} − 3</p>
+ <p class="quiz-domain">|x| ≤ 4；外側接 −3√(1 − (x/7)²)。H 為階躍函數，各段依定義域取值。</p></div>`,
+ '<a data-ui target="_blank" rel="noopener" href="https://mathworld.wolfram.com/BatmanCurve.html">Wolfram MathWorld ↗</a>')
+curveQuiz('iron','Iron Man Curve','那……換一套盔甲呢？',`
+ <div class="quiz-math iron-equations">
+ <div><p>y = .25(x − 8.3)² + 4 <small>7.1 ≤ x ≤ 9.49</small></p>
+ <p>y = −3.8x + 31.2 <small>4.38 ≤ y ≤ 7.4</small></p>
+ <p>y = −.05(x − 8)² + 7.09 <small>6.4 ≤ x &lt; 9.45</small></p>
+ <p>y = .056(x − 8.2)² + .7 <small>4.25 ≤ x ≤ 12</small></p>
+ <p>y = −.075(x − 7)² + 9.1 <small>2.5 &lt; x ≤ 11.3</small></p></div>
+ <div><p>x = .066(y − 3.6)² + 1.48 <small>3.1 ≤ y ≤ 7.6</small></p>
+ <p>y = −.22(x − 5.7)² + 8.03 <small>3 ≤ x ≤ 5.9</small></p>
+ <p>y = −.5x + 3.85 <small>1.4 ≤ x ≤ 1.7</small></p>
+ <p>y = .055(x − 8.2)² + .4 <small>4.2 ≤ x ≤ 12.1</small></p>
+ <p>⋯⋯</p></div></div>
+ <div class="quiz-more">一共 109 條曲線方程式</div>`,
+ '<a data-ui target="_blank" rel="noopener" href="https://www.desmos.com/calculator/wj7ckxwoan">Desmos 原始曲線 ↗</a>')
 lab(35,'three','如果圓上有圓上有圓...','三支箭頭，首尾相接。|r e(nt + φ)|長度 r、頻率 n、相位 φ')
 lab(36,'portrait','行星、衛星、還有衛星的衛星','先看 5 項，再試 20、100 項。|剛才用的方法，以他命名。|傅立葉畫傅立葉')
 lab(37,'trace','再疊上一些圓，還能更像','c<sub>0</sub> + Σ r<sub>n</sub> e(nt + φ<sub>n</sub>)|增加旋轉圓的數量，逼近原本的輪廓。')
 page(38,'杯中的秘密-當你把杯子朝向燈光','cup cup-start','<h2>杯中的秘密-<br>當你把杯子朝向燈光</h2><img class="cup-light" src="assets/s17.jpg" alt="杯中的亮紋">')
-page(38,'哪一道光是彎的？','cup cup-end','<h2>有沒有人看到哪一道光是彎的？</h2><img class="cup-light" src="assets/s17.jpg" alt="旋轉後的杯中亮紋"><img class="cup-rays" src="assets/s18.webp" alt="杯緣反射線與心臟線">')
+page(38,'光為什麼彎曲了？','cup cup-end','<h2>光為什麼彎曲了？</h2><img class="cup-light" src="assets/s17.jpg" alt="旋轉後的杯中亮紋"><img class="cup-rays" src="assets/s18.webp" alt="杯緣反射線與心臟線">')
 lab(39,'reflect','反射後落在哪裡？','光源 L = e(0)，碰壁點 A = e(t)|半徑 OA 是法線。|等角、等弦、等弧。|下一點 B = e(2t)')
 lab(40,'double','新的規律','1 → 2 → 4 → 8 → ⋯⋯|一直乘以 2|16 ≡ 4　(mod 12)|換成 48 或 180 等分。','','hy69dxfn','分點圓')
 lab(41,'match','這不就是剛才的心臟線嗎？','圓周上，每個編號都連到它的兩倍。|如果改連三倍呢？|挑一條弦，它在哪裡碰到那條曲線？')
 lab(42,'bead','切點在弦的哪裡？','從 Q 連到兩倍角的 P。|先試試看，每條弦都取中點。|換成靠近 Q 的三等分點呢？|<b>QX</b> ∶ <em>XP</em> = 1 ∶ 2')
 lab(43,'division','連到三倍，就取四等分點？','在瓣圓上取 <b>Q = R e(t)</b>、<em>P = R e(kt)</em>。|R = 1 + '+frac('1','k')+'，　QX ∶ XP = 1 ∶ k|X = '+frac('kQ + P','k + 1')+'|= e(t) + '+frac('1','k')+' e(kt) = C<sub>k</sub>(t)')
-lab(44,'tangentProof','通過同一點，就算相切了嗎？','<b>弦的方向</b>　P − Q = R [e(kt) − e(t)]|<em>切線方向</em>　C′<sub>k</sub>(t) = J [e(t) + e(kt)]<br>沿用圓上的結果，J(x, y) = (−y, x)。|兩支等長的向量，和與差互相垂直。|把和轉 90°，就和弦平行了。')
+lab(44,'tangentProof','通過同一點，就算相切了嗎？','剛才證明 X 在弦 QP 上。<br>還要確認兩者方向相同。|兩支速度向量 u、v 等長，<br>方向分別是 OQ、OP 逆時針轉 90°。<br>切線方向就是 <em>u + v</em>。|半徑向量的和指向弦的中點 M。<br>OM 垂直於弦 QP。|合速度方向就是 OM 逆時針轉 90°。<br>因此弦 QP 正好在 X 處與曲線相切。')
 lab(45,'partial','連到 2.5 倍，要釘半根釘子嗎？','k = '+frac('5','2')+'　只讓起點走一圈。|第 1 號要連到第 2.5 號？|兩端都走整數格，行不行？')
 lab(46,'rational','兩端各走幾格，就能繞完？','先試 <b>2i</b> 連到 <em>5i</em>。|一般來說，k = p/q &gt; 0。<br><b>Q = R e(qt)</b>，<em>P = R e(pt)</em>|QX ∶ XP = q ∶ p|t 走一圈，兩端正好各轉 q、p 圈。')
 lab(47,'negative','三尖線，怎麼畫不出來？','k = −2，從第 i 點連到第 −2i 點。|理論上有 ∣−2 − 1∣ = 3 個尖點，<br>為什麼畫不出來？|套用前面的分點公式，發現⋯⋯<br>X = Q + '+frac('1','1 + k')+' (P − Q)|= Q − (P − Q) = <b>2Q − P</b>|從 P 走到 Q，再往前走一樣遠！')

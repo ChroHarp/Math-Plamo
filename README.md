@@ -54,7 +54,7 @@ python -m http.server 8000
 - P20–21 參考中山大學應用數學系主任陳志偉於《科學月刊》第 627 期的[雙曲拋物面專文](https://www.scimonth.com.tw/archives/5620)。
 - P22A [杉原厚吉錯視影片](https://www.youtube.com/watch?v=oWfFco7K9v8)。
 - P29–33 與 P42–48 取材自平興國中第 64 屆科展《奧秘包絡線》決賽說明書，沿用尖圓、瓣圓、分點與繞線的討論。P29 的 Cusp、Vertex 術語參考 [Encyclopedia of Mathematics：Epicycloid](https://encyclopediaofmath.org/wiki/Epicycloid)。P38–41 取材自講者的〈杯中的秘密〉。
-- P35A [Batman Curve](https://mathworld.wolfram.com/BatmanCurve.html)（Wolfram MathWorld）。P35B 使用原簡報中的 Desmos 畫面。
+- P35A [Batman Curve](https://mathworld.wolfram.com/BatmanCurve.html)（Wolfram MathWorld）。P35B [Iron Man](https://www.desmos.com/calculator/wj7ckxwoan)（Desmos）。兩頁由原始方程式離線繪製，生成程式為 tools/build_curve_quiz.py。
 - 網頁方程式使用本機 KaTeX Main 和 KaTeX Math 字型，詳見 [SIL Open Font License](assets/fonts/OFL.txt)。
 - P36–37 依傅立葉歷史肖像重繪閉合線稿，參考 [El País 肖像](https://elpais.com/ciencia/2020-10-01/la-serie-que-cambio-el-mundo.html)。程式按等弧長取樣，依振幅排序。
 - P49–50 弦族與成品圖取自講者提供的《奧秘包絡線》簡報第 20–23 頁。

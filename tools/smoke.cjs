@@ -232,6 +232,53 @@ async function testModels(){
   play.onclick();change();assert.equal(play.textContent,'▶ 播放',key);
   scene.lab.dispose()
  }
+ // 28A: the question reveal resets and pauses the coin, not the later steps.
+ {
+  const {lab}=fixture('coin'),progress=buttons.find(b=>b.type==='range'),play=buttons.find(b=>b.className==='play');
+  lab.step(2);progress.value=.4;progress.oninput();play.onclick();
+  frame(performance.now()+50);assert(+progress.value>.4);
+  lab.step(3);close(+progress.value,0);assert.equal(play.textContent,'▶ 播放');
+  play.onclick();frame(performance.now()+50);
+  const before=+progress.value;assert(before>0);
+  lab.step(4);close(+progress.value,before);assert.equal(play.textContent,'Ⅱ 暫停');
+  lab.step(2);lab.step(3);close(+progress.value,0);assert.equal(play.textContent,'▶ 播放');
+  lab.dispose()
+ }
+ // 29A offers only positive integers; 30A starts at zero with no reference trace.
+ {
+  const {lab}=fixture('cusp');
+  assert.deepEqual(buttons.filter(b=>/^[−-]?\d+$/.test(b.textContent)).map(b=>b.textContent),['2','3','4']);
+  lab.dispose();
+  const section=slides.find(s=>s.dataset.key==='sign'),canvas=item('canvas'),labels=[],strokes=[];
+  canvas.getContext=()=>new Proxy(ctx,{get:(o,k)=>k==='fillText'?name=>labels.push(name):o[k],set:(o,k,v)=>{
+   if(k==='strokeStyle')strokes.push(v);return true
+  }});
+  const scene={...item('section'),dataset:section.dataset},nodes={canvas};
+  scene.querySelector=k=>nodes[k]??=item(k);buttons=[];
+  const sign=createLab(scene,0);
+  close(+buttons.find(b=>b.type==='range').value,0);
+  assert(labels.some(s=>s.includes('k = −2')||s.includes('k = -2')));
+  assert(!strokes.includes('#5767774a'));sign.step(1);assert(!strokes.includes('#5767774a'));
+  sign.step(2);assert(strokes.includes('#5767774a'));sign.dispose()
+ }
+ // 34A: adjusting the speed while playing changes the rate without interrupting playback.
+ {
+  const {lab}=fixture('irr'),[rate,progress]=buttons.filter(b=>b.type==='range'),play=buttons.find(b=>b.className==='play');
+  assert.equal(+rate.value,4);assert.equal(+rate.max,24);
+  play.onclick();let t=performance.now();frame(t+=50);
+  rate.value=1;rate.oninput();let before=+progress.value;frame(t+=50);const slow=+progress.value-before;
+  rate.value=12;rate.oninput();before=+progress.value;frame(t+=50);
+  assert.equal(play.textContent,'Ⅱ 暫停');assert(slow>0);close(+progress.value-before,12*slow);
+  lab.dispose()
+ }
+ // Both quiz reveals use paths generated from equations.
+ for(const [name,asset] of [['Batman Curve','batman-curve.svg'],['Iron Man Curve','iron-man-curve.svg']]){
+  const slide=slides.find(s=>s.dataset.name===name);
+  assert(slide.innerHTML.includes('assets/'+asset));
+  const svg=fs.readFileSync('assets/'+asset,'utf8');
+  assert(svg.includes('<path '));assert(!/<image\b/.test(svg));
+  if(name==='Iron Man Curve')assert.equal((svg.match(/<(path|circle) /g)||[]).length,109)
+ }
  const relative=fixture('relative');
  const [numerator,denominator]=buttons.filter(b=>b.type==='text');
  const phase=buttons.find(b=>b.type==='range');
